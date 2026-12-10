@@ -3,6 +3,7 @@ import { getAllowedUrls, getKnowledge } from "@/lib/chat/knowledge";
 import { experiences } from "@/data/experiences";
 import { projects } from "@/data/projects";
 import { certifications } from "@/data/certifications";
+import { socialLinks } from "@/data/social-links";
 
 const byId = (locale: "es" | "en", id: string) => getKnowledge(locale).find((r) => r.id === id);
 
@@ -55,7 +56,7 @@ describe("base de conocimiento", () => {
       for (const r of getKnowledge(locale)) {
         for (const link of r.links) {
           if (link.internal) expect(link.href).toMatch(internal);
-          else expect(link.href).toMatch(/^https:\/\//);
+          else expect(link.href).toMatch(/^(https:\/\/|mailto:)/);
         }
       }
     }
@@ -75,7 +76,9 @@ describe("base de conocimiento", () => {
     const all = [...getKnowledge("es"), ...getKnowledge("en")].map((r) => `${r.content} ${r.links.map((l) => l.href).join(" ")}`).join("\n");
     expect(all).not.toMatch(/\b\d{2}\.?\d{3}\.?\d{3}\b/); // DNI
     expect(all).not.toMatch(/\+?54\s?9?\s?\d{2,4}[\s-]?\d{3,4}[\s-]?\d{4}/); // teléfonos
-    expect(all).not.toMatch(/[a-z0-9._%+-]+@(gmail|hotmail|outlook|yahoo)\.com/i); // correos personales
+    // Solo el correo publicado en Contacto; ningún otro correo personal.
+    const emails = new Set((all.match(/[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/gi) ?? []).map((e) => e.toLowerCase()));
+    expect(emails).toEqual(new Set(socialLinks.email ? [socialLinks.email.handle] : []));
     expect(all).not.toMatch(/password|contraseña/i);
   });
 

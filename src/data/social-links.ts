@@ -9,8 +9,11 @@ export const socialLinks = {
     handle: "luca-saboredo",
     href: "https://www.linkedin.com/in/luca-saboredo-066b242a8/",
   },
-  /** Pendiente de configurar. Ej: { label: "Email", handle: "hola@dominio.com", href: "mailto:hola@dominio.com" } */
-  email: null as null | { label: string; handle: string; href: string },
+  email: { label: "Email", handle: "lucandresaboredo@gmail.com", href: "mailto:lucandresaboredo@gmail.com" } as null | {
+    label: string;
+    handle: string;
+    href: string;
+  },
 };
 
 export type SocialKey = keyof typeof socialLinks;
