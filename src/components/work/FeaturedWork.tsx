@@ -9,6 +9,7 @@ import { useSound } from "@/components/audio/AudioProvider";
 import { Lightbox } from "@/components/gallery/Lightbox";
 import { cn, pad } from "@/lib/utils";
 import type { ImageAsset } from "@/types";
+import { ExternalButton, type ExternalButtonData } from "@/components/ui/ExternalButton";
 
 export interface FeaturedWorkData {
   id: string;
@@ -20,6 +21,8 @@ export interface FeaturedWorkData {
   highlights: string[];
   stack: string[];
   link?: { label: string; href: string };
+  /** Publicación de LinkedIn, repositorio público… (botones secundarios). */
+  extra?: ExternalButtonData[];
   desktop: ImageAsset[];
   mobile: ImageAsset[];
 }
@@ -48,23 +51,23 @@ export function FeaturedWork({ work }: { work: FeaturedWorkData }) {
   };
 
   return (
-    <article aria-labelledby={`work-${work.id}`} className="border border-line bg-card">
+    <article aria-labelledby={`work-${work.id}`} className="window">
       <div className="grid gap-10 p-5 md:grid-cols-12 md:gap-8 md:p-8">
         {/* Texto */}
         <div className="flex flex-col md:col-span-5">
           <p className="mono flex items-center gap-2 text-accent">
-            <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <span className="size-1.5 bg-accent" aria-hidden="true" />
             {work.sector}
           </p>
           <h3
             id={`work-${work.id}`}
-            className="mt-4 text-[clamp(2rem,4.4vw,3.25rem)] font-medium leading-[0.98] tracking-[-0.04em] text-ink"
+            className="display mt-4 text-[clamp(2.4rem,5vw,4rem)] text-ink"
           >
             {work.name}
           </h3>
           <p className="mt-5 text-[1.05rem] leading-relaxed text-ink-2">{work.description}</p>
           {work.note && (
-            <p className="serif mt-6 border-l-2 border-accent pl-4 text-[1.3rem] italic leading-snug text-ink">{work.note}</p>
+            <p className="mt-6 border-l-2 border-accent pl-4 text-[1.05rem] leading-snug text-ink">{work.note}</p>
           )}
           <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-8">
             {work.link && (
@@ -73,13 +76,14 @@ export function FeaturedWork({ work }: { work: FeaturedWorkData }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => play("click")}
-                className="group inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-[14px] text-paper transition-colors hover:bg-accent"
+                className="group mono inline-flex h-10 items-center gap-2 bg-ink px-4 text-paper transition-colors hover:bg-accent"
               >
                 {t("visit")}
                 <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
               </a>
             )}
-            {work.credit && <p className="mono text-muted">{work.credit}</p>}
+            {work.extra?.map((x) => <ExternalButton key={x.href} link={x} />)}
+            {work.credit && <p className="mono w-full text-muted">{work.credit}</p>}
           </div>
         </div>
 
@@ -93,14 +97,14 @@ export function FeaturedWork({ work }: { work: FeaturedWorkData }) {
                 play("gallery");
                 setLightbox(view);
               }}
-              className="group block w-full overflow-hidden rounded-lg border border-line-strong bg-paper text-left shadow-[var(--shadow-photo)] transition-shadow hover:shadow-[var(--shadow-lift)]"
+              className="group block w-full overflow-hidden bg-paper-2 text-left transition-transform duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1"
             >
               <span className="sr-only">{t("openCaptures", { name: work.name })}</span>
               <span className="flex items-center gap-1.5 border-b border-line bg-paper-2 px-3 py-2" aria-hidden="true">
-                <span className="size-2 rounded-full bg-line-strong" />
-                <span className="size-2 rounded-full bg-line-strong" />
-                <span className="size-2 rounded-full bg-line-strong" />
-                <span className="mono ml-3 truncate rounded bg-card px-2 py-0.5 text-[10px] text-muted">{host}</span>
+                <span className="size-2 bg-paper-2" />
+                <span className="size-2 bg-paper-2" />
+                <span className="size-2 bg-ink" />
+                <span className="mono ml-3 truncate bg-card px-2 py-0.5 text-[10px] text-ink-2">{host}</span>
                 <Expand className="ml-auto size-3.5 text-muted transition-colors group-hover:text-accent" />
               </span>
               <span className="relative block aspect-[16/10] overflow-hidden bg-paper-2">
@@ -172,8 +176,8 @@ export function FeaturedWork({ work }: { work: FeaturedWorkData }) {
                     onClick={() => select(i)}
                     onPointerEnter={(e) => e.pointerType === "mouse" && play("hover")}
                     className={cn(
-                      "mono rounded-full border px-3 py-1.5 transition-colors",
-                      on ? "border-ink bg-ink text-paper" : "border-line bg-paper text-muted hover:text-ink",
+                      "mono border px-3 py-1.5 transition-colors",
+                      on ? "border-ink bg-ink text-paper" : "border-line-strong bg-paper text-muted  hover:text-ink",
                     )}
                   >
                     {pad(i + 1)} {label}
@@ -204,7 +208,7 @@ export function FeaturedWork({ work }: { work: FeaturedWorkData }) {
           <h4 className="mono shrink-0 text-muted">{t("stack")}</h4>
           <ul className="flex flex-wrap gap-1.5">
             {work.stack.map((x) => (
-              <li key={x} className="mono border border-line bg-paper px-2 py-1 text-[10.5px] text-ink">
+              <li key={x} className="mono bg-paper-2 px-2 py-1 text-[10.5px] text-ink">
                 {x}
               </li>
             ))}

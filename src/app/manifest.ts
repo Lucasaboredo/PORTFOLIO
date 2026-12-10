@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Portfolio de Luca Saboredo — desarrollador de software de Argentina.",
     start_url: "/",
     display: "standalone",
-    background_color: "#FAFAF8",
-    theme_color: "#FAFAF8",
+    background_color: "#FAF9F6",
+    theme_color: "#FAF9F6",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

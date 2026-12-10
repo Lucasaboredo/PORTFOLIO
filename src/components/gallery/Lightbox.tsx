@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, X } from "lucide-react";
+import { useMounted } from "@/hooks/useMounted";
 import { useTranslations } from "next-intl";
 import { useLenis } from "@/components/animations/SmoothScroll";
 import { useSound } from "@/components/audio/AudioProvider";
@@ -36,11 +37,10 @@ export function Lightbox({
   const { play } = useSound();
   const dialogRef = useRef<HTMLDivElement>(null);
   const [direction, setDirection] = useState(0);
-  const [mounted, setMounted] = useState(false);
   const [fs, setFs] = useState(false);
   const open = index !== null;
 
-  useEffect(() => setMounted(true), []);
+  const mounted = useMounted();
 
   const go = useCallback(
     (delta: number) => {
@@ -142,7 +142,7 @@ export function Lightbox({
                 type="button"
                 onClick={toggleFs}
                 aria-label={fs ? t("exitFullscreen") : t("fullscreen")}
-                className="hidden size-9 place-items-center rounded-full border border-line bg-card text-ink transition-colors hover:border-ink/40 sm:grid"
+                className="hidden size-9 place-items-center bg-paper-2 hover:bg-accent text-ink transition-colors  sm:grid"
               >
                 {fs ? <Minimize2 className="size-3.5" aria-hidden="true" /> : <Maximize2 className="size-3.5" aria-hidden="true" />}
               </button>
@@ -150,7 +150,7 @@ export function Lightbox({
                 type="button"
                 data-autofocus
                 onClick={onClose}
-                className="group flex h-9 items-center gap-2 rounded-full border border-line bg-card px-4 text-[13px] text-ink transition-colors hover:border-ink/40"
+                className="group flex h-9 items-center gap-2 bg-paper-2 hover:bg-accent px-4 text-[13px] text-ink transition-colors "
               >
                 {t("close")}
                 <X className="size-3.5 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
@@ -201,7 +201,7 @@ export function Lightbox({
                   type="button"
                   onClick={() => go(-1)}
                   aria-label={t("prev")}
-                  className="absolute left-4 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full border border-line bg-card text-ink transition-colors hover:border-accent hover:text-accent md:grid"
+                  className="absolute left-4 top-1/2 hidden size-11 -translate-y-1/2 place-items-center bg-paper-2 hover:bg-accent text-ink transition-colors hover:border-accent hover:text-accent md:grid"
                 >
                   <ChevronLeft className="size-5" aria-hidden="true" />
                 </button>
@@ -209,7 +209,7 @@ export function Lightbox({
                   type="button"
                   onClick={() => go(1)}
                   aria-label={t("next")}
-                  className="absolute right-4 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full border border-line bg-card text-ink transition-colors hover:border-accent hover:text-accent md:grid"
+                  className="absolute right-4 top-1/2 hidden size-11 -translate-y-1/2 place-items-center bg-paper-2 hover:bg-accent text-ink transition-colors hover:border-accent hover:text-accent md:grid"
                 >
                   <ChevronRight className="size-5" aria-hidden="true" />
                 </button>
@@ -220,7 +220,7 @@ export function Lightbox({
           {/* Pie de foto y miniaturas */}
           <div className="space-y-3 border-t border-line px-4 pb-4 pt-3 md:px-6">
             <div className="flex min-h-5 flex-col items-center gap-1 text-center sm:flex-row sm:justify-center sm:gap-3">
-              {img.caption && <p className="serif text-lg italic leading-tight text-ink">{img.caption}</p>}
+              {img.caption && <p className="text-[15px] font-medium tracking-[-0.01em] text-ink">{img.caption}</p>}
               {img.meta && <p className="mono text-muted">{img.meta}</p>}
             </div>
             {images.length > 1 && (

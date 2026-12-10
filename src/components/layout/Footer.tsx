@@ -1,27 +1,47 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { profile } from "@/data/profile";
+import { socialLinks } from "@/data/social-links";
 import { l } from "@/lib/utils";
-import { BackToTop, EndOfJourney, LocalTime, NotesButton } from "./FooterClient";
+import { NAV_ITEMS, SECTION_IDS } from "./nav-items";
+import { BackToTop, EndOfJourney, FooterExternal, FooterNav, LocalTime } from "./FooterClient";
 
 export async function Footer() {
   const t = await getTranslations("footer");
+  const tn = await getTranslations("nav");
   const locale = await getLocale();
   const year = new Date().getFullYear();
 
+  const nav = [
+    ...NAV_ITEMS.map((item) => ({ id: item.id, label: tn(item.key) })),
+    { id: SECTION_IDS.contact, label: tn("contact") },
+  ];
+  const external = [socialLinks.github, socialLinks.linkedin, socialLinks.email].filter((s) => !!s);
+
   return (
     <footer className="relative border-t border-line bg-paper">
-      <EndOfJourney label={t("end")} sub={t("endSub")} />
-      <div className="wrap flex flex-col gap-4 border-t border-line py-6 text-[13px] md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1">
+      <EndOfJourney label={t("end")} sub={t("endSub")} hint={t("playHint")} />
+
+      <div className="wrap grid gap-10 border-t border-line py-10 md:grid-cols-12 md:gap-8">
+        <div className="space-y-1 text-[14px] md:col-span-5">
           <p className="text-ink">{l(profile.footer.signature, locale)}</p>
           <p className="text-muted">{profile.footer.credit}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <LocalTime />
-          <span className="mono text-muted">© {year}</span>
-          <NotesButton label={t("notes")} />
-          <BackToTop label={t("backToTop")} />
+        <nav aria-label={t("navLabel")} className="md:col-span-4">
+          <p className="mono mb-3 text-muted">{t("sections")}</p>
+          <FooterNav items={nav} />
+        </nav>
+        <div className="md:col-span-3">
+          <p className="mono mb-3 text-muted">{t("elsewhere")}</p>
+          <FooterExternal items={external.map((s) => ({ label: s.label, href: s.href, handle: s.handle }))} />
         </div>
+      </div>
+
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-5 text-[13px]">
+        <div className="flex items-center gap-6">
+          <LocalTime label={t("timeLabel")} />
+          <span className="mono text-muted">© {year}</span>
+        </div>
+        <BackToTop label={t("backToTop")} />
       </div>
     </footer>
   );

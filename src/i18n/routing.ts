@@ -1,8 +1,11 @@
 import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
-  locales: ["es", "en"],
-  defaultLocale: "es",
+  locales: ["en", "es"],
+  // El inglés es el idioma principal: / es inglés y /es/... español.
+  // Sin detección automática: la primera visita siempre entra en inglés.
+  defaultLocale: "en",
+  localeDetection: false,
   localePrefix: "as-needed",
   pathnames: {
     "/": "/",

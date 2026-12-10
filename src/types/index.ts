@@ -59,10 +59,51 @@ export interface VideoEntry {
   poster?: string;
 }
 
+/**
+ * Tipo de enlace externo. Define el ícono, el texto por defecto y el sonido.
+ * - repo: repositorio público (nunca enlazar repos privados).
+ * - demo: aplicación desplegada.
+ * - official: página oficial del evento o del proyecto.
+ * - recognition: fuente que respalda un reconocimiento.
+ * - credential: credencial verificable (Credly, Cisco, etc).
+ * - linkedin: publicación concreta de LinkedIn (nunca el perfil general).
+ * - press: nota de prensa o institucional.
+ */
+export type LinkKind =
+  | "repo"
+  | "demo"
+  | "official"
+  | "video"
+  | "site"
+  | "linkedin"
+  | "credential"
+  | "recognition"
+  | "press"
+  | "other";
+
 export interface ExternalLink {
   label: Localized;
   href: string;
-  kind?: "repo" | "demo" | "official" | "video" | "site" | "other";
+  kind?: LinkKind;
+}
+
+/** Publicación de LinkedIn sobre una experiencia, proyecto o certificación. */
+export interface LinkedInPost {
+  /** URL exacta de la publicación (…/posts/…-activity-<id>-…). */
+  url: string;
+  title: Localized;
+  /** Fecha ISO (YYYY-MM-DD). Se puede derivar del id de actividad. */
+  date?: string;
+  /** La más representativa: es la que abre el botón principal. */
+  primary?: boolean;
+}
+
+/** Fuente usada para verificar un dato (para CONTENT_AUDIT.md y el detalle). */
+export interface Source {
+  label: string;
+  url: string;
+  /** Qué confirma esta fuente. */
+  confirms?: string;
 }
 
 /* ------------------------------------------------------------------ */
@@ -86,8 +127,14 @@ export interface Recognition {
   rank?: string;
   /** Enlace a la fuente oficial del reconocimiento. */
   href?: string;
-  /** Ícono: trofeo (por defecto) o voto del público. */
+  /**
+   * award = premio otorgado por un jurado (trofeo).
+   * vote = votación del público (ícono de voto). Se muestran distinto
+   * para no confundir un premio general con una votación abierta.
+   */
   kind?: "award" | "vote";
+  /** Cifra verificada que acompaña al reconocimiento (ej. "403 de 1.176 votos"). */
+  figure?: Localized;
 }
 
 export interface TeamMember {
@@ -127,7 +174,14 @@ export interface Experience {
   participation: Localized;
   technologies?: string[];
   recognitions?: Recognition[];
+  /** Repositorio, demo, sitio oficial, prensa… (uno por tipo, salvo prensa). */
   links?: ExternalLink[];
+  /** Publicaciones de LinkedIn sobre la experiencia (una marcada como primary). */
+  linkedinPosts?: LinkedInPost[];
+  /** Fuentes que respaldan fechas, lugares y reconocimientos. */
+  sources?: Source[];
+  /** true = fecha, lugar y logros contrastados con una fuente. */
+  verified?: boolean;
   /** Videos declarados manualmente (YouTube, etc). Los .mp4 de public/videos/<slug> se detectan solos. */
   videos?: VideoEntry[];
   /** Metadatos por archivo de las fotos en public/images/experiences/<slug>. */
@@ -206,7 +260,9 @@ export interface ClientWork {
   sector: Localized;
   description: Localized;
   scope: LocalizedList;
-  links: { label: string; href: string }[];
+  links: { label: string; href: string; kind?: LinkKind }[];
+  /** Publicaciones de LinkedIn donde se presentó el trabajo. */
+  linkedinPosts?: LinkedInPost[];
   photos?: Record<string, PhotoMeta>;
   mediaFolder: string;
   /** Caso destacado: se muestra grande, con capturas desktop + mobile. */
@@ -242,14 +298,35 @@ export interface Education {
   intermediate: { title: Localized; year: string };
 }
 
+/**
+ * - certification: certificación profesional (examen o insignia verificable).
+ * - course: curso o trayecto formativo completado.
+ * - participation: certificado de participación en un evento.
+ */
+export type CertificationCategory = "certification" | "course" | "participation";
+
 export interface Certification {
   id: string;
+  /** Nombre oficial, tal como figura en la credencial. */
   name: Localized;
   issuer: string;
+  /** Con contenido de… (ej. Google en un curso de Santander Open Academy). */
+  partner?: string;
+  category: CertificationCategory;
+  /** Fecha de emisión ISO (YYYY-MM o YYYY-MM-DD). Vacía = pendiente. */
   date?: string;
   credentialUrl?: string;
+  /** ID de la credencial tal como figura en LinkedIn / Credly. */
+  credentialId?: string;
+  linkedinPost?: LinkedInPost;
+  /** Cursos que componen un trayecto (solo los confirmados). */
+  includes?: Localized[];
+  /** Logo en /public/images/certifications (opcional; si falta se usa un monograma). */
+  logo?: string;
   /** Imagen del certificado en /public/images/certifications */
   image?: string;
+  /** Datos pendientes de confirmar (interno). */
+  notes?: string;
   published: boolean;
 }
 

@@ -20,32 +20,28 @@ export async function Contact() {
   ];
 
   return (
-    <section id={SECTION_IDS.contact} aria-labelledby="contact-title" className="wrap scroll-mt-20 pb-16 pt-20 md:pb-24 md:pt-28">
-      <div className="border-t border-ink pt-4">
-        <div>
-          <DecodeText
-            as="h2"
-            id="contact-title"
-            text={l(profile.contact.title, locale)}
-            className="block max-w-3xl text-[clamp(2.2rem,5.2vw,4rem)] font-medium leading-[1.02] tracking-[-0.04em] text-ink"
-          />
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-2">{l(profile.contact.body, locale)}</p>
+    <section id={SECTION_IDS.contact} aria-labelledby="contact-title" className="wrap scroll-mt-16 pb-16 pt-16 md:pb-24 md:pt-24">
+      <p className="mono mb-4 text-accent">→ {t("label")}</p>
+      <h2 id="contact-title" className="display text-[clamp(3.4rem,11vw,9.5rem)] text-ink">
+        <span className="sr-only">{`${t("line1")} ${t("line2")}`}</span>
+        <span aria-hidden="true">
+          <DecodeText text={t("line1")} className="block" />
+          <DecodeText text={t("line2")} delay={150} className="block" />
+        </span>
+      </h2>
+      <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink-2">{t("lead")}</p>
 
-          <ul className="mt-12 border-t border-line">
-            {rows.map((r) => (
-              <ContactRow key={r.label} {...r} />
-            ))}
-            {socialLinks.email && (
-              <li className="border-b border-line">
-                <CopyEmail email={socialLinks.email.handle} href={socialLinks.email.href} copied={t("copied")} copy={t("copy")} />
-              </li>
-            )}
-          </ul>
-          <p className="mono mt-6 text-muted">
-            {l(profile.location, locale)}
-          </p>
-        </div>
-      </div>
+      <ul className="mt-10 border-t border-line">
+        {rows.map((r) => (
+          <ContactRow key={r.label} {...r} />
+        ))}
+        {socialLinks.email && (
+          <li className="border-b border-line">
+            <CopyEmail email={socialLinks.email.handle} href={socialLinks.email.href} copied={t("copied")} copy={t("copy")} />
+          </li>
+        )}
+      </ul>
+      <p className="mono mt-6 text-muted">{l(profile.location, locale)}</p>
     </section>
   );
 }

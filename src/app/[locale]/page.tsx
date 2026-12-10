@@ -3,7 +3,7 @@ import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { profile } from "@/data/profile";
 import { socialLinks } from "@/data/social-links";
 import { education } from "@/data/education";
-import { getArchivePhotos, getExperienceMedia, publishedExperiences } from "@/lib/content";
+import { getExperienceMedia, publishedExperiences } from "@/lib/content";
 import { absoluteUrl, alternatesFor, JsonLd } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import { l } from "@/lib/utils";
@@ -14,11 +14,8 @@ import { ExperienceGrid } from "@/components/sections/ExperienceGrid";
 import { ProjectIndex } from "@/components/sections/ProjectIndex";
 import { About } from "@/components/sections/About";
 import { Trajectory } from "@/components/sections/Trajectory";
-import { TechnologyCollection } from "@/components/sections/TechnologyCollection";
-import { PhotoArchive } from "@/components/sections/PhotoArchive";
+import { ProfessionalWork } from "@/components/sections/ProfessionalWork";
 import { Contact } from "@/components/sections/Contact";
-import { SectionHead } from "@/components/ui/SectionHead";
-import { SECTION_IDS } from "@/components/layout/nav-items";
 
 type Params = Promise<{ locale: string }>;
 
@@ -38,7 +35,6 @@ export default async function HomePage({ params }: { params: Params }) {
   setRequestLocale(locale);
   const loc = (await getLocale()) as Locale;
   const t = await getTranslations();
-  const archive = getArchivePhotos(loc);
 
 
   const url = absoluteUrl("/", locale);
@@ -81,25 +77,7 @@ export default async function HomePage({ params }: { params: Params }) {
       <ProjectIndex />
       <About />
       <Trajectory />
-      <section id={SECTION_IDS.tech} aria-labelledby="tech-title" className="wrap scroll-mt-20 py-20 md:py-28">
-        <SectionHead
-          title={t("tech.title")}
-          titleId="tech-title"
-          lead={t("tech.lead")}
-        />
-        <TechnologyCollection />
-      </section>
-      {archive.length > 0 && (
-        <section id={SECTION_IDS.archive} aria-labelledby="archive-title" className="wrap scroll-mt-20 py-20 md:py-28">
-          <SectionHead
-            title={t("archive.title")}
-            titleId="archive-title"
-            lead={t("archive.lead")}
-            aside={<p className="mono text-muted">{t("archive.count", { n: archive.length })}</p>}
-          />
-          <PhotoArchive photos={archive} />
-        </section>
-      )}
+      <ProfessionalWork />
       <Contact />
     </>
   );

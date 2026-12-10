@@ -43,7 +43,7 @@ export function LanguageSwitcher({ className, large = false }: { className?: str
       aria-label={t("language")}
       aria-busy={pending}
       className={cn(
-        "relative flex items-center rounded-full border border-line bg-card p-0.5 font-mono",
+        "relative flex h-8 items-center bg-paper-2 font-mono",
         large ? "text-sm" : "text-[10.5px]",
         className,
       )}
@@ -56,8 +56,8 @@ export function LanguageSwitcher({ className, large = false }: { className?: str
           onClick={() => change(loc)}
           aria-pressed={loc === locale}
           className={cn(
-            "relative rounded-full uppercase tracking-[0.06em] transition-colors duration-300",
-            large ? "px-4 py-1.5" : "px-2 py-[3px]",
+            "relative h-full uppercase tracking-[0.06em] transition-colors duration-300",
+            large ? "px-4" : "px-2.5",
             loc === locale ? "bg-ink text-paper" : "text-muted hover:text-ink",
           )}
         >

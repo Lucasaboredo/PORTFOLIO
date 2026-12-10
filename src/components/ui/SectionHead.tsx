@@ -3,16 +3,18 @@ import { DecodeText } from "@/components/animations/DecodeText";
 import { cn } from "@/lib/utils";
 
 /**
- * Cabecera de sección: una línea, el título contenido (no gigante)
- * y una bajada opcional en serif.
+ * Cabecera de sección: número de índice en mono, título grande y apretado
+ * que se decodifica al entrar en pantalla, y una línea negra que la cierra.
  */
 export function SectionHead({
+  index,
   title,
   lead,
   aside,
   className,
   titleId,
 }: {
+  index?: string;
   title: string;
   lead?: string;
   aside?: ReactNode;
@@ -20,17 +22,24 @@ export function SectionHead({
   titleId?: string;
 }) {
   return (
-    <header className={cn("mb-10 grid gap-6 border-t border-ink pt-4 md:mb-14 md:grid-cols-12", className)}>
-      <div className="md:col-span-9">
-        <DecodeText
-          as="h2"
-          text={title}
-          id={titleId}
-          className="block text-[clamp(1.9rem,3.6vw,2.75rem)] font-medium leading-[1.05] tracking-[-0.03em] text-ink"
-        />
-        {lead && <p className="serif mt-3 text-xl italic leading-snug text-muted md:text-[1.4rem]">{lead}</p>}
+    <header className={cn("mb-8 border-b border-line pb-4 md:mb-10", className)}>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <div className="flex items-start gap-3 md:gap-5">
+          {index && (
+            <span className="mono mt-1.5 shrink-0 whitespace-nowrap text-accent md:mt-3" aria-hidden="true">
+              {index}&nbsp;—
+            </span>
+          )}
+          <DecodeText
+            as="h2"
+            text={title}
+            id={titleId}
+            className="display block text-[clamp(2.5rem,6.4vw,5.25rem)] text-ink"
+          />
+        </div>
+        {aside && <div className="pb-1.5 md:text-right">{aside}</div>}
       </div>
-      {aside && <div className="md:col-span-3 md:justify-self-end md:text-right">{aside}</div>}
+      {lead && <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted md:ml-[4.6rem]">{lead}</p>}
     </header>
   );
 }

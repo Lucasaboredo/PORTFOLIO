@@ -45,6 +45,10 @@ src/
 3. En `photos` podés definir el `alt`, el epígrafe (`caption`) y el encuadre (`position`, por ejemplo `"50% 30%"`) de cada archivo.
 4. `published: false` deja la experiencia como **borrador**: no aparece en el sitio, el sitemap ni la trayectoria. `hasPage: false` la muestra solo como fila de texto, sin página de detalle.
 5. Agregá `recognitions` **solo si están confirmados**: `rank` muestra el puesto, `kind: "vote"` usa el ícono de voto y `href` enlaza a la fuente oficial.
+   Con `figure` se muestra una cifra verificada (ej. «403 de 1.176 votos»).
+6. Enlaces: `links` con `kind` (`repo`, `demo`, `official`, `video`, `press`, `recognition`…). Cada tipo tiene su ícono, su texto («Ver repositorio», «Ver demo»…) y su sonido. Nunca enlaces repositorios privados.
+7. `linkedinPosts`: URLs **exactas** de publicaciones (nunca el perfil). La marcada con `primary: true` es la del botón «Ver publicación en LinkedIn»; si hay más de una, el detalle las lista todas. La fecha se deriva sola del id de actividad de la URL.
+8. `sources` y `verified`: fuentes que respaldan fechas y logros. Se muestran en el detalle y se resumen en `CONTENT_AUDIT.md`.
 
 Las experiencias `data-center` y `shipba` ya están cargadas como borradores.
 
@@ -67,13 +71,22 @@ En `src/data/projects.ts`: `tier: "selected"` lo muestra en "Cosas que construí
 | Presentación, sobre mí, contacto, footer, "Ahora: …" | `src/data/profile.ts` |
 | Indicador de disponibilidad | `profile.availability` (`null` lo oculta) |
 | Formación | `src/data/education.ts` |
-| Certificaciones | `src/data/certifications.ts` (solo con datos oficiales; la lista vacía no se muestra) |
+| Certificaciones | `src/data/certifications.ts`: `category` (`certification`, `course` o `participation`), fecha de emisión, credencial, publicación de LinkedIn y cursos incluidos. Solo datos oficiales; la lista vacía no se muestra |
 | Trabajo profesional | `src/data/clients.ts` + capturas en `public/images/clients/<id>/`. Las capturas `mobile-*` van en el marco de celular; `featured: true` lo muestra como caso destacado, con funcionalidades y stack |
 | Tecnologías | `src/data/technologies.ts` |
 | Fotos del Archivo | `src/data/gallery.ts` |
 | GitHub, LinkedIn, email | `src/data/social-links.ts`. Con `email: null` se ocultan el correo y el botón de copiar |
 | CV | Subí `public/documents/cv-luca-saboredo.pdf`. El enlace aparece solo si el archivo existe |
 | Textos de la interfaz | `src/messages/es.json` y `en.json` |
+
+## Ask Luca (asistente de IA)
+
+Chatbot especializado en el perfil, con Groq y streaming. Se alimenta de `src/data/*` y se actualiza solo. Para configurar Groq y Upstash, cambiar el modelo, controlar el consumo y desplegar, ver [docs/ASK_LUCA.md](docs/ASK_LUCA.md).
+
+```bash
+npm test         # pruebas del asistente
+npm run lint
+```
 
 ## Sonido
 

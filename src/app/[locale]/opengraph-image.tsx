@@ -38,7 +38,7 @@ export default async function OpengraphImage({ params }: { params: Promise<{ loc
                   width: 6.4,
                   height: 6.4,
                   borderRadius: 1,
-                  background: i === MONO_PIXELS.length ? "#3455FF" : "#171717",
+                  background: i === MONO_PIXELS.length ? "#FF5A1F" : "#171717",
                 }}
               />
             ))}
@@ -48,7 +48,7 @@ export default async function OpengraphImage({ params }: { params: Promise<{ loc
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 124, fontWeight: 600, letterSpacing: -6, lineHeight: 0.95 }}>
             {en ? "Hi, I'm Luca" : "Hola, soy Luca"}
-            <span style={{ color: "#3455FF" }}>.</span>
+            <span style={{ color: "#FF5A1F" }}>.</span>
           </div>
           <div style={{ display: "flex", marginTop: 32, fontSize: 32, color: "#3A3A38", maxWidth: 940, lineHeight: 1.3 }}>{description}</div>
           <div style={{ display: "flex", marginTop: 28, fontSize: 20, color: "#6F6F6C", letterSpacing: 1 }}>

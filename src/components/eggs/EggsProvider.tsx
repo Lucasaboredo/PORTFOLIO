@@ -51,7 +51,7 @@ export function EggsProvider({ children }: { children: ReactNode }) {
     // Una pista para quien abra la consola.
     console.log(
       "%cLS%c  Hola, curioso/a. Presioná  ?  en cualquier parte del sitio.",
-      "background:#3455ff;color:#fff;font:600 12px monospace;padding:4px 6px",
+      "background:#ff5a1f;color:#0e0e0d;font:600 12px monospace;padding:4px 6px",
       "font:12px monospace;color:#6f6f6c",
     );
     return () => window.removeEventListener("keydown", onKey);

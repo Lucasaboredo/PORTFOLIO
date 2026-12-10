@@ -1,17 +1,15 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 /**
  * Sistema de sonido del portfolio.
  * ------------------------------------------------------------------
- * - Sonidos sintetizados con Web Audio API: no se descarga ningún archivo.
- * - Desactivado por defecto. Se activa solo con una acción explícita
- *   (control del header) y la preferencia se guarda en localStorage.
- * - El AudioContext se crea recién tras un gesto del usuario
- *   (respeta las políticas de reproducción automática).
- * - Un sonido a la vez: se descartan disparos muy seguidos, y los de
- *   hover tienen un límite de frecuencia propio.
+ * - Todo se sintetiza con Web Audio API: no se descarga ningún archivo.
+ * - Siempre activo. Los navegadores solo permiten sonar después de un gesto
+ *   del usuario, así que el audio arranca con el primer clic o tecla.
+ * - Atajo oculto: la tecla M silencia/reactiva todo (accesibilidad).
+ * - Se descartan disparos muy seguidos; los de hover tienen límite propio.
  */
 
 export type SoundName =
@@ -24,13 +22,18 @@ export type SoundName =
   | "enable"
   | "discover"
   | "copy"
-  | "tick";
+  | "tick"
+  | "note"
+  | "section"
+  | "decode";
 
 type Ctx = {
   play: (name: SoundName, opts?: { pitch?: number }) => void;
+  enabled: boolean;
+  toggle: () => void;
 };
 
-const AudioCtx = createContext<Ctx>({ play: () => {} });
+const AudioCtx = createContext<Ctx>({ play: () => {}, enabled: true, toggle: () => {} });
 export const useSound = () => useContext(AudioCtx);
 
 const MASTER = 0.16;
@@ -40,6 +43,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const masterRef = useRef<GainNode | null>(null);
   const lastAny = useRef(0);
   const lastHover = useRef(0);
+  const [enabled, setEnabled] = useState(true);
+  const enabledRef = useRef(true);
 
   const ensureCtx = useCallback(() => {
     if (typeof window === "undefined") return null;
@@ -61,15 +66,22 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     return ctxRef.current;
   }, []);
 
-  // El sonido está siempre activo, pero los navegadores solo permiten
-  // crear/reanudar el contexto de audio tras un gesto del usuario.
+  // Siempre activo: el contexto se crea con el primer gesto (política de autoplay).
   useEffect(() => {
     const unlock = () => ensureCtx();
+    const onKey = (e: KeyboardEvent) => {
+      unlock();
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (e.key.toLowerCase() !== "m" || e.metaKey || e.ctrlKey || e.altKey || tag === "INPUT" || tag === "TEXTAREA") return;
+      const next = !enabledRef.current;
+      enabledRef.current = next;
+      setEnabled(next);
+    };
     window.addEventListener("pointerdown", unlock, { once: true });
-    window.addEventListener("keydown", unlock, { once: true });
+    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
+      window.removeEventListener("keydown", onKey);
     };
   }, [ensureCtx]);
 
@@ -160,6 +172,18 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         case "discover": // descubrimiento
           [659.25, 880, 987.77, 1318.5, 1760].forEach((f, i) => tone(f, i * 0.055, 0.22, { gain: 0.12, filter: 5000 }));
           break;
+        case "note": // nota suave tipo marimba (afinada con pitch)
+          tone(523.25, 0, 0.38, { type: "triangle", gain: 0.16, filter: 2600 });
+          tone(1046.5, 0, 0.12, { gain: 0.04, filter: 4000 });
+          break;
+        case "section": // entrada a una sección: campana suave + eco
+          tone(392, 0, 0.9, { type: "triangle", gain: 0.1, filter: 1800 });
+          tone(587.33, 0.09, 0.8, { gain: 0.06, filter: 2400 });
+          tone(783.99, 0.18, 0.7, { gain: 0.035, filter: 3000 });
+          break;
+        case "decode": // ráfaga de "teclas" mientras se decodifica un título
+          for (let i = 0; i < 6; i++) noise(i * 0.045, 0.012, 2600 + Math.random() * 2400, 0.12, 10);
+          break;
         case "copy":
           tone(987.77, 0, 0.06, { gain: 0.16, type: "triangle" });
           tone(1479.98, 0.05, 0.12, { gain: 0.14, type: "triangle" });
@@ -178,12 +202,19 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       }
       if (now - lastAny.current < 45 && name !== "enable") return;
       lastAny.current = now;
+      if (!enabledRef.current) return;
       if (!ctxRef.current) ensureCtx();
       synth(name, opts?.pitch);
     },
     [ensureCtx, synth],
   );
 
-  const value = useMemo(() => ({ play }), [play]);
+  const toggle = useCallback(() => {
+    const next = !enabledRef.current;
+    enabledRef.current = next;
+    setEnabled(next);
+  }, []);
+
+  const value = useMemo(() => ({ play, enabled, toggle }), [play, enabled, toggle]);
   return <AudioCtx.Provider value={value}>{children}</AudioCtx.Provider>;
 }

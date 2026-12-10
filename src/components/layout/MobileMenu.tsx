@@ -58,7 +58,7 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
       role="dialog"
       aria-modal="true"
       aria-label={t("menu")}
-      className="fixed inset-x-0 bottom-0 top-14 z-[45] flex flex-col border-t border-line bg-paper md:hidden"
+      className="fixed inset-x-0 bottom-0 top-14 z-[45] flex flex-col border-t border-line bg-paper lg:hidden"
       initial={{ clipPath: "inset(0 0 100% 0)" }}
       animate={{ clipPath: "inset(0 0 0% 0)" }}
       exit={{ clipPath: "inset(0 0 100% 0)" }}
@@ -82,13 +82,13 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
                   }}
                   className="flex items-baseline justify-between py-4"
                 >
-                  <span
-                    className={cn(
-                      "serif text-[2.6rem] leading-none",
-                      active === item.id ? "text-accent" : "text-ink",
-                    )}
-                  >
-                    {t(item.key)}
+                  <span className="flex items-baseline gap-3">
+                    <span className="mono text-accent" aria-hidden="true">
+                      {"n" in item ? item.n : "→"}
+                    </span>
+                    <span className={cn("display text-[2.6rem]", active === item.id ? "text-accent" : "text-ink")}>
+                      {t(item.key)}
+                    </span>
                   </span>
                   <span className="mono text-muted" aria-hidden="true">→</span>
                 </SectionLink>
@@ -114,7 +114,9 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
             </a>
           </div>
         </div>
-        <LanguageSwitcher large />
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+        </div>
       </motion.div>
     </motion.div>
   );

@@ -24,14 +24,12 @@ export const experiences: Experience[] = [
     },
     shortTitle: "Rally Latinoamericano",
     event: { es: "Rally Latinoamericano de Innovación", en: "Latin American Innovation Rally" },
-    organization: "UTN FRCU",
-    dateLabel: { es: "2026", en: "2026" },
-    date: "2026",
-    location: { es: "Argentina", en: "Argentina" },
-    venue: {
-      es: "UTN Facultad Regional Concepción del Uruguay",
-      en: "UTN — Concepción del Uruguay Regional School",
-    },
+    // Sede Concepción del Uruguay: co-organizan UTN FRCU, UADER, UNER y UCU junto al Polo La Nube.
+    organization: "UTN FRCU · UADER · UNER · UCU · La Nube",
+    dateLabel: { es: "16 — 17 de octubre de 2026", en: "October 16 — 17, 2026" },
+    date: "2026-10-16",
+    location: { es: "Concepción del Uruguay, Argentina", en: "Concepción del Uruguay, Argentina" },
+    venue: { es: "Polo Tecnológico La Nube", en: "La Nube Tech Hub" },
     categories: ["innovation", "recognition"],
     projectName: "ENJAMBRE",
     relatedProjects: ["enjambre"],
@@ -42,11 +40,13 @@ export const experiences: Experience[] = [
     },
     story: {
       es: [
-        "Desarrollamos una propuesta basada en drones coordinados para mejorar la respuesta ante emergencias posteriores a terremotos, mediante reconocimiento del terreno, detección de posibles indicios de personas atrapadas y generación de información para los equipos de emergencia.",
+        "Durante 28 horas consecutivas, en simultáneo con otras sedes de Latinoamérica, desarrollamos una propuesta basada en drones coordinados para mejorar la respuesta ante emergencias posteriores a terremotos, mediante reconocimiento del terreno, detección de posibles indicios de personas atrapadas y generación de información para los equipos de emergencia.",
+        "El equipo LOISIS, con estudiantes de la UADER y de la UTN FRCU, obtuvo el primer puesto en la categoría Innovación de la sede. Como premio, los equipos ganadores tienen una visita al Data Center de Personal en Pacheco.",
         "Actualmente continuamos trabajando para convertir la propuesta en un sistema funcional mediante simulación de drones, telemetría y sistemas distribuidos.",
       ],
       en: [
-        "We developed a proposal based on coordinated drones to improve emergency response after earthquakes: terrain reconnaissance, detection of possible signs of trapped people and generating information for emergency teams.",
+        "Over 28 consecutive hours, simultaneously with other venues across Latin America, we developed a proposal based on coordinated drones to improve emergency response after earthquakes: terrain reconnaissance, detection of possible signs of trapped people and generating information for emergency teams.",
+        "Team LOISIS, with students from UADER and UTN FRCU, won first place in the Innovation category at our venue. As a prize, the winning teams get a visit to Personal's Data Center in Pacheco.",
         "We keep working to turn the proposal into a working system through drone simulation, telemetry and distributed systems.",
       ],
     },
@@ -57,14 +57,43 @@ export const experiences: Experience[] = [
     technologies: ["PX4", "Gazebo", "MAVSDK", "MAVLink", "Python"],
     recognitions: [
       {
+        kind: "award",
         rank: "1",
         title: { es: "1.º puesto en Innovación", en: "1st place in Innovation" },
-        detail: { es: "Sede UTN FRCU", en: "UTN FRCU venue" },
+        detail: { es: "Jurado · sede Concepción del Uruguay (UTN FRCU)", en: "Jury · Concepción del Uruguay venue (UTN FRCU)" },
+        href: "https://03442.com.ar/2026/11/se-realizo-el-cierre-del-rally-latinoamericano-de-innovacion-2026/",
       },
       {
+        kind: "award",
         rank: "8",
         title: { es: "8.º puesto a nivel nacional", en: "8th place nationwide" },
-        detail: { es: "Argentina", en: "Argentina" },
+        detail: { es: "Ranking nacional del Rally · Argentina", en: "Rally national ranking · Argentina" },
+      },
+    ],
+    links: [
+      { label: { es: "Sitio oficial del Rally", en: "Official Rally site" }, href: "https://www.rallydeinnovacion.org/", kind: "official" },
+      {
+        label: { es: "Ganadores de la sede (03442 Noticias)", en: "Venue winners (03442 Noticias)" },
+        href: "https://03442.com.ar/2026/11/se-realizo-el-cierre-del-rally-latinoamericano-de-innovacion-2026/",
+        kind: "press",
+      },
+    ],
+    verified: true,
+    sources: [
+      {
+        label: "UTN FRCU — Rally Latinoamericano de Innovación 2026",
+        url: "https://www.frcu.utn.edu.ar/index.php/vida-educativa/noticias/rally-latinoamericano-de-innovacion-2026",
+        confirms: "Fechas (16 y 17 de octubre), 28 horas, co-organización y sede en La Nube.",
+      },
+      {
+        label: "03442 Noticias — Concepción fue sede del Rally (19/10/2026)",
+        url: "https://03442.com.ar/2026/10/concepcion-fue-sede-del-rally-latinoamericano-de-innovacion-2026/",
+        confirms: "1.º puesto en Innovación para el equipo LOISIS con Enjambre.",
+      },
+      {
+        label: "03442 Noticias — Cierre del Rally (29/11/2026)",
+        url: "https://03442.com.ar/2026/11/se-realizo-el-cierre-del-rally-latinoamericano-de-innovacion-2026/",
+        confirms: "Equipo LOISIS (UADER + UTN FRCU), premio: visita al Data Center de Personal en Pacheco.",
       },
     ],
     status: "ongoing",
@@ -166,6 +195,11 @@ export const experiences: Experience[] = [
         href: "https://hack.platan.us/26-ar/vote/knowahuman",
         kind: "official",
       },
+      {
+        label: { es: "Ver la presentación", en: "Watch the pitch" },
+        href: "https://www.youtube.com/watch?v=JP7laiGtB8o&t=6674s",
+        kind: "video",
+      },
     ],
     videos: [
       {
@@ -177,9 +211,24 @@ export const experiences: Experience[] = [
     recognitions: [
       {
         kind: "vote",
-        title: { es: "Ganadores de la votación del público", en: "Public vote winners" },
-        detail: { es: "Votación virtual · Platanus Hack 26", en: "Online vote · Platanus Hack 26" },
+        rank: "1",
+        title: { es: "1.º en la votación del público", en: "1st in the public vote" },
+        detail: { es: "Votación virtual · Platanus Hack 26 Buenos Aires", en: "Online vote · Platanus Hack 26 Buenos Aires" },
+        figure: { es: "403 de 1.176 votos · 25 proyectos", en: "403 of 1,176 votes · 25 projects" },
         href: "https://hack.platan.us/26-ar/vote/knowahuman",
+      },
+    ],
+    verified: true,
+    sources: [
+      {
+        label: "Platanus Hack 26 — página de KnowAhuman",
+        url: "https://hack.platan.us/26-ar/vote/knowahuman",
+        confirms: "403 votos, equipo (team-24), repositorio, demo y video de la presentación.",
+      },
+      {
+        label: "Platanus Hack 26 — votación (cerrada)",
+        url: "https://hack.platan.us/26-ar/vote",
+        confirms: "Suma de los 25 proyectos: 1.176 votos. KnowAhuman primero (403); segundo, 158.",
       },
     ],
     status: "completed",
@@ -187,6 +236,15 @@ export const experiences: Experience[] = [
     published: true,
     hasPage: true,
     photos: {
+      "06-sede-de-noche.jpg": {
+        alt: { es: "La sede de Platanus Hack de noche, con los equipos trabajando en las mesas", en: "The Platanus Hack venue at night, with teams working at the tables" },
+      },
+      "07-acreditacion.jpg": {
+        alt: { es: "Luca recibiendo la credencial en la acreditación de Platanus Hack", en: "Luca getting his badge at Platanus Hack check-in" },
+      },
+      "08-mesa-de-trabajo.jpg": {
+        alt: { es: "Selfie de Luca con su equipo en la mesa de trabajo durante Platanus Hack", en: "Luca's selfie with his team at their table during Platanus Hack" },
+      },
       "01-equipo.jpg": {
         alt: {
           es: "Luca y compañeros con remeras de Platanus Hack conversando en la sede",
@@ -269,6 +327,12 @@ export const experiences: Experience[] = [
     published: true,
     hasPage: true,
     photos: {
+      "07-panel-victor-valle.jpg": {
+        alt: { es: "Panel del Bootcamp Emprendedores de TRAMA con Víctor Valle en el escenario", en: "TRAMA Entrepreneurs Bootcamp panel with Víctor Valle on stage" },
+      },
+      "08-pizarra.jpg": {
+        alt: { es: "El equipo de Electrolive definiendo los datos de la app en la pizarra durante el bootcamp", en: "The Electrolive team mapping the app's data on the whiteboard during the bootcamp" },
+      },
       "01-trama.jpg": {
         alt: {
           es: "Luca y un compañero junto al banner de TRAMA ITBA",
@@ -328,12 +392,12 @@ export const experiences: Experience[] = [
     title: { es: "Desafío CiudadanIA", en: "Desafío CiudadanIA" },
     shortTitle: "Desafío CiudadanIA",
     event: { es: "Desafío CiudadanIA", en: "Desafío CiudadanIA (Citizen AI Challenge)" },
-    // Logos visibles en la pantalla del evento. Fecha pendiente de confirmar.
-    organization: "La Nube Polo Tecnológico",
+    // Sede confirmada por Luca: Polo Tecnológico La Nube (Concepción del Uruguay). Fecha pendiente.
+    organization: "Polo Tecnológico La Nube",
     dateLabel: { es: "", en: "" },
     date: "",
-    location: { es: "Argentina", en: "Argentina" },
-    venue: { es: "La Nube — Polo Tecnológico", en: "La Nube — Tech Hub" },
+    location: { es: "Concepción del Uruguay, Argentina", en: "Concepción del Uruguay, Argentina" },
+    venue: { es: "Polo Tecnológico La Nube", en: "La Nube Tech Hub" },
     categories: ["innovation", "community", "recognition"],
     projectName: "STUGO",
     relatedProjects: ["stugo"],
@@ -346,24 +410,27 @@ export const experiences: Experience[] = [
       ],
     },
     summary: {
-      es: "3.º puesto con STUGO, una app con asistente conversacional por voz para la comunidad universitaria.",
-      en: "3rd place with STUGO, a voice-enabled conversational assistant app for the university community.",
+      es: "3.º puesto con STUGO, una app universitaria con viviendas, lugares de interés, empleo y un asistente de IA por voz.",
+      en: "3rd place with STUGO, a university app with housing, places, jobs and a voice-enabled AI assistant.",
     },
     story: {
       es: [
         "Participé del Desafío CiudadanIA junto a Mateo del Valle, Rafaela Sanna y Joaquín González Calderón.",
-        "Desarrollamos STUGO, una aplicación móvil para la comunidad universitaria que facilita el acceso a información y servicios académicos a través de un asistente conversacional con inteligencia artificial, reconocimiento de voz y síntesis de voz.",
+        "Desarrollamos STUGO, una aplicación móvil para la comunidad universitaria que reúne en un solo lugar la búsqueda de viviendas, lugares de interés y oportunidades laborales, con un asistente conversacional de inteligencia artificial que entiende y responde por voz.",
+        "El proyecto obtuvo el tercer puesto de la competencia.",
       ],
       en: [
         "I took part in the Desafío CiudadanIA together with Mateo del Valle, Rafaela Sanna and Joaquín González Calderón.",
-        "We built STUGO, a mobile app for the university community that makes academic information and services easier to reach through a conversational AI assistant with speech recognition and speech synthesis.",
+        "We built STUGO, a mobile app for the university community that brings together housing search, places of interest and job opportunities, with a conversational AI assistant that understands and answers by voice.",
+        "The project won third place in the competition.",
       ],
     },
     recognitions: [
       {
+        kind: "award",
         rank: "3",
         title: { es: "3.º puesto", en: "3rd place" },
-        detail: { es: "Desafío CiudadanIA", en: "Desafío CiudadanIA" },
+        detail: { es: "Competencia general · Desafío CiudadanIA", en: "Overall competition · Desafío CiudadanIA" },
       },
     ],
     participation: { es: "", en: "" },
@@ -382,7 +449,7 @@ export const experiences: Experience[] = [
         position: "58% 55%",
       },
     },
-    notes: "Confirmar fecha. Sede deducida de los logos (Municipalidad de C. del Uruguay, La Nube, CISCU).",
+    notes: "Confirmar fecha. Sede confirmada por la consigna del usuario (Polo Tecnológico La Nube).",
   },
   {
     id: "quantum-research",
@@ -417,10 +484,10 @@ export const experiences: Experience[] = [
     status: "ongoing",
     statusNote: { es: "Etapa inicial", en: "Early stage" },
     featured: false,
-    published: true,
+    published: false,
     // Sin página propia hasta que haya avances, actividades o fotografías.
     hasPage: false,
-    notes: "No atribuir publicaciones, resultados ni investigaciones finalizadas.",
+    notes: "Despublicada a pedido de Luca (no está trabajando en esto). No volver a publicar sin confirmación.",
   },
 
   /* ---------------------------------------------------------------- */
@@ -430,20 +497,33 @@ export const experiences: Experience[] = [
     id: "data-center",
     slug: "data-center",
     mediaFolder: "data-center",
-    title: { es: "Visita a un Data Center", en: "Data Center visit" },
+    title: { es: "Visita al Data Center de Personal", en: "Visit to Personal's Data Center" },
     shortTitle: "Data Center",
-    event: { es: "Visita a un Data Center", en: "Data Center visit" },
+    event: { es: "Premio del Rally Latinoamericano de Innovación", en: "Latin American Innovation Rally prize" },
+    organization: "Personal · UNER",
     dateLabel: { es: "", en: "" },
     date: "",
-    location: { es: "", en: "" },
+    location: { es: "Pacheco, Buenos Aires, Argentina", en: "Pacheco, Buenos Aires, Argentina" },
+    venue: { es: "Data Center de Personal", en: "Personal Data Center" },
     categories: ["community", "recognition"],
-    summary: { es: "", en: "" },
+    relatedProjects: ["enjambre"],
+    summary: {
+      es: "Visita al Data Center de Personal en Pacheco, premio por el 1.º puesto en Innovación del Rally con ENJAMBRE.",
+      en: "Visit to Personal's Data Center in Pacheco, the prize for 1st place in Innovation at the Rally with ENJAMBRE.",
+    },
     story: { es: [], en: [] },
     participation: { es: "", en: "" },
     status: "completed",
+    sources: [
+      {
+        label: "03442 Noticias — Cierre del Rally (29/11/2026)",
+        url: "https://03442.com.ar/2026/11/se-realizo-el-cierre-del-rally-latinoamericano-de-innovacion-2026/",
+        confirms: "El premio es una visita al Data Center de Pacheco ofrecida por Personal, con traslado de la UNER.",
+      },
+    ],
     published: false,
     hasPage: false,
-    notes: "Completar reconocimiento, fecha, lugar y fotos antes de publicar.",
+    notes: "La nota del 29/11 la anuncia como futura. Publicar cuando haya fecha de la visita y fotos.",
   },
   {
     id: "shipba",
@@ -462,6 +542,42 @@ export const experiences: Experience[] = [
     published: false,
     hasPage: false,
     notes: "No publicar hasta confirmar la participación.",
+  },
+  {
+    id: "stanford-deepmind",
+    slug: "hackathon-stanford-deepmind",
+    title: { es: "Hackathon Stanford University × Google DeepMind", en: "Stanford University × Google DeepMind Hackathon" },
+    shortTitle: "Stanford × DeepMind",
+    event: { es: "Hackathon Stanford University × Google DeepMind", en: "Stanford University × Google DeepMind Hackathon" },
+    dateLabel: { es: "", en: "" },
+    date: "",
+    location: { es: "", en: "" },
+    categories: ["hackathon"],
+    summary: { es: "", en: "" },
+    story: { es: [], en: [] },
+    participation: { es: "", en: "" },
+    status: "completed",
+    published: false,
+    hasPage: false,
+    notes: "Mencionada por Luca. Falta: nombre oficial, fecha, modalidad, equipo, proyecto, publicación de LinkedIn y fotos.",
+  },
+  {
+    id: "expo-empleo",
+    slug: "expo-empleo",
+    title: { es: "Expo Empleo", en: "Expo Empleo job fair" },
+    shortTitle: "Expo Empleo",
+    event: { es: "Expo Empleo", en: "Expo Empleo job fair" },
+    dateLabel: { es: "", en: "" },
+    date: "",
+    location: { es: "Concepción del Uruguay, Argentina", en: "Concepción del Uruguay, Argentina" },
+    categories: ["community"],
+    summary: { es: "", en: "" },
+    story: { es: [], en: [] },
+    participation: { es: "", en: "" },
+    status: "completed",
+    published: false,
+    hasPage: false,
+    notes: "Mencionada por Luca. Falta: fecha, organizador, qué hizo Luca (stand, charla, visita), publicación de LinkedIn y fotos.",
   },
 ];
 

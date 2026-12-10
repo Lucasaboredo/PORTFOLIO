@@ -1,6 +1,8 @@
 "use client";
 
+import { Glyphs } from "./Glyphs";
 import { useEffect, useRef, useState, type ElementType } from "react";
+import { useSound } from "@/components/audio/AudioProvider";
 
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>";
 
@@ -30,9 +32,19 @@ export function DecodeText({
   const ref = useRef<HTMLElement>(null);
   const [out, setOut] = useState(text);
   const played = useRef(false);
-
+  const { play } = useSound();
+  const playRef = useRef(play);
   useEffect(() => {
+    playRef.current = play;
+  });
+
+  // Si cambia el texto (p. ej. al cambiar de idioma) se muestra tal cual y puede volver a animarse.
+  const [prevText, setPrevText] = useState(text);
+  if (prevText !== text) {
+    setPrevText(text);
     setOut(text);
+  }
+  useEffect(() => {
     played.current = false;
   }, [text]);
 
@@ -46,6 +58,11 @@ export function DecodeText({
     const run = () => {
       if (played.current) return;
       played.current = true;
+      // Al entrar una sección: campana + ráfaga de teclas (solo títulos que se revelan al hacer scroll).
+      if (trigger === "view") {
+        playRef.current("section", { pitch: 0.85 + (text.length % 5) * 0.07 });
+        setTimeout(() => playRef.current("decode"), 60);
+      }
       const start = performance.now() + delay;
       const chars = [...text];
       const tick = (now: number) => {
@@ -87,7 +104,9 @@ export function DecodeText({
 
   return (
     <Tag ref={ref} id={id} className={className} aria-label={text}>
-      <span aria-hidden="true">{out}</span>
+      <span aria-hidden="true">
+        <Glyphs text={text} out={[...out]} />
+      </span>
     </Tag>
   );
 }

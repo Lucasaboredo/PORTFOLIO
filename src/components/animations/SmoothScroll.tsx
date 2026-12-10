@@ -28,6 +28,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     rafCb.current = (time: number) => instance.raf(time * 1000);
     gsap.ticker.add(rafCb.current);
     gsap.ticker.lagSmoothing(0);
+    // Sincroniza una instancia externa (Lenis) que solo existe en el cliente.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLenis(instance);
 
     return () => {

@@ -39,3 +39,17 @@ export function ordinal(rank: string, locale: string) {
   return { n: rank, s };
 }
 
+
+/** "2025-08" → "ago. 2025" / "Aug 2025"; "2025-08-18" → "18 ago. 2025". */
+export function formatDate(iso: string | undefined, locale: string): string | undefined {
+  if (!iso) return undefined;
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!m) return String(y);
+  const date = new Date(Date.UTC(y, m - 1, d || 1));
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-AR", {
+    day: d ? "numeric" : undefined,
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}

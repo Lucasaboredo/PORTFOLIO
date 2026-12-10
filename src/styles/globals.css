@@ -4,19 +4,20 @@
 /* Design tokens — archivo editorial claro                              */
 /* ------------------------------------------------------------------ */
 @theme {
-  --color-paper: #fafaf8;
-  --color-paper-2: #f1f1ee;
+  /* Blanco cálido + tinta casi negra. Un único acento: naranja señal. */
+  --color-paper: #faf9f6;
+  --color-paper-2: #f0eee8;
   --color-card: #ffffff;
-  --color-ink: #171717;
-  --color-ink-2: #3a3a38;
-  --color-muted: #6f6f6c;
-  --color-faint: #a3a39f;
-  --color-line: #dededa;
-  --color-line-strong: #c9c9c4;
-  --color-accent: #3455ff;
-  --color-accent-ink: #2238d6;
-  --color-accent-soft: #3455ff14;
-  --color-highlight: #e9edff;
+  --color-ink: #0e0e0d;
+  --color-ink-2: #34332f;
+  --color-muted: #6c6a64;
+  --color-faint: #a6a39b;
+  --color-line: #e6e3dc;
+  --color-line-strong: #d2cec4;
+  --color-accent: #ff5a1f;
+  --color-accent-ink: #d9410a;
+  --color-accent-soft: #ff5a1f1a;
+  --color-highlight: #ffe9df;
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument), "Iowan Old Style", Georgia, serif;
@@ -88,28 +89,32 @@
   letter-spacing: -0.005em;
 }
 
-/* Subrayado animado (de izquierda a derecha). */
+/* Enlace: un resaltado de color se "pinta" detrás del texto al pasar (sin líneas). */
 @utility link-u {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-size: 0% 1px;
-  background-position: 0 100%;
+  background-image: linear-gradient(var(--color-accent), var(--color-accent));
+  background-size: 0% 100%;
+  background-position: 0 0;
   background-repeat: no-repeat;
-  transition: background-size 0.45s var(--ease-out-expo), color 0.2s;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 0.4s var(--ease-out-expo), color 0.2s;
   &:hover,
   &:focus-visible {
-    background-size: 100% 1px;
+    background-size: 100% 100%;
   }
 }
-/* Subrayado visible que se "re-dibuja" al pasar. */
 @utility link-u-on {
-  background-image: linear-gradient(currentColor, currentColor), linear-gradient(var(--color-line-strong), var(--color-line-strong));
-  background-size: 0% 1px, 100% 1px;
-  background-position: 0 100%, 0 100%;
+  background-image: linear-gradient(var(--color-accent), var(--color-accent));
+  background-size: 0% 100%;
+  background-position: 0 0;
   background-repeat: no-repeat;
-  transition: background-size 0.5s var(--ease-out-expo), color 0.2s;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 0.4s var(--ease-out-expo), color 0.2s;
   &:hover,
-  &:focus-visible {
-    background-size: 100% 1px, 100% 1px;
+  &:focus-visible,
+  .group:hover & {
+    background-size: 100% 100%;
   }
 }
 
@@ -119,6 +124,39 @@
   padding: 5px;
   box-shadow: var(--shadow-photo);
   outline: 1px solid rgb(23 23 23 / 0.05);
+}
+
+/* Titular contundente: grande, apretado, con peso. */
+@utility display {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+}
+
+/* Etiqueta técnica con borde fino (ubicación, estado, stack). */
+@utility tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+/*
+ * Ventana: marco de una fotografía o captura con una barra superior,
+ * como un archivo abierto. El "desplazamiento" es una línea, no una sombra difusa.
+ */
+@utility window {
+  position: relative;
+  background: var(--color-card);
+  box-shadow: 0 1px 2px rgb(14 14 13 / 0.06), 0 18px 40px -22px rgb(14 14 13 / 0.35);
 }
 
 @utility no-scrollbar {
@@ -288,4 +326,17 @@ html[data-switching] main {
 /* Las composiciones fotográficas pueden desplegarse fuera de su columna sin generar scroll horizontal. */
 main {
   overflow-x: clip;
+}
+
+/* Ask Luca: puntos del indicador de escritura y del ícono. */
+@keyframes ask-dot {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-1px); }
+}
+.ask-dot {
+  animation: ask-dot 1s var(--ease-out-expo, ease) infinite;
+  transform-box: fill-box;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-dot { animation: none; opacity: 1; }
 }

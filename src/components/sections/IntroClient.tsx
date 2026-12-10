@@ -40,11 +40,11 @@ export function LocationPing({ label, message }: { label: string; message: strin
         play("tick");
         toast(message);
       }}
-      className="group mono flex items-center gap-2 text-ink"
+      className="tag group transition-colors hover:bg-ink hover:text-paper"
     >
-      <span className="relative flex size-2" aria-hidden="true">
-        <span className="ping absolute inset-0 rounded-full bg-accent" />
-        <span className="relative size-2 rounded-full border-[1.5px] border-paper bg-accent" />
+      <span className="relative flex size-1.5" aria-hidden="true">
+        <span className="ping absolute inset-0 bg-accent" />
+        <span className="relative size-1.5 bg-accent" />
       </span>
       <span>{label}</span>
     </button>
@@ -52,13 +52,11 @@ export function LocationPing({ label, message }: { label: string; message: strin
 }
 
 /**
- * Fotografía de la presentación: copia impresa con marcas de registro.
- * Se "revela" al cargar (CSS) y se inclina levemente siguiendo el cursor.
+ * Fotografía de la presentación como un archivo abierto: barra con nombre y
+ * medidas, borde fino y sombra desplazada. Se inclina levemente con el cursor.
  */
-export function IntroPhoto({ photo, caption, egg, markLabel }: { photo: ImageAsset; caption: string; egg: string; markLabel: string }) {
+export function IntroPhoto({ photo, file }: { photo: ImageAsset; file: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { play } = useSound();
-  const { toast } = useEggs();
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const rx = useSpring(useTransform(my, [-0.5, 0.5], [3, -3]), { stiffness: 120, damping: 18 });
@@ -66,7 +64,7 @@ export function IntroPhoto({ photo, caption, egg, markLabel }: { photo: ImageAss
 
   return (
     <figure
-      className="relative mx-auto max-w-[23rem] md:ml-auto md:mr-0 md:mt-2"
+      className="relative mx-auto max-w-[22rem] md:mr-0"
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse" || !ref.current) return;
         const r = ref.current.getBoundingClientRect();
@@ -79,49 +77,29 @@ export function IntroPhoto({ photo, caption, egg, markLabel }: { photo: ImageAss
       }}
       style={{ perspective: 900 }}
     >
-      <motion.div ref={ref} style={{ rotateX: rx, rotateY: ry }}>
-        <div className="anim-develop photo-frame relative" style={{ ["--tilt" as string]: "1.2deg", animationDelay: "0.1s" }}>
-          <div className="relative aspect-[4/5] overflow-hidden bg-paper-2">
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              fill
-              priority
-              sizes="(min-width: 768px) 368px, 90vw"
-              quality={85}
-              className="object-cover"
-              style={{ objectPosition: photo.position }}
-            />
-          </div>
-          {/* Cinta adhesiva */}
-          <span
-            aria-hidden="true"
-            className="absolute -top-3 left-1/2 h-6 w-24 -translate-x-1/2 -rotate-2 bg-[#e9e7df]/80 shadow-sm"
+      <div className="anim-develop">
+      <motion.div ref={ref} style={{ rotateX: rx, rotateY: ry }} className="window">
+        <div className="mono flex items-center justify-between border-b border-line px-2.5 py-1.5 text-ink">
+          <span>{file}</span>
+          <span className="text-muted">
+            {photo.width}×{photo.height}
+          </span>
+        </div>
+        <div className="relative aspect-[4/5] overflow-hidden bg-paper-2">
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            fill
+            priority
+            sizes="(min-width: 768px) 352px, 90vw"
+            quality={85}
+            className="object-cover"
+            style={{ objectPosition: photo.position }}
           />
         </div>
       </motion.div>
+      </div>
 
-      {/* Marcas de registro: un detalle gráfico que esconde un mensaje. */}
-      <button
-        type="button"
-        onClick={() => {
-          play("discover");
-          toast(egg);
-        }}
-        className="absolute -bottom-3 -right-3 grid size-6 place-items-center text-muted transition-colors hover:text-accent"
-      >
-        <span className="sr-only">{markLabel}</span>
-        <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-          <circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" strokeWidth="1" />
-          <path d="M12 2v20M2 12h20" stroke="currentColor" strokeWidth="1" />
-        </svg>
-      </button>
-      <span aria-hidden="true" className="absolute -left-3 -top-3 size-3 border-l border-t border-muted/60" />
-
-      <figcaption className="mono mt-4 flex items-baseline justify-between gap-4 text-muted">
-        <span className="shrink-0">Fig. 01</span>
-        <span className="text-right">{caption}</span>
-      </figcaption>
     </figure>
   );
 }

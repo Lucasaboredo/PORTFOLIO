@@ -1,9 +1,11 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { projects } from "@/data/projects";
 import { getExperienceMedia } from "@/lib/content";
-import { l, ll, ordinal, pad, techLabel } from "@/lib/utils";
+import { formatDate, l, ll, ordinal, pad, techLabel } from "@/lib/utils";
+import { linkedinPostDate, primaryPost, sortLinks } from "@/lib/links";
+import { ExternalButton, type ExternalButtonData } from "@/components/ui/ExternalButton";
 import type { Experience, Locale } from "@/types";
 import { DecodeText } from "@/components/animations/DecodeText";
 import { Reveal } from "@/components/animations/Reveal";
@@ -31,6 +33,21 @@ export async function ExperienceDetail({
   const location = l(exp.location, locale);
   const images = media.images.map((img) => ({ ...img, meta: [date, location].filter(Boolean).join(" · ") }));
   const story = ll(exp.story, locale);
+
+  // Enlaces: la publicación principal de LinkedIn primero, luego repo, demo, sitio oficial…
+  const postDate = (url: string, date?: string) => formatDate(date ?? linkedinPostDate(url), locale);
+  const primary = primaryPost(exp.linkedinPosts);
+  const links: ExternalButtonData[] = [
+    ...(primary ? [{ href: primary.url, kind: "linkedin" as const, meta: postDate(primary.url, primary.date) }] : []),
+    ...sortLinks(exp.links ?? []).map((x) => ({ href: x.href, kind: x.kind ?? "other", label: l(x.label, locale) })),
+  ];
+  // Todas las publicaciones (solo se listan si hay más de una).
+  const posts: ExternalButtonData[] = (exp.linkedinPosts ?? []).map((x) => ({
+    href: x.url,
+    kind: "linkedin",
+    label: l(x.title, locale),
+    meta: postDate(x.url, x.date),
+  }));
   const related = (exp.relatedProjects ?? [])
     .map((id) => projects.find((p) => p.id === id && p.published))
     .filter((p) => !!p);
@@ -56,7 +73,7 @@ export async function ExperienceDetail({
           <span>№ {pad(number)}</span>
         </nav>
 
-        <div className="mt-10 grid gap-10 border-t border-ink pt-5 md:grid-cols-12">
+        <div className="mt-10 grid gap-10 border-t border-line pt-5 md:grid-cols-12">
           <div className="md:col-span-8">
             <p className="mono text-muted">
               {exp.categories.map((c) => tc(`categories.${c}`)).join(" · ")}
@@ -65,9 +82,9 @@ export async function ExperienceDetail({
               as="h1"
               text={l(exp.title, locale)}
               trigger="mount"
-              className="mt-4 block text-[clamp(2.3rem,5.4vw,4.2rem)] font-medium leading-[1] tracking-[-0.04em] text-ink"
+              className="display mt-4 block text-[clamp(2.8rem,7vw,5.6rem)] text-ink"
             />
-            <p className="serif mt-5 max-w-2xl text-[1.5rem] italic leading-snug text-ink-2 md:text-[1.75rem]">
+            <p className="mt-5 max-w-2xl text-[1.2rem] leading-snug tracking-[-0.015em] text-ink-2 md:text-[1.4rem]">
               {l(exp.summary, locale)}
             </p>
           </div>
@@ -95,6 +112,7 @@ export async function ExperienceDetail({
                     rank: r.rank ? ordinal(r.rank, locale) : undefined,
                     href: r.href,
                     kind: r.kind,
+                    figure: r.figure ? l(r.figure, locale) : undefined,
                   }}
                 />
               </li>
@@ -131,7 +149,7 @@ export async function ExperienceDetail({
           )}
           {exp.statusNote && (
             <p className="mono mt-8 flex items-center gap-2 text-accent">
-              <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+              <span className="size-1.5 bg-accent" aria-hidden="true" />
               {l(exp.statusNote, locale)}
             </p>
           )}
@@ -140,10 +158,10 @@ export async function ExperienceDetail({
         <aside className="space-y-10 md:col-span-4 md:col-start-9">
           {exp.technologies && exp.technologies.length > 0 && (
             <div>
-              <h3 className="mono mb-3 border-b border-ink pb-2 text-ink">{t("technologies")}</h3>
+              <h3 className="mono mb-3 border-b border-line pb-2 text-ink">{t("technologies")}</h3>
               <ul className="flex flex-wrap gap-1.5">
                 {exp.technologies.map((x) => (
-                  <li key={x} className="mono border border-line bg-card px-2 py-1 text-[10.5px] text-ink-2">
+                  <li key={x} className="mono bg-paper-2 px-2 py-1 text-[10.5px] text-ink-2">
                     {techLabel(x, locale)}
                   </li>
                 ))}
@@ -152,7 +170,7 @@ export async function ExperienceDetail({
           )}
           {exp.team?.members && exp.team.members.length > 0 && (
             <div>
-              <h3 className="mono mb-1 border-b border-ink pb-2 text-ink">
+              <h3 className="mono mb-1 border-b border-line pb-2 text-ink">
                 {t("team")} {exp.team.name && <span className="text-muted">— {exp.team.name}</span>}
               </h3>
               <ul>
@@ -171,21 +189,48 @@ export async function ExperienceDetail({
               </ul>
             </div>
           )}
-          {exp.links && exp.links.length > 0 && (
+          {links.length > 0 && (
             <div>
-              <h3 className="mono mb-1 border-b border-ink pb-2 text-ink">{t("links")}</h3>
+              <h3 className="mono mb-1 border-b border-line pb-2 text-ink">{t("links")}</h3>
               <ul>
-                {exp.links.map((link) => (
+                {links.map((link) => (
                   <li key={link.href} className="border-b border-line">
-                    <a
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex items-center justify-between py-2.5 text-[14.5px] text-ink"
-                    >
-                      <span className="link-u">{l(link.label, locale)}</span>
-                      <ArrowUpRight className="size-4 text-muted transition-colors group-hover:text-accent" aria-hidden="true" />
+                    <ExternalButton variant="row" link={link} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {posts.length > 1 && (
+            <div>
+              <h3 className="mono mb-1 border-b border-line pb-2 text-ink">{t("posts")}</h3>
+              <ul>
+                {posts.map((post) => (
+                  <li key={post.href} className="border-b border-line">
+                    <ExternalButton variant="row" link={post} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {exp.sources && exp.sources.length > 0 && (
+            <div>
+              <h3 className="mono mb-1 flex items-center justify-between border-b border-line pb-2 text-ink">
+                {t("sources")}
+                {exp.verified && (
+                  <span className="inline-flex items-center gap-1 text-accent" title={t("verified")}>
+                    <BadgeCheck className="size-3.5" aria-hidden="true" />
+                    <span className="sr-only">{t("verified")}</span>
+                  </span>
+                )}
+              </h3>
+              <ul>
+                {exp.sources.map((src) => (
+                  <li key={src.url} className="border-b border-line py-2.5">
+                    <a href={src.url} target="_blank" rel="noopener noreferrer" className="link-u text-[13.5px] text-ink-2">
+                      {src.label}
                     </a>
+                    {src.confirms && <p className="mono mt-1 text-[10.5px] leading-relaxed text-muted">{src.confirms}</p>}
                   </li>
                 ))}
               </ul>

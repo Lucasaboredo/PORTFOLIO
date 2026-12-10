@@ -9,6 +9,9 @@ import { useSound } from "@/components/audio/AudioProvider";
 import { cn } from "@/lib/utils";
 import type { ImageAsset } from "@/types";
 import { ProjectPreview, useCursorPreview } from "./ProjectPreview";
+import { ExternalButton } from "@/components/ui/ExternalButton";
+import { Scramble } from "@/components/animations/Scramble";
+import type { LinkKind } from "@/types";
 
 export interface ProjectRow {
   id: string;
@@ -26,7 +29,7 @@ export interface ProjectRow {
   /** Experiencia donde nació el proyecto (enlace en lugar de repetir la historia). */
   experience?: { slug: string; title: string };
   disclaimer?: string;
-  links: { label: string; href: string }[];
+  links: { label: string; href: string; kind?: LinkKind }[];
   preview?: ImageAsset;
 }
 
@@ -44,27 +47,26 @@ export function ProjectList({ rows }: { rows: ProjectRow[] }) {
 
   return (
     <div className="relative" onPointerMove={cursor.onMove} onPointerLeave={() => cursor.setActive(null)}>
-      <div className="mono hidden grid-cols-[3rem_minmax(0,1.1fr)_minmax(0,1fr)_4rem_8.5rem_2rem] gap-4 border-b border-ink pb-2 text-muted md:grid">
+      <div className="mono hidden grid-cols-[3rem_minmax(0,1.3fr)_minmax(0,1fr)_4rem_2rem] gap-4 pb-2 text-muted md:grid">
         <span>№</span>
         <span>{t("colName")}</span>
         <span>{t("colTech")}</span>
         <span>{t("colYear")}</span>
-        <span>{t("colStatus")}</span>
         <span className="sr-only">{t("colMore")}</span>
       </div>
 
-      <ul>
+      <ul className="border-t border-line">
         {rows.map((row) => {
           const open = openId === row.id;
           const panelId = `project-panel-${row.id}`;
           return (
             <li
               key={row.id}
-              className="border-b border-line"
+              className="relative isolate border-b border-line"
               onPointerEnter={(e) => {
                 if (e.pointerType !== "mouse") return;
                 play("tick");
-                cursor.setActive(open ? null : (row.preview ?? null));
+                cursor.setActive(open ? null : { key: row.id, name: row.name, number: row.number, tech: row.tech, image: row.preview }, e);
               }}
             >
               <button
@@ -77,32 +79,23 @@ export function ProjectList({ rows }: { rows: ProjectRow[] }) {
                   cursor.setActive(null);
                 }}
                 className={cn(
-                  "group grid w-full grid-cols-[2.25rem_minmax(0,1fr)_1.5rem] items-baseline gap-x-3 gap-y-1 py-4 text-left transition-colors md:grid-cols-[3rem_minmax(0,1.1fr)_minmax(0,1fr)_4rem_8.5rem_2rem] md:gap-4 md:py-5",
-                  open ? "bg-transparent" : "hover:bg-card/70",
+                  "group relative grid w-full grid-cols-[2.25rem_minmax(0,1fr)_1.5rem] items-baseline gap-x-3 gap-y-1 py-4 text-left md:grid-cols-[3rem_minmax(0,1.3fr)_minmax(0,1fr)_4rem_2rem] md:gap-4 md:py-5",
+                  "before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-card before:transition-transform before:duration-500 before:ease-[var(--ease-out-expo)] hover:before:scale-x-100",
+                  open && "before:scale-x-100",
                 )}
               >
                 <span className="mono text-muted transition-colors group-hover:text-accent">{row.number}</span>
                 <span className="min-w-0">
-                  <span className="block text-[1.15rem] font-medium tracking-[-0.015em] text-ink transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1 md:text-[1.3rem]">
-                    {row.name}
+                  <span className="display block text-[clamp(1.7rem,3.4vw,2.7rem)] text-ink transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-2">
+                    <Scramble text={row.name} />
                   </span>
-                  <span className="mt-0.5 block text-[14px] leading-snug text-muted">{row.tagline}</span>
+                  <span className="mt-1.5 block truncate text-[14px] leading-snug text-muted">{row.tagline}</span>
                 </span>
                 <span className="mono col-start-2 row-start-2 text-ink-2 md:col-start-auto md:row-start-auto md:pt-1.5">
                   {row.tech.slice(0, 3).join(" · ") || "—"}
                 </span>
                 <span className="mono hidden pt-1.5 text-muted md:block">{row.year ?? "—"}</span>
-                <span className="mono col-start-2 text-muted md:col-start-auto md:pt-1.5">
-                  {row.status ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="size-1.5 rounded-full bg-accent/80" aria-hidden="true" />
-                      {row.status}
-                    </span>
-                  ) : (
-                    <span className="hidden md:inline">—</span>
-                  )}
-                </span>
-                <span className="col-start-3 row-start-1 grid size-6 place-items-center self-center justify-self-end rounded-full border border-line text-ink transition-colors group-hover:border-ink/40 md:col-start-auto md:row-start-auto">
+                <span className="col-start-3 row-start-1 grid size-7 place-items-center self-center justify-self-end bg-paper-2 text-ink transition-colors group-hover:bg-ink group-hover:text-paper md:col-start-auto md:row-start-auto">
                   <Plus
                     className={cn("size-3.5 transition-transform duration-500", open && "rotate-45")}
                     aria-hidden="true"
@@ -122,7 +115,7 @@ export function ProjectList({ rows }: { rows: ProjectRow[] }) {
                     transition={{ duration: 0.55, ease }}
                     className="overflow-hidden"
                   >
-                    <div className="grid gap-6 pb-8 pt-1 md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-4">
+                    <div className="grid gap-6 bg-card pb-8 pt-1 md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-4">
                       <span className="hidden md:block" />
                       <div className="space-y-4">
                         <p className="leading-relaxed text-ink-2">{row.description}</p>
@@ -140,7 +133,8 @@ export function ProjectList({ rows }: { rows: ProjectRow[] }) {
                           <p className="border-l-2 border-accent bg-highlight/60 px-3 py-2 text-[13px] text-ink">{row.disclaimer}</p>
                         )}
                       </div>
-                      <div className="space-y-4 md:pl-6">
+                      <div className="space-y-4 px-0 md:pl-6 md:pr-4">
+                        {row.status && <p className="mono text-accent">{row.status}{row.year ? ` · ${row.year}` : ""}</p>}
                         {row.context && (
                           <p className="text-[14px]">
                             <span className="mono block text-muted">{t("context")}</span>
@@ -161,7 +155,7 @@ export function ProjectList({ rows }: { rows: ProjectRow[] }) {
                         {row.tech.length > 0 && (
                           <ul className="flex flex-wrap gap-1.5" aria-label={t("colTech")}>
                             {row.tech.map((x) => (
-                              <li key={x} className="mono border border-line bg-card px-2 py-1 text-[10.5px] text-ink-2">
+                              <li key={x} className="mono bg-paper-2 px-2 py-1 text-[10.5px] text-ink-2">
                                 {x}
                               </li>
                             ))}
@@ -179,15 +173,7 @@ export function ProjectList({ rows }: { rows: ProjectRow[] }) {
                             </Link>
                           )}
                           {row.links.map((x) => (
-                            <a
-                              key={x.href}
-                              href={x.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="link-u-on text-ink"
-                            >
-                              {x.label} ↗
-                            </a>
+                            <ExternalButton key={x.href} link={{ href: x.href, kind: x.kind ?? "other", label: x.label }} />
                           ))}
                         </div>
                       </div>

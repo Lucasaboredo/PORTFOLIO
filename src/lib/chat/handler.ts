@@ -1,0 +1,351 @@
+import "server-only";
+
+import { createHash, randomUUID } from "node:crypto";
+import { Groq, streamCompletion, type ModelChunk } from "./groq";
+import { getChatConfig, type ChatConfig } from "./config";
+import { getAllowedUrls, getEntityTerms, getKnowledge, type KnowledgeRecord } from "./knowledge";
+import { formatContext, retrieve } from "./retrieval";
+import { CANNED, classify, detectLanguage, isThanks } from "./scope-guard";
+import { createStreamSanitizer, LeakDetectedError } from "./sanitize";
+import { buildSystemPrompt, PROMPT_CANARY } from "./system-prompt";
+import { getChatStore, today, type ChatStore } from "./rate-limit";
+import { chatRequestSchema, MAX_BODY_BYTES, trimHistory } from "./validation";
+import { nextSuggestions } from "./suggestions";
+import {
+  CHAT_HEADER,
+  type ChatHttpError,
+  type ChatIntent,
+  type ChatLink,
+  type ChatLocale,
+  type ChatStreamErrorCode,
+  type ChatStreamEvent,
+  type ChatTurn,
+} from "./shared";
+import { socialLinks } from "@/data/social-links";
+
+/**
+ * Núcleo del endpoint POST /api/chat.
+ * Orden de los controles (todos en el servidor):
+ *  1. interruptor y configuración  2. origen, cabecera y tamaño
+ *  3. esquema Zod y campo trampa   4. CAPTCHA si hubo abuso
+ *  5. rate limit por IP y sesión   6. guardia temática
+ *  7. límite diario global         8. Groq con timeout
+ *  9. saneo del stream (enlaces autorizados, filtraciones)
+ */
+
+export interface ChatDeps {
+  config?: ChatConfig;
+  store?: ChatStore | null;
+  stream?: typeof streamCompletion;
+  verifyCaptcha?: (token: string, ip: string, secret: string) => Promise<boolean>;
+  now?: () => Date;
+}
+
+const SID_COOKIE = "askluca_sid";
+const encoder = new TextEncoder();
+
+const json = (status: number, body: ChatHttpError, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
+  });
+
+const hashId = (value: string) => createHash("sha256").update(`askluca:${value}`).digest("hex").slice(0, 32);
+
+function clientIp(req: Request) {
+  const fwd = req.headers.get("x-forwarded-for");
+  return (fwd?.split(",")[0] || req.headers.get("x-real-ip") || "unknown").trim();
+}
+
+function readSid(req: Request) {
+  const m = (req.headers.get("cookie") ?? "").match(new RegExp(`(?:^|;\\s*)${SID_COOKIE}=([0-9a-f-]{36})`));
+  return m?.[1];
+}
+
+function originAllowed(req: Request, config: ChatConfig) {
+  const origin = req.headers.get("origin");
+  if (!origin) return !config.requirePersistentStore; // los navegadores siempre envían Origin en un POST
+  let host: string;
+  try {
+    host = new URL(origin).host;
+  } catch {
+    return false;
+  }
+  const own = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  if (own && host === own) return true;
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  if (site && host === new URL(site).host) return true;
+  return config.allowedOrigins.some((o) => {
+    try {
+      return new URL(o).host === host;
+    } catch {
+      return false;
+    }
+  });
+}
+
+async function readBody(req: Request): Promise<string | null> {
+  const declared = Number(req.headers.get("content-length") ?? 0);
+  if (declared > MAX_BODY_BYTES) return null;
+  const text = await req.text();
+  return new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES ? null : text;
+}
+
+async function verifyTurnstile(token: string, ip: string, secret: string) {
+  try {
+    const body = new URLSearchParams({ secret, response: token, remoteip: ip });
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body,
+      signal: AbortSignal.timeout(5000),
+    });
+    const data = (await res.json()) as { success?: boolean };
+    return data.success === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Enlaces para mostrar debajo de la respuesta: el interno primero y los externos clave. */
+function pickLinks(records: KnowledgeRecord[], max = 4): ChatLink[] {
+  const out: ChatLink[] = [];
+  const seen = new Set<string>();
+  for (const r of records.slice(0, 2)) {
+    for (const link of r.links.slice(0, 3)) {
+      if (seen.has(link.href)) continue;
+      seen.add(link.href);
+      out.push(link);
+      if (out.length >= max) return out;
+    }
+  }
+  return out;
+}
+
+const contactLinks = (): ChatLink[] => [
+  { label: "LinkedIn", href: socialLinks.linkedin.href, internal: false },
+  { label: "GitHub", href: socialLinks.github.href, internal: false },
+];
+
+function ndjson(events: AsyncIterable<ChatStreamEvent> | ChatStreamEvent[], onCancel?: () => void) {
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      try {
+        for await (const e of events) controller.enqueue(encoder.encode(`${JSON.stringify(e)}\n`));
+      } finally {
+        controller.close();
+      }
+    },
+    cancel() {
+      onCancel?.();
+    },
+  });
+  return stream;
+}
+
+const streamHeaders = (extra: Record<string, string>) => ({
+  "content-type": "application/x-ndjson; charset=utf-8",
+  "cache-control": "no-store, no-transform",
+  "x-content-type-options": "nosniff",
+  ...extra,
+});
+
+function cannedResponse(intent: ChatIntent, text: string, links: ChatLink[], suggestions: string[], headers: Record<string, string>) {
+  const events: ChatStreamEvent[] = [
+    { type: "meta", intent, links, suggestions },
+    { type: "delta", text },
+    { type: "done" },
+  ];
+  return new Response(ndjson(events), { status: 200, headers: streamHeaders(headers) });
+}
+
+const secondsUntil = (ms: number, now: number) => Math.max(1, Math.ceil((ms - now) / 1000));
+
+export async function handleChat(req: Request, deps: ChatDeps = {}): Promise<Response> {
+  const config = deps.config ?? getChatConfig();
+  const now = deps.now ?? (() => new Date());
+
+  if (!config.enabled) return json(503, { error: "disabled" });
+  if (!config.groqApiKey) return json(503, { error: "not_configured" });
+  const store = deps.store === undefined ? getChatStore(config) : deps.store;
+  if (!store) return json(503, { error: "not_configured" });
+
+  if (!originAllowed(req, config) || req.headers.get(CHAT_HEADER) !== "1") return json(403, { error: "forbidden" });
+  if (!(req.headers.get("content-type") ?? "").includes("application/json")) return json(415, { error: "bad_request" });
+
+  const raw = await readBody(req);
+  if (raw === null) return json(413, { error: "too_large" });
+
+  let parsed;
+  try {
+    parsed = chatRequestSchema.safeParse(JSON.parse(raw));
+  } catch {
+    return json(400, { error: "bad_request" });
+  }
+  if (!parsed.success) return json(400, { error: "bad_request" });
+  const body = parsed.data;
+
+  const day = today(now());
+  const ipKey = hashId(clientIp(req));
+  let sid = readSid(req);
+  const headers: Record<string, string> = {};
+  if (!sid) {
+    sid = randomUUID();
+    const secure = config.requirePersistentStore ? "; Secure" : "";
+    headers["set-cookie"] = `${SID_COOKIE}=${sid}; Path=/api/chat; HttpOnly; SameSite=Strict; Max-Age=86400${secure}`;
+  }
+
+  try {
+    await store.metric(day, { requests: 1 });
+
+    // Campo trampa: solo un bot lo completa.
+    if (body.website) {
+      await store.addStrike(ipKey);
+      await store.metric(day, { bot_blocked: 1 });
+      return json(400, { error: "bad_request" });
+    }
+
+    // CAPTCHA adaptativo: solo después de varios bloqueos y si Turnstile está configurado.
+    if (config.turnstileSecretKey && config.turnstileSiteKey) {
+      const strikes = await store.strikes(ipKey);
+      if (strikes >= config.captchaAfterStrikes && !(await store.isHuman(ipKey))) {
+        if (!body.captchaToken) {
+          await store.metric(day, { captcha_required: 1 });
+          return json(403, { error: "captcha_required", siteKey: config.turnstileSiteKey });
+        }
+        const verify = deps.verifyCaptcha ?? verifyTurnstile;
+        if (!(await verify(body.captchaToken, clientIp(req), config.turnstileSecretKey))) {
+          return json(403, { error: "captcha_failed", siteKey: config.turnstileSiteKey });
+        }
+        await store.markHuman(ipKey, 3600);
+      }
+    }
+
+    const [byIp, bySid] = await Promise.all([
+      store.limit(`ip:${ipKey}`, config.rateLimit, config.rateWindowSeconds),
+      store.limit(`sid:${hashId(sid)}`, config.rateLimit, config.rateWindowSeconds),
+    ]);
+    if (!byIp.success || !bySid.success) {
+      await store.addStrike(ipKey);
+      await store.metric(day, { rate_limited: 1 });
+      const reset = Math.max(byIp.success ? 0 : byIp.reset, bySid.success ? 0 : bySid.reset);
+      const retryAfter = secondsUntil(reset, now().getTime());
+      return json(429, { error: "rate_limited", retryAfter }, { "retry-after": String(retryAfter) });
+    }
+
+    /* ---------------- Guardia temática ---------------- */
+    const { history, question } = trimHistory(body.messages as ChatTurn[], config.maxHistory);
+    const lang: ChatLocale = detectLanguage(question, body.locale);
+    const records = getKnowledge(lang);
+    const asked = body.messages.filter((m) => m.role === "user").map((m) => m.content);
+    const first = retrieve(question, records);
+    const guard = classify({ message: question, history, retrievalScore: first.topScore, entities: getEntityTerms() });
+
+    if (!guard.allowed) {
+      await store.metric(day, { [`canned_${guard.intent}`]: 1 });
+      const intent = guard.intent as Exclude<ChatIntent, "related" | "follow_up">;
+      const text = intent === "greeting" && isThanks(question) ? CANNED.thanks[lang] : CANNED[intent][lang];
+      const links = intent === "private" || intent === "injection" ? contactLinks() : [];
+      return cannedResponse(guard.intent, text, links, nextSuggestions(lang, [], asked), headers);
+    }
+
+    const previousUser = [...history].reverse().find((m) => m.role === "user")?.content;
+    const retrieval = guard.intent === "follow_up" && previousUser ? retrieve(question, records, { context: previousUser }) : first;
+    if (retrieval.results.length === 0) {
+      await store.metric(day, { canned_unknown: 1 });
+      return cannedResponse(guard.intent, CANNED.unknown[lang], contactLinks(), nextSuggestions(lang, [], asked), headers);
+    }
+
+    const used = retrieval.results.map((r) => r.record);
+    const base = ["profile", "contact"].map((id) => records.find((r) => r.id === id)).filter((r): r is KnowledgeRecord => !!r);
+    const contextRecords = [...used, ...base.filter((b) => !used.includes(b))];
+
+    /* ---------------- Límite diario global ---------------- */
+    const count = await store.incrDaily(day);
+    if (count > config.dailyRequestLimit) {
+      await store.metric(day, { daily_exhausted: 1 });
+      const midnight = Date.UTC(now().getUTCFullYear(), now().getUTCMonth(), now().getUTCDate() + 1);
+      const retryAfter = secondsUntil(midnight, now().getTime());
+      return json(429, { error: "daily_limit", retryAfter }, { "retry-after": String(retryAfter) });
+    }
+
+    /* ---------------- Modelo ---------------- */
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, config.timeoutMs);
+    const onClientAbort = () => controller.abort();
+    req.signal?.addEventListener("abort", onClientAbort);
+
+    const system = buildSystemPrompt({ language: lang, context: formatContext(contextRecords), today: day });
+
+    let iterator: AsyncIterable<ModelChunk>;
+    try {
+      iterator = await (deps.stream ?? streamCompletion)({ config, system, history, question, signal: controller.signal });
+    } catch (err) {
+      clearTimeout(timer);
+      req.signal?.removeEventListener("abort", onClientAbort);
+      await store.metric(day, { model_errors: 1 });
+      if (err instanceof Groq.RateLimitError) {
+        const ra = Number(err.headers?.get("retry-after")) || 30;
+        return json(429, { error: "busy", retryAfter: ra }, { "retry-after": String(ra) });
+      }
+      if (timedOut || err instanceof Groq.APIConnectionTimeoutError) return json(504, { error: "timeout" });
+      return json(502, { error: "upstream" });
+    }
+
+    await store.metric(day, { model_calls: 1, [`intent_${guard.intent}`]: 1 });
+
+    const allowed = getAllowedUrls(lang);
+    const sanitizer = createStreamSanitizer({
+      allowed,
+      allowedEmails: socialLinks.email ? [socialLinks.email.handle] : [],
+      forbidden: [PROMPT_CANARY, config.groqApiKey ?? "", config.upstashToken ?? "", config.turnstileSecretKey ?? ""],
+    });
+    const links = pickLinks(used);
+    const suggestions = nextSuggestions(lang, used.slice(0, 2), asked);
+
+    async function* events(): AsyncGenerator<ChatStreamEvent> {
+      yield { type: "meta", intent: guard.intent, links, suggestions };
+      let emitted = 0;
+      let usage: { prompt: number; completion: number } | undefined;
+      let failure: ChatStreamErrorCode | undefined;
+      try {
+        for await (const chunk of iterator) {
+          if (chunk.usage) usage = chunk.usage;
+          if (!chunk.text) continue;
+          const text = sanitizer.push(chunk.text);
+          if (text) {
+            emitted += text.length;
+            yield { type: "delta", text };
+          }
+        }
+        const rest = sanitizer.flush();
+        if (rest) {
+          emitted += rest.length;
+          yield { type: "delta", text: rest };
+        }
+        if (emitted === 0) yield { type: "delta", text: CANNED.unknown[lang] };
+      } catch (err) {
+        if (err instanceof LeakDetectedError) failure = "blocked";
+        else if (timedOut) failure = "timeout";
+        else failure = controller.signal.aborted ? "interrupted" : "upstream";
+      } finally {
+        clearTimeout(timer);
+        req.signal?.removeEventListener("abort", onClientAbort);
+        await store!.metric(day, {
+          prompt_tokens: usage?.prompt ?? 0,
+          completion_tokens: usage?.completion ?? 0,
+          ...(failure ? { [`stream_${failure}`]: 1 } : {}),
+        });
+      }
+      yield failure ? { type: "error", code: failure } : { type: "done" };
+    }
+
+    return new Response(ndjson(events(), () => controller.abort()), { status: 200, headers: streamHeaders(headers) });
+  } catch {
+    // Redis caído u otro error inesperado: se falla cerrado.
+    return json(503, { error: "busy", retryAfter: 30 }, { "retry-after": "30" });
+  }
+}

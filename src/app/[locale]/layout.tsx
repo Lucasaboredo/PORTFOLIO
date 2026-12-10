@@ -9,6 +9,8 @@ import { siteUrl } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Providers } from "@/components/layout/Providers";
+import { ChatWidget } from "@/components/chat/ChatWidget";
+import { chatEnabled } from "@/lib/chat/config";
 import "@/styles/globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
@@ -16,7 +18,7 @@ const serif = Instrument_Serif({ subsets: ["latin"], variable: "--font-instrumen
 const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-plex-mono", display: "swap", weight: ["400", "500"] });
 
 export const viewport: Viewport = {
-  themeColor: "#FAFAF8",
+  themeColor: "#FAF9F6",
   colorScheme: "light",
 };
 
@@ -64,7 +66,7 @@ export default async function LocaleLayout({
           <Providers>
             <a
               href="#main"
-              className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-ink px-4 py-2 text-sm text-paper transition-transform focus:translate-y-0"
+              className="fixed left-4 top-4 z-[100] -translate-y-24 bg-ink px-4 py-2 text-sm text-paper transition-transform focus:translate-y-0"
             >
               {t("skip")}
             </a>
@@ -73,6 +75,7 @@ export default async function LocaleLayout({
               {children}
             </main>
             <Footer />
+            {chatEnabled() && <ChatWidget key={locale} />}
             <div className="grain" aria-hidden="true" />
           </Providers>
         </NextIntlClientProvider>

@@ -14,6 +14,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { DecodeText } from "@/components/animations/DecodeText";
 import { GalleryGrid } from "@/components/gallery/GalleryGrid";
 import { SECTION_IDS } from "@/components/layout/nav-items";
+import { ExternalButton } from "@/components/ui/ExternalButton";
+import { sortLinks } from "@/lib/links";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -87,12 +89,12 @@ export default async function ProjectPage({ params }: { params: Params }) {
           <span>№ {pad(idx + 1)}</span>
         </nav>
 
-        <div className="mt-10 grid gap-10 border-t border-ink pt-5 md:grid-cols-12">
+        <div className="mt-10 grid gap-10 border-t border-line pt-5 md:grid-cols-12">
           <div className="md:col-span-8">
             <p className="mono flex flex-wrap items-center gap-3 text-muted">
               {project.status && (
                 <span className="inline-flex items-center gap-1.5 text-accent">
-                  <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+                  <span className="size-1.5 bg-accent" aria-hidden="true" />
                   {t(`status.${project.status}`)}
                 </span>
               )}
@@ -102,9 +104,9 @@ export default async function ProjectPage({ params }: { params: Params }) {
               as="h1"
               text={project.name}
               trigger="mount"
-              className="mt-4 block text-[clamp(2.6rem,6.5vw,5rem)] font-medium leading-[1] tracking-[-0.045em] text-ink"
+              className="display mt-4 block text-[clamp(3rem,8vw,6.5rem)] text-ink"
             />
-            <p className="serif mt-5 max-w-2xl text-[1.5rem] italic leading-snug text-ink-2 md:text-[1.75rem]">
+            <p className="mt-5 max-w-2xl text-[1.2rem] leading-snug tracking-[-0.015em] text-ink-2 md:text-[1.4rem]">
               {l(project.tagline, locale)}
             </p>
           </div>
@@ -121,11 +123,9 @@ export default async function ProjectPage({ params }: { params: Params }) {
                 </div>
               ))}
             {project.links && project.links.length > 0 && (
-              <div className="flex flex-wrap gap-x-5 gap-y-2 pt-4 text-[14.5px]">
-                {project.links.map((link) => (
-                  <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="link-u-on text-ink">
-                    {l(link.label, locale)} ↗
-                  </a>
+              <div className="flex flex-wrap gap-2 pt-4">
+                {sortLinks(project.links).map((link) => (
+                  <ExternalButton key={link.href} link={{ href: link.href, kind: link.kind ?? "other", label: l(link.label, locale) }} />
                 ))}
               </div>
             )}
@@ -160,10 +160,10 @@ export default async function ProjectPage({ params }: { params: Params }) {
         <aside className="space-y-10 md:col-span-4 md:col-start-9">
           {project.technologies.length > 0 && (
             <div>
-              <h3 className="mono mb-3 border-b border-ink pb-2 text-ink">{t("colTech")}</h3>
+              <h3 className="mono mb-3 border-b border-line pb-2 text-ink">{t("colTech")}</h3>
               <ul className="flex flex-wrap gap-1.5">
                 {project.technologies.map((x) => (
-                  <li key={x} className="mono border border-line bg-card px-2 py-1 text-[10.5px] text-ink-2">
+                  <li key={x} className="mono bg-paper-2 px-2 py-1 text-[10.5px] text-ink-2">
                     {techLabel(x, locale)}
                   </li>
                 ))}
@@ -172,7 +172,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
           )}
           {origin && origin.hasPage && (
             <div>
-              <h3 className="mono mb-1 border-b border-ink pb-2 text-ink">{t("bornAt")}</h3>
+              <h3 className="mono mb-1 border-b border-line pb-2 text-ink">{t("bornAt")}</h3>
               <Link
                 href={{ pathname: "/experiencias/[slug]", params: { slug: origin.slug } }}
                 className="group flex items-center justify-between gap-3 py-3 text-ink"
@@ -189,7 +189,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
         <nav aria-label={t("next")} className="wrap mt-20 md:mt-28">
           <Link
             href={{ pathname: "/proyectos/[slug]", params: { slug: next.slug } }}
-            className="group block border border-line bg-paper p-6 transition-colors hover:bg-card"
+            className="group block bg-paper-2 p-6 transition-colors hover:bg-accent"
           >
             <p className="mono text-muted">{t("next")}</p>
             <p className="mt-2 flex items-center justify-between gap-4 text-2xl font-medium tracking-tight text-ink">

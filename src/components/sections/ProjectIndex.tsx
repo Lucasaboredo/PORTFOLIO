@@ -1,12 +1,13 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { socialLinks } from "@/data/social-links";
-import { featuredOrder } from "@/data/projects";
+import { FEATURED_MAX, featuredOrder } from "@/data/projects";
 import { getProjectPreview, publishedExperiences, publishedProjects } from "@/lib/content";
 import { l, ll, pad, techLabel } from "@/lib/utils";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { SECTION_IDS } from "@/components/layout/nav-items";
 import { ProjectList, type ProjectRow } from "@/components/projects/ProjectList";
 import type { Locale } from "@/types";
+import { sortLinks } from "@/lib/links";
 
 /** 03 — Proyectos: índice editorial interactivo. */
 export async function ProjectIndex() {
@@ -32,19 +33,21 @@ export async function ProjectIndex() {
       return e ? { slug: e.slug, title: l(e.title, locale) } : undefined;
     })(),
     disclaimer: p.disclaimer ? l(p.disclaimer, locale) : undefined,
-    links: (p.links ?? []).map((x) => ({ label: l(x.label, locale), href: x.href })),
+    links: sortLinks(p.links ?? []).map((x) => ({ label: l(x.label, locale), href: x.href, kind: x.kind })),
     preview: getProjectPreview(p, locale),
   });
 
   const rank = (id: string) => (featuredOrder.indexOf(id) + 1 || 99);
   const selected = all
-    .filter((p) => p.tier === "selected")
+    .filter((p) => featuredOrder.includes(p.id))
     .sort((a, b) => rank(a.id) - rank(b.id))
+    .slice(0, FEATURED_MAX)
     .map(toRow);
 
   return (
-    <section id={SECTION_IDS.projects} aria-labelledby="projects-title" className="wrap scroll-mt-20 py-20 md:py-28">
+    <section id={SECTION_IDS.projects} aria-labelledby="projects-title" className="wrap scroll-mt-16 py-12 md:py-16">
       <SectionHead
+        index="02"
         title={t("title")}
         titleId="projects-title"
         lead={t("lead")}
@@ -56,15 +59,12 @@ export async function ProjectIndex() {
         href={socialLinks.github.href}
         target="_blank"
         rel="noopener noreferrer"
-        className="group mt-10 flex items-center justify-between gap-6 border-y border-line py-5 transition-colors hover:bg-card md:px-2"
+        className="group mt-8 flex items-center justify-between gap-6 bg-ink px-4 py-4 text-paper transition-colors hover:bg-accent md:px-5"
       >
-        <span>
-          <span className="block text-ink">{t("moreTitle")}</span>
-          <span className="mt-0.5 block text-sm text-muted">{t("moreLead")}</span>
-        </span>
-        <span className="mono flex shrink-0 items-center gap-2 text-ink">
-          <span className="link-u-on">github.com/{socialLinks.github.handle}</span>
-          <span className="text-accent transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true">↗</span>
+        <span className="text-[1.05rem] font-medium tracking-[-0.01em]">{t("moreTitle")}</span>
+        <span className="mono flex shrink-0 items-center gap-2">
+          <span className="hidden sm:inline">github.com/{socialLinks.github.handle}</span>
+          <span className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true">↗</span>
         </span>
       </a>
     </section>

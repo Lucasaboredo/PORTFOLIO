@@ -29,7 +29,7 @@ export function TiltPhoto({
   return (
     <motion.figure
       ref={ref}
-      className={cn("photo-frame z-0 hover:z-10", className)}
+      className={cn("window z-0 hover:z-10", className)}
       style={{ rotate: tilt, rotateX: rx, rotateY: ry, transformPerspective: 800 }}
       whileHover={{ scale: 1.02, rotate: tilt * 0.4 }}
       transition={{ type: "spring", stiffness: 220, damping: 22 }}
@@ -55,7 +55,7 @@ export function TiltPhoto({
           style={{ objectPosition: photo.position }}
         />
       </div>
-      {caption && <figcaption className="serif px-1 pb-0.5 pt-2 text-[15px] italic leading-tight text-ink-2">{caption}</figcaption>}
+      {caption && <figcaption className="mono border-t border-line px-2.5 py-1.5 text-ink">{caption}</figcaption>}
     </motion.figure>
   );
 }

@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { socialLinks } from "@/data/social-links";
 import { useScrollTo } from "@/components/animations/SmoothScroll";
 import { useSound } from "@/components/audio/AudioProvider";
-import { GithubIcon } from "@/components/ui/BrandIcons";
+import { Scramble } from "@/components/animations/Scramble";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { LogoButton } from "./Logo";
@@ -15,9 +15,13 @@ import { MobileMenu } from "./MobileMenu";
 import { SectionLink } from "./NavLink";
 import { NAV_ITEMS, SECTION_IDS, type NavId } from "./nav-items";
 
+/** Botón negro con sombra desplazada; al pasar, se "hunde". */
+const BOX =
+  "mono flex h-8 items-center bg-ink px-3 text-paper shadow-[2px_2px_0_var(--color-accent)] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none";
+
 /**
- * Header compacto: monograma, navegación con indicador de sección activa,
- * idioma, sonido, GitHub y contacto. Una línea fina muestra el progreso del recorrido.
+ * Header simple: monograma a la izquierda, navegación centrada en mono,
+ * y a la derecha GitHub, LinkedIn, contacto e idioma.
  */
 export function Header() {
   const t = useTranslations("nav");
@@ -29,22 +33,19 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<NavId | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 8);
       if (!isHome) return;
-      // Sección activa: la última cuyo borde superior pasó el 40% del viewport.
       const mark = window.innerHeight * 0.4;
       let current: NavId | null = null;
       for (const item of NAV_ITEMS) {
         const el = document.getElementById(item.id);
         if (el && el.getBoundingClientRect().top <= mark) current = item.id;
       }
-      const tech = document.getElementById(SECTION_IDS.tech);
-      if (tech && tech.getBoundingClientRect().top <= mark) current = null;
+      const contact = document.getElementById(SECTION_IDS.contact);
+      if (contact && contact.getBoundingClientRect().top <= mark) current = null;
       setActive(current);
     };
     onScroll();
@@ -57,18 +58,20 @@ export function Header() {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300",
-          scrolled || menuOpen ? "border-b border-line bg-paper/85 backdrop-blur-md" : "border-b border-transparent",
+          scrolled || menuOpen ? "border-b border-line bg-paper/90 backdrop-blur-md" : "border-b border-transparent bg-paper/0",
         )}
       >
-        <div className="wrap flex h-14 items-center justify-between gap-4">
-          <LogoButton
-            onActivate={() => {
-              if (isHome) scrollTo("top");
-              else router.push("/");
-            }}
-          />
+        <div className="mx-auto grid h-14 max-w-[1400px] grid-cols-[1fr_auto] items-center gap-4 px-5 md:px-8 lg:grid-cols-[1fr_auto_1fr]">
+          <div>
+            <LogoButton
+              onActivate={() => {
+                if (isHome) scrollTo("top");
+                else router.push("/");
+              }}
+            />
+          </div>
 
-          <nav aria-label={t("main")} className="hidden md:block">
+          <nav aria-label={t("main")} className="hidden lg:block">
             <ul className="flex items-center gap-1">
               {NAV_ITEMS.map((item) => {
                 const on = active === item.id;
@@ -77,28 +80,14 @@ export function Header() {
                     <SectionLink
                       id={item.id}
                       aria-current={on ? "true" : undefined}
-                      onPointerEnter={() => play("hover")}
+                      onPointerEnter={() => play("hover", { pitch: 0.9 + NAV_ITEMS.indexOf(item) * 0.08 })}
                       onNavigate={() => play("click")}
                       className={cn(
-                        "relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] transition-colors",
-                        on ? "text-ink" : "text-muted hover:text-ink",
+                        "mono relative flex h-8 items-center whitespace-nowrap px-3 font-medium text-ink transition-colors",
+                        on ? "bg-accent text-ink" : "hover:bg-paper-2",
                       )}
                     >
-                      <span
-                        className={cn(
-                          "size-1 rounded-full bg-accent transition-all duration-300",
-                          on ? "scale-100 opacity-100" : "scale-0 opacity-0",
-                        )}
-                        aria-hidden="true"
-                      />
-                      {t(item.key)}
-                      {on && (
-                        <motion.span
-                          layoutId="nav-active"
-                          className="absolute inset-0 -z-10 rounded-full bg-paper-2"
-                          transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                        />
-                      )}
+                      <Scramble text={t(item.key)} />
                     </SectionLink>
                   </li>
                 );
@@ -106,26 +95,20 @@ export function Header() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
+            {[socialLinks.github, socialLinks.linkedin, ...(socialLinks.email ? [socialLinks.email] : [])].map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                onPointerEnter={() => play("hover")}
+                onClick={() => play("open")}
+                className={cn(BOX, "hidden md:flex")}
+              >
+                {link.label}
+              </a>
+            ))}
             <LanguageSwitcher className="hidden sm:flex" />
-            <a
-              href={socialLinks.github.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              onPointerEnter={() => play("hover")}
-              className="hidden size-8 place-items-center rounded-full border border-line bg-card text-ink transition-colors hover:border-ink/40 md:grid"
-            >
-              <GithubIcon className="size-3.5" />
-            </a>
-            <SectionLink
-              id={SECTION_IDS.contact}
-              onPointerEnter={() => play("hover")}
-              onNavigate={() => play("click")}
-              className="hidden h-8 items-center rounded-full bg-ink px-3.5 text-[12.5px] text-paper transition-colors hover:bg-accent md:flex"
-            >
-              {t("contact")}
-            </SectionLink>
             <button
               type="button"
               onClick={() => {
@@ -134,7 +117,7 @@ export function Header() {
               }}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              className="relative grid h-8 w-10 place-items-center rounded-full border border-line bg-card md:hidden"
+              className="relative grid h-8 w-10 place-items-center bg-paper-2 lg:hidden"
               aria-label={menuOpen ? t("close") : t("menu")}
             >
               <span className="relative block h-2.5 w-4" aria-hidden="true">
@@ -154,11 +137,6 @@ export function Header() {
             </button>
           </div>
         </div>
-        <motion.div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-[-1px] h-px origin-left bg-accent"
-          style={{ scaleX: progress }}
-        />
       </header>
       <AnimatePresence>{menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} active={active} />}</AnimatePresence>
     </>

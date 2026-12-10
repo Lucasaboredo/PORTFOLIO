@@ -24,32 +24,30 @@ export function Ribbon({ label }: { label: string }) {
 
   useEffect(() => () => clearTimeout(resume.current), []);
 
-  const Row = ({ hidden }: { hidden?: boolean }) => (
+  const row = (hidden?: boolean) => (
     <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
       {words.map((w, i) => (
         <li key={`${w}-${i}`} className="flex items-center">
           <span
             className={
               i < profile.intro.interests.length
-                ? "serif px-5 text-[1.35rem] italic text-ink"
-                : "mono px-5 text-[11.5px] text-ink-2"
+                ? "px-5 text-[1.05rem] font-medium tracking-[-0.02em] text-paper"
+                : "mono px-5 text-paper/70 transition-colors hover:text-paper"
             }
             onPointerEnter={() => play("tick", { pitch: 0.8 + (i % 6) * 0.08 })}
           >
             {w}
           </span>
-          <svg viewBox="0 0 10 10" className="size-2 text-accent" aria-hidden="true">
-            <path d="M5 0v10M0 5h10M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="1.1" />
-          </svg>
+          <span className="mono text-accent" aria-hidden="true">/</span>
         </li>
       ))}
     </ul>
   );
 
   return (
-    <section aria-label={label} className="border-y border-line bg-card">
+    <section aria-label={label} className="bg-ink">
       <div
-        className="marquee relative overflow-hidden py-3.5"
+        className="marquee relative overflow-hidden py-2.5"
         data-paused={paused}
         onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}
@@ -63,8 +61,8 @@ export function Ribbon({ label }: { label: string }) {
         style={{ maskImage: "linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)" }}
       >
         <div className="marquee-track flex w-max" style={{ ["--marquee-duration" as string]: "70s" }}>
-          <Row />
-          <Row hidden />
+          {row()}
+          {row(true)}
         </div>
       </div>
     </section>

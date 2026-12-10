@@ -9,7 +9,7 @@ export default async function NotFound() {
       <h1 className="mt-5 max-w-[18ch] text-[clamp(2.6rem,6vw,4.5rem)] font-medium leading-[1] tracking-[-0.04em] text-ink">
         {t("title")}
       </h1>
-      <p className="serif mt-5 max-w-md text-xl italic text-muted">{t("body")}</p>
+      <p className="mt-5 max-w-md text-xl text-muted">{t("body")}</p>
       <Link href="/" className="link-u-on mt-10 w-fit text-ink">
         ← {t("home")}
       </Link>

@@ -3,45 +3,35 @@ import { publishedExperiences } from "@/lib/content";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { SECTION_IDS } from "@/components/layout/nav-items";
 import { toCardData } from "@/components/experiences/to-card-data";
-import { ExperienceEntry, ExperienceNote } from "@/components/experiences/ExperienceEntry";
+import { ExperienceReel } from "@/components/experiences/ExperienceReel";
 import type { Locale } from "@/types";
 
-/** 02 — Hackathons, eventos y experiencias: la sección central. */
+/**
+ * Orden de prioridad de la sección. Las experiencias publicadas que no estén
+ * acá (o que pasen del máximo) van a «Más experiencias».
+ */
+const PRIORITY = ["rally-2026", "platanus-hack-2026", "desafio-ciudadania", "stanford-deepmind", "trama-2026"];
+const MAIN_MAX = 5;
+
+/** 01 — Experiencias: la sección protagonista. */
 export async function ExperienceGrid() {
   const t = await getTranslations("experiences");
   const locale = (await getLocale()) as Locale;
-  const cards = publishedExperiences().map((e, i) => toCardData(e, i, locale, (c) => t(`categories.${c}`)));
-
-  const withPhotos = cards.filter((c) => c.photos.length > 0);
-  const textOnly = cards.filter((c) => c.photos.length === 0);
-  const [lead, ...rest] = withPhotos;
+  const rank = (id: string) => (PRIORITY.indexOf(id) + 1 || 99);
+  const sorted = publishedExperiences().sort((a, b) => rank(a.id) - rank(b.id));
+  const cards = sorted.map((e, i) => toCardData(e, i, locale, (c) => t(`categories.${c}`)));
+  const main = cards.filter((c) => rank(c.id) < 99).slice(0, MAIN_MAX);
+  const more = cards.filter((c) => !main.includes(c));
 
   return (
-    <section id={SECTION_IDS.experiences} aria-labelledby="experiences-title" className="wrap scroll-mt-20 py-20 md:py-28">
+    <section id={SECTION_IDS.experiences} aria-labelledby="experiences-title" className="wrap scroll-mt-16 pb-12 pt-10 md:pb-16 md:pt-14">
       <SectionHead
+        index="01"
         title={t("title")}
         titleId="experiences-title"
-        lead={t("lead")}
         aside={<p className="mono text-muted">{t("count", { n: cards.length })}</p>}
       />
-
-      <div className="space-y-16 md:space-y-24">
-        {lead && <ExperienceEntry data={lead} layout="wide" />}
-        {rest.length > 0 && (
-          <div className="grid gap-16 md:grid-cols-2 md:gap-x-12 md:gap-y-20">
-            {rest.map((c, i) => (
-              <ExperienceEntry key={c.id} data={c} layout="column" offset={i % 2 === 1} />
-            ))}
-          </div>
-        )}
-        {textOnly.length > 0 && (
-          <ul className="border-t border-line">
-            {textOnly.map((c) => (
-              <ExperienceNote key={c.id} data={c} />
-            ))}
-          </ul>
-        )}
-      </div>
+      <ExperienceReel main={main} more={more} />
     </section>
   );
 }

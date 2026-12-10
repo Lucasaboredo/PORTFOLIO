@@ -17,7 +17,6 @@ export function LogoMark({ spinning = false, className }: { spinning?: boolean; 
   const o = (1 - S) / 2;
   return (
     <svg viewBox="-1.5 -2.5 12 12" className={cn("size-8", className)} aria-hidden="true">
-      <rect x="-1.3" y="-2.3" width="11.6" height="11.6" rx="0.7" className="fill-card stroke-line" strokeWidth="0.35" />
       {MONO_PIXELS.map(([x, y], i) => (
         <rect
           key={`${x}-${y}`}
@@ -74,7 +73,7 @@ export function LogoButton({ onActivate }: { onActivate?: () => void }) {
       <span className={cn("block transition-transform duration-500", spinning && "animate-[spin_1.2s_var(--ease-snap)]")}>
         <LogoMark spinning={spinning} />
       </span>
-      <span className="sr-only text-[13px] font-medium tracking-tight text-ink lg:not-sr-only">Luca Saboredo</span>
+      <span className="sr-only">Luca Saboredo</span>
       <span className="sr-only">{t("homeHint")}</span>
     </button>
   );

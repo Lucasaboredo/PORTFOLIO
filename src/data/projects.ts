@@ -176,12 +176,12 @@ export const projects: Project[] = [
     slug: "stugo",
     name: "STUGO",
     tagline: {
-      es: "App móvil para la comunidad universitaria con un asistente conversacional por voz.",
-      en: "Mobile app for the university community with a voice-enabled conversational assistant.",
+      es: "App universitaria: viviendas, lugares de interés, empleo y un asistente de IA por voz.",
+      en: "University app: housing, places of interest, jobs and a voice-enabled AI assistant.",
     },
     description: {
-      es: "Aplicación móvil orientada a la comunidad universitaria, diseñada para facilitar el acceso a información y servicios académicos mediante una plataforma intuitiva con un asistente conversacional basado en inteligencia artificial, reconocimiento de voz y síntesis de voz.",
-      en: "A mobile app for the university community, designed to make academic information and services easier to reach through an intuitive platform with an AI-powered conversational assistant, speech recognition and speech synthesis.",
+      es: "Aplicación móvil para la comunidad universitaria que integra búsqueda de viviendas, lugares de interés y oportunidades laborales, con un asistente conversacional de inteligencia artificial con reconocimiento y síntesis de voz. 3.º puesto en el Desafío CiudadanIA.",
+      en: "Mobile app for the university community that brings together housing search, places of interest and job opportunities, with a conversational AI assistant featuring speech recognition and synthesis. 3rd place at Desafío CiudadanIA.",
     },
     context: { es: "Desafío CiudadanIA", en: "Desafío CiudadanIA" },
     experienceId: "desafio-ciudadania",
@@ -265,6 +265,13 @@ export const projects: Project[] = [
     },
     categories: ["mobile", "ai"],
     technologies: ["Kotlin", "Jetpack Compose", "STT", "TTS", "Inteligencia artificial"],
+    links: [
+      {
+        label: { es: "Cliente Android (equipo)", en: "Android client (team)" },
+        href: "https://github.com/DelValleMateo/ANDROID-TTS-STT-",
+        kind: "repo",
+      },
+    ],
     tier: "archive",
     published: true,
     hasPage: false,
@@ -497,4 +504,9 @@ export const projects: Project[] = [
 export const projectCategories = ["ai", "software", "mobile", "systems", "research", "professional"] as const;
 
 /** Orden de los proyectos destacados en la home. */
-export const featuredOrder = ["enjambre", "know-a-human", "stugo", "satellite-tracker", "medlink-ai", "agropulse"];
+/**
+ * Selección de la home (máx. 5). AgroPulse reemplaza a MedLink AI: tiene
+ * repositorio público y muestra sistemas distribuidos (Kafka, Realtime, PostGIS).
+ */
+export const featuredOrder = ["enjambre", "know-a-human", "stugo", "satellite-tracker", "agropulse"];
+export const FEATURED_MAX = 5;

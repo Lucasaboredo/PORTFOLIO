@@ -7,14 +7,15 @@
     "experiences": "Experiences",
     "projects": "Projects",
     "about": "About",
-    "journey": "Work",
+    "journey": "Trajectory",
     "contact": "Contact",
     "menu": "Open menu",
     "close": "Close menu",
     "skip": "Skip to content",
     "language": "Language",
     "switchTo": "View in Spanish",
-    "main": "Main navigation"
+    "main": "Main navigation",
+    "work": "Work"
   },
   "eggs": {
     "logo": "L + S. Five clicks: you're part of the archive now.",
@@ -47,12 +48,18 @@
     "locationEgg": "This site is written from here.",
     "photoEgg": "Registration mark found. Printers use them to align colors; here they hide messages.",
     "ribbon": "Technologies and interests",
-    "markLabel": "Registration mark"
+    "markLabel": "Registration mark",
+    "hello": "Hi,",
+    "name": "I'm Luca.",
+    "description": "Systems Analyst and Information Systems student. I develop software, build products and enjoy exploring new technologies.",
+    "study": "UADER · Systems",
+    "photoFile": "luca.jpg",
+    "askLuca": "Ask Luca"
   },
   "experiences": {
     "label": "Experiences",
-    "title": "Experiences.",
-    "lead": "Building, learning and meeting people along the way.",
+    "title": "Experiences",
+    "lead": "Hackathons, competitions and programs: what I built, where and with whom.",
     "count": "{n, plural, one {# experience} other {# experiences}}",
     "categories": {
       "hackathon": "Hackathon",
@@ -67,10 +74,13 @@
     "project": "Project",
     "team": "Team",
     "gallery": "View gallery ({n})",
-    "more": "Read more",
+    "more": "More experiences",
     "ongoing": "Ongoing",
     "place": "place",
-    "publicVote": "Public vote"
+    "publicVote": "Public vote",
+    "less": "Show less",
+    "detail": "View experience",
+    "cursor": "Open gallery"
   },
   "experience": {
     "breadcrumb": "Breadcrumb",
@@ -90,12 +100,15 @@
     "videos": "Videos",
     "more": "Keep exploring",
     "relatedProject": "Project",
-    "next": "Next experience"
+    "next": "Next experience",
+    "posts": "LinkedIn posts",
+    "sources": "Sources",
+    "verified": "Details verified against official sources"
   },
   "projects": {
     "label": "Projects",
-    "title": "Things I've built.",
-    "lead": "Products, prototypes and experiments. Tap a row to see more.",
+    "title": "Selected projects",
+    "lead": "A short selection. Hover for a preview; tap a row to open it.",
     "count": "{n, plural, one {# project} other {# projects}}",
     "colName": "Project",
     "colTech": "Technologies",
@@ -119,23 +132,26 @@
     "about": "The project",
     "bornAt": "Born at",
     "next": "Next project",
-    "moreTitle": "Want to see more?",
-    "moreLead": "The rest of my projects, practice work and experiments live on GitHub."
+    "moreTitle": "All my projects on GitHub",
+    "moreLead": "The rest of my projects, practice work and experiments live on GitHub.",
+    "preview": "preview"
   },
   "about": {
     "label": "About",
-    "photoAlt1": "Luca Saboredo with a fellow participant next to the TRAMA banner at ITBA",
-    "photoAlt2": "Selfie of Luca with his team during Platanus Hack 2026",
-    "caption1": "TRAMA, ITBA.",
-    "caption2": "Platanus Hack, in the early hours.",
+    "photoAlt1": "Portrait of Luca Saboredo in front of a glass building",
+    "photoAlt2": "Luca next to the TRAMA screen at ITBA",
+    "caption1": "Luca.",
+    "caption2": "TRAMA · ITBA.",
     "factBase": "Based in",
     "factStudy": "Studying",
     "factNow": "Now",
-    "factNowValue": "ENJAMBRE · quantum computing + AI"
+    "factNowValue": "ENJAMBRE",
+    "title": "About me",
+    "interestsLabel": "Interested in"
   },
   "trajectory": {
-    "title": "Professional work.",
-    "lead": "Custom solutions for real brands and clients.",
+    "title": "Trajectory",
+    "lead": "Education, courses and the tools I work with.",
     "education": "Education",
     "present": "Present",
     "expected": "expected {year}",
@@ -149,7 +165,11 @@
     "openMobile": "View {name} mobile screenshots",
     "views": "Screens",
     "features": "Features",
-    "stack": "Stack & integrations"
+    "stack": "Stack",
+    "showAll": "Show all ({n})",
+    "showLess": "Show less",
+    "stackHint": "Open the folders. Every file is a tool I use.",
+    "stackFiles": "{n} files"
   },
   "tech": {
     "label": "Technologies",
@@ -170,13 +190,20 @@
     "label": "Contact",
     "cv": "Download CV",
     "copied": "Email copied. Talk soon.",
-    "copy": "Copy email"
+    "copy": "Copy email",
+    "line1": "Shall we build",
+    "line2": "something?",
+    "lead": "If you have an idea, a project or an upcoming hackathon, write to me."
   },
   "footer": {
     "end": "You reached the end of the journey. Thanks.",
     "endSub": "End of the archive — for now",
-    "notes": "Developer Notes",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "playHint": "Play the logo: every block is a note.",
+    "navLabel": "Site sections",
+    "sections": "Sections",
+    "elsewhere": "Elsewhere",
+    "timeLabel": "Local time in Argentina:"
   },
   "lightbox": {
     "label": "Photo viewer",
@@ -193,5 +220,90 @@
     "title": "This page isn't in the archive.",
     "body": "It may have moved, or it doesn't exist yet.",
     "home": "Back to start"
+  },
+  "links": {
+    "linkedin": "View LinkedIn post",
+    "repo": "View repository",
+    "demo": "View demo",
+    "official": "Official site",
+    "site": "View project",
+    "recognition": "View recognition",
+    "credential": "View credential",
+    "video": "Watch the pitch",
+    "press": "Press article",
+    "other": "Open link",
+    "newTab": "(opens in a new tab)"
+  },
+  "certifications": {
+    "filter": "Filter certifications",
+    "all": "All",
+    "with": "with {partner}",
+    "category": {
+      "certification": "Certification",
+      "course": "Course completed",
+      "participation": "Participation"
+    },
+    "credentialId": "Credential ID",
+    "more": "Show all ({n})",
+    "less": "Show less"
+  },
+  "sound": {
+    "label": "Sound",
+    "on": "Turn sound on",
+    "off": "Turn sound off",
+    "labelOn": "Sound on",
+    "labelOff": "Sound off"
+  },
+  "work": {
+    "title": "Professional work",
+    "lead": "Sites and stores for real brands, in production.",
+    "other": "Other work"
+  },
+  "chat": {
+    "launcher": "Ask Luca",
+    "launcherLabel": "Open Ask Luca, the AI assistant",
+    "dialogLabel": "Ask Luca, AI assistant",
+    "title": "Ask Luca",
+    "badge": "AI",
+    "subtitle": "AI assistant · answers about Luca",
+    "assistantName": "Ask Luca",
+    "you": "You",
+    "intro": "Hi! I'm Luca's AI assistant — not Luca himself. Ask me about his projects, experiences, education or the technologies he uses.",
+    "placeholder": "Ask something about Luca…",
+    "send": "Send",
+    "stop": "Stop answer",
+    "reset": "New conversation",
+    "minimize": "Minimize",
+    "restore": "Expand",
+    "close": "Close",
+    "thinking": "Thinking",
+    "suggestionsLabel": "Try asking",
+    "more": "Keep exploring",
+    "related": "Related",
+    "conversation": "Conversation",
+    "responseReady": "Answer ready",
+    "captcha": "Quick check: confirm you're human to keep chatting.",
+    "errors": {
+      "rate_limited": "Too many questions in a row. Try again in {minutes} min.",
+      "daily_limit": "Ask Luca has reached today's question limit. Come back tomorrow or message Luca on LinkedIn.",
+      "busy": "The service is busy right now. Try again in a moment.",
+      "disabled": "Ask Luca isn't available right now.",
+      "not_configured": "Ask Luca isn't available right now.",
+      "forbidden": "This request couldn't be verified. Reload the page and try again.",
+      "bad_request": "That message couldn't be sent. Try rephrasing it.",
+      "too_large": "That message is too long.",
+      "captcha_required": "Confirm you're human to keep chatting.",
+      "captcha_failed": "The check failed. Try again.",
+      "upstream": "I couldn't answer right now. Try again.",
+      "timeout": "The answer took too long. Try again.",
+      "network": "No connection. Check your internet and try again."
+    },
+    "stream": {
+      "interrupted": "The answer was interrupted.",
+      "timeout": "The answer took too long and was cut short.",
+      "upstream": "The answer was cut short by an error.",
+      "blocked": "This answer was blocked for safety.",
+      "network": "The connection dropped."
+    }
   }
 }

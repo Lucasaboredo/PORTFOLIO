@@ -1,19 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
+import { useMounted } from "@/hooks/useMounted";
 import { useTranslations } from "next-intl";
 import { useLenis } from "@/components/animations/SmoothScroll";
 
 const SWATCHES = [
-  ["paper", "#FAFAF8"],
-  ["paper-2", "#F1F1EE"],
-  ["ink", "#171717"],
-  ["muted", "#6F6F6C"],
-  ["line", "#DEDEDA"],
-  ["accent", "#3455FF"],
+  ["paper", "#FAF9F6"],
+  ["paper-2", "#F0EEE8"],
+  ["ink", "#0E0E0D"],
+  ["muted", "#6C6A64"],
+  ["line", "#E6E3DC"],
+  ["accent", "#FF5A1F"],
 ] as const;
 
 /** Panel oculto con notas de diseño y desarrollo. Se abre con "?". */
@@ -21,8 +22,7 @@ export function DevNotes({ open, onClose }: { open: boolean; onClose: () => void
   const t = useTranslations("devnotes");
   const lenis = useLenis();
   const ref = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useMounted();
 
   useEffect(() => {
     if (!open) return;
@@ -91,7 +91,7 @@ export function DevNotes({ open, onClose }: { open: boolean; onClose: () => void
                 type="button"
                 onClick={onClose}
                 aria-label={t("close")}
-                className="grid size-8 place-items-center rounded-full border border-line bg-card transition-colors hover:border-ink/40"
+                className="grid size-8 place-items-center rounded-full border border-line bg-card transition-colors "
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
