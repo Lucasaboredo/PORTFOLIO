@@ -81,6 +81,7 @@ export function Lightbox({
     lenis?.stop();
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.dataset.overlay = "lightbox";
     requestAnimationFrame(() => dialogRef.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus());
 
     const onKey = (e: KeyboardEvent) => {
@@ -106,6 +107,7 @@ export function Lightbox({
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
+      delete document.documentElement.dataset.overlay;
       if (document.fullscreenElement) void document.exitFullscreen?.();
       lenis?.start();
       returnFocus?.focus?.({ preventScroll: true });
@@ -130,7 +132,7 @@ export function Lightbox({
           transition={{ duration: 0.3 }}
         >
           {/* Barra superior */}
-          <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3 md:px-6">
+          <div className="flex items-center justify-between gap-4 border-b border-line px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-6">
             <div className="flex min-w-0 items-baseline gap-4">
               <p className="mono shrink-0 text-ink" aria-live="polite">
                 {pad(index! + 1)} <span className="text-muted">/ {pad(images.length)}</span>
@@ -150,7 +152,7 @@ export function Lightbox({
                 type="button"
                 data-autofocus
                 onClick={onClose}
-                className="group flex h-9 items-center gap-2 bg-paper-2 hover:bg-accent px-4 text-[13px] text-ink transition-colors "
+                className="group flex h-10 items-center gap-2 bg-paper-2 px-4 text-[13px] text-ink transition-colors hover:bg-accent active:bg-accent md:h-9"
               >
                 {t("close")}
                 <X className="size-3.5 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
@@ -218,7 +220,7 @@ export function Lightbox({
           </div>
 
           {/* Pie de foto y miniaturas */}
-          <div className="space-y-3 border-t border-line px-4 pb-4 pt-3 md:px-6">
+          <div className="space-y-3 border-t border-line px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 md:px-6">
             <div className="flex min-h-5 flex-col items-center gap-1 text-center sm:flex-row sm:justify-center sm:gap-3">
               {img.caption && <p className="text-[15px] font-medium tracking-[-0.01em] text-ink">{img.caption}</p>}
               {img.meta && <p className="mono text-muted">{img.meta}</p>}

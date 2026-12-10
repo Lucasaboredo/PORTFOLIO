@@ -62,7 +62,9 @@ export function sanitizeText(text: string, opts: SanitizeOptions): string {
   if (SECRET.test(text)) throw new LeakDetectedError();
 
   const placeholders: string[] = [];
-  let out = text.replace(HTML_TAG, "");
+  // El modelo a veces deja espacios o saltos dentro de "( … )": se normalizan para que el
+  // enlace se valide (y se muestre) como enlace y no quede como texto crudo.
+  let out = text.replace(HTML_TAG, "").replace(/\]\(\s+([^\s)]{1,500})\s*\)/g, "]($1)");
   out = out.replace(MD_LINK, (_m, label: string, href: string) => {
     const target = isAllowedHref(href, opts.allowed) ? href : resolveAnchor(href, opts.allowed);
     if (target) {
@@ -100,11 +102,11 @@ export function createStreamSanitizer(opts: SanitizeOptions) {
     const open = text.lastIndexOf("[");
     if (open >= 0 && open < cut) {
       const rest = text.slice(open);
-      const link = rest.match(/^\[[^\]\n]{0,200}\]\([^)\s]{1,500}\)/);
+      const link = rest.match(/^\[[^\]\n]{0,200}\]\(\s*[^)\s]{1,500}\s*\)/);
       if (link) {
         if (open + link[0].length > cut) cut = open;
-      } else if (!rest.includes("\n") && rest.length < HOLD_MAX) {
-        // Todavía puede completarse como enlace: se retiene desde el corchete.
+      } else if (/^\[[^\]\n]{0,200}(\]\(\s*[^)\s]{0,500}\s*)?$/.test(rest) && rest.length < HOLD_MAX) {
+        // Todavía puede completarse como enlace (aun con un salto tras "("): se retiene desde el corchete.
         cut = open;
       }
     }

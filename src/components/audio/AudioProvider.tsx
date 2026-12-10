@@ -1,14 +1,18 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 
 /**
  * Sistema de sonido del portfolio.
  * ------------------------------------------------------------------
  * - Todo se sintetiza con Web Audio API: no se descarga ningún archivo.
- * - Siempre activo. Los navegadores solo permiten sonar después de un gesto
- *   del usuario, así que el audio arranca con el primer clic o tecla.
- * - Atajo oculto: la tecla M silencia/reactiva todo (accesibilidad).
+ * - Activo por defecto; se puede silenciar (botón del header o tecla M) y la
+ *   preferencia se guarda en el navegador.
+ * - Los navegadores (Safari iOS, Chrome Android) solo permiten sonar después de
+ *   un gesto: el contexto se crea y se reanuda en cada toque, clic o tecla hasta
+ *   que queda activo, y se vuelve a reanudar al regresar a la pestaña.
+ * - En pantallas táctiles no suenan los efectos de hover: un toque dispara
+ *   "pointerenter" justo antes del clic y sonaría doble.
  * - Se descartan disparos muy seguidos; los de hover tienen límite propio.
  */
 
@@ -38,13 +42,44 @@ export const useSound = () => useContext(AudioCtx);
 
 const MASTER = 0.16;
 
+/* Preferencia guardada (localStorage) como store externo: sin desajustes de hidratación. */
+const STORAGE_KEY = "ls:sound";
+const PREF_EVENT = "ls:sound-pref";
+const readPref = () => {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== "off";
+  } catch {
+    return true;
+  }
+};
+const subscribePref = (cb: () => void) => {
+  window.addEventListener(PREF_EVENT, cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener(PREF_EVENT, cb);
+    window.removeEventListener("storage", cb);
+  };
+};
+const writePref = (on: boolean) => {
+  try {
+    localStorage.setItem(STORAGE_KEY, on ? "on" : "off");
+  } catch {}
+  window.dispatchEvent(new Event(PREF_EVENT));
+};
+
 export function AudioProvider({ children }: { children: ReactNode }) {
   const ctxRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
   const lastAny = useRef(0);
   const lastHover = useRef(0);
-  const [enabled, setEnabled] = useState(true);
+  const enabled = useSyncExternalStore(subscribePref, readPref, () => true);
   const enabledRef = useRef(true);
+  /** true mientras se despacha un "pointerover" táctil (los hover que dispara no suenan). */
+  const touchHover = useRef(false);
+
+  useEffect(() => {
+    enabledRef.current = enabled;
+  }, [enabled]);
 
   const ensureCtx = useCallback(() => {
     if (typeof window === "undefined") return null;
@@ -62,26 +97,54 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       ctxRef.current = ctx;
       masterRef.current = master;
     }
-    if (ctxRef.current.state === "suspended") void ctxRef.current.resume();
+    // "interrupted" es el estado de Safari iOS tras una llamada o al bloquear la pantalla.
+    if (ctxRef.current.state !== "running" && ctxRef.current.state !== "closed") void ctxRef.current.resume().catch(() => {});
     return ctxRef.current;
   }, []);
 
-  // Siempre activo: el contexto se crea con el primer gesto (política de autoplay).
+  // El contexto se crea con el primer gesto y se reanuda en cada gesto mientras no esté activo.
+  // iOS exige que el desbloqueo ocurra dentro del gesto (touchend/click), por eso se escuchan varios.
   useEffect(() => {
-    const unlock = () => ensureCtx();
+    const unlock = () => {
+      if (ctxRef.current?.state === "running") return;
+      const ctx = ensureCtx();
+      if (!ctx) return;
+      // Búfer silencioso: en Safari iOS asegura que el audio quede habilitado.
+      const src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, 22050);
+      src.connect(ctx.destination);
+      src.start(0);
+    };
     const onKey = (e: KeyboardEvent) => {
       unlock();
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (e.key.toLowerCase() !== "m" || e.metaKey || e.ctrlKey || e.altKey || tag === "INPUT" || tag === "TEXTAREA") return;
-      const next = !enabledRef.current;
-      enabledRef.current = next;
-      setEnabled(next);
+      writePref(!enabledRef.current);
     };
-    window.addEventListener("pointerdown", unlock, { once: true });
+    const onOver = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return;
+      touchHover.current = true;
+      setTimeout(() => (touchHover.current = false), 0);
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && ctxRef.current && ctxRef.current.state !== "running") {
+        void ctxRef.current.resume().catch(() => {});
+      }
+    };
+    const opts = { passive: true, capture: true } as const;
+    window.addEventListener("pointerdown", unlock, opts);
+    window.addEventListener("touchend", unlock, opts);
+    window.addEventListener("click", unlock, opts);
+    window.addEventListener("pointerover", onOver, opts);
     window.addEventListener("keydown", onKey);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
-      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("pointerdown", unlock, opts);
+      window.removeEventListener("touchend", unlock, opts);
+      window.removeEventListener("click", unlock, opts);
+      window.removeEventListener("pointerover", onOver, opts);
       window.removeEventListener("keydown", onKey);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [ensureCtx]);
 
@@ -200,19 +263,28 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         if (now - lastHover.current < 90) return;
         lastHover.current = now;
       }
+      if (touchHover.current) return;
       if (now - lastAny.current < 45 && name !== "enable") return;
       lastAny.current = now;
       if (!enabledRef.current) return;
-      if (!ctxRef.current) ensureCtx();
-      synth(name, opts?.pitch);
+      const ctx = ctxRef.current ?? ensureCtx();
+      if (!ctx) return;
+      if (ctx.state === "running") return synth(name, opts?.pitch);
+      // Contexto suspendido (primer toque o vuelta a la pestaña): se reanuda y el sonido
+      // se reproduce solo si llega a tiempo; nunca en ráfaga atrasada.
+      void ctx
+        .resume()
+        .then(() => {
+          if (performance.now() - now < 250) synth(name, opts?.pitch);
+        })
+        .catch(() => {});
     },
     [ensureCtx, synth],
   );
 
   const toggle = useCallback(() => {
-    const next = !enabledRef.current;
-    enabledRef.current = next;
-    setEnabled(next);
+    enabledRef.current = !enabledRef.current;
+    writePref(enabledRef.current);
   }, []);
 
   const value = useMemo(() => ({ play, enabled, toggle }), [play, enabled, toggle]);

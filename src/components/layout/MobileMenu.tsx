@@ -8,6 +8,7 @@ import { profile } from "@/data/profile";
 import { useLenis } from "@/components/animations/SmoothScroll";
 import { useSound } from "@/components/audio/AudioProvider";
 import { cn } from "@/lib/utils";
+import { SoundToggle } from "@/components/audio/SoundToggle";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { SectionLink } from "./NavLink";
 import { NAV_ITEMS, SECTION_IDS, type NavId } from "./nav-items";
@@ -25,6 +26,8 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
     lenis?.stop();
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // Retira los elementos flotantes (Ask Luca) mientras el menú está abierto.
+    document.documentElement.dataset.overlay = "menu";
     ref.current?.querySelector<HTMLElement>("a,button")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -45,6 +48,7 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
     return () => {
       lenis?.start();
       document.body.style.overflow = prev;
+      delete document.documentElement.dataset.overlay;
       window.removeEventListener("keydown", onKey);
     };
   }, [lenis, onClose]);
@@ -58,13 +62,13 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
       role="dialog"
       aria-modal="true"
       aria-label={t("menu")}
-      className="fixed inset-x-0 bottom-0 top-14 z-[45] flex flex-col border-t border-line bg-paper lg:hidden"
+      className="fixed inset-x-0 bottom-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-[45] flex flex-col overflow-y-auto overscroll-contain border-t border-line bg-paper lg:hidden"
       initial={{ clipPath: "inset(0 0 100% 0)" }}
       animate={{ clipPath: "inset(0 0 0% 0)" }}
       exit={{ clipPath: "inset(0 0 100% 0)" }}
       transition={{ duration: 0.6, ease }}
     >
-      <nav className="wrap flex flex-1 flex-col justify-center">
+      <nav className="wrap flex flex-1 flex-col justify-center py-6">
         <ul className="divide-y divide-line border-y border-line">
           {items.map((item, i) => (
             <li key={item.id} className="overflow-hidden">
@@ -80,13 +84,13 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
                     play("click");
                     onClose();
                   }}
-                  className="flex items-baseline justify-between py-4"
+                  className="flex items-baseline justify-between py-3.5 active:bg-paper-2"
                 >
                   <span className="flex items-baseline gap-3">
                     <span className="mono text-accent" aria-hidden="true">
                       {"n" in item ? item.n : "→"}
                     </span>
-                    <span className={cn("display text-[2.6rem]", active === item.id ? "text-accent" : "text-ink")}>
+                    <span className={cn("display text-[clamp(2rem,10vw,2.6rem)]", active === item.id ? "text-accent" : "text-ink")}>
                       {t(item.key)}
                     </span>
                   </span>
@@ -98,7 +102,7 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
         </ul>
       </nav>
       <motion.div
-        className="wrap flex items-end justify-between pb-8 pt-6"
+        className="wrap flex flex-wrap items-end justify-between gap-x-4 gap-y-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-6"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, transition: { delay: 0.4 } }}
         exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -112,9 +116,15 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
             <a href={socialLinks.linkedin.href} target="_blank" rel="noopener noreferrer" className="link-u-on text-ink">
               LinkedIn
             </a>
+            {socialLinks.email && (
+              <a href={socialLinks.email.href} className="link-u-on text-ink">
+                Email
+              </a>
+            )}
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <SoundToggle withLabel />
           <LanguageSwitcher />
         </div>
       </motion.div>

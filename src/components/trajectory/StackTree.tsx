@@ -61,7 +61,7 @@ export function StackTree({ folders, initialOpen = 2 }: { folders: StackFolder[]
                 type="button"
                 onClick={() => toggle(f.id, i)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && play("hover")}
-                className="group flex w-full items-center gap-2 px-3 py-1 text-left text-ink transition-colors hover:bg-paper-2"
+                className="group flex w-full items-center gap-2 px-3 py-2 text-left text-ink transition-colors hover:bg-paper-2 active:bg-paper-2 md:py-1"
               >
                 <span className={cn("w-3 text-muted transition-transform duration-300", isOpen && "rotate-90")} aria-hidden="true">
                   ›
@@ -95,8 +95,14 @@ export function StackTree({ folders, initialOpen = 2 }: { folders: StackFolder[]
                             play("note", { pitch: SCALE[j % SCALE.length] * (i % 2 ? 0.75 : 1) });
                           }}
                           onFocus={() => setCurrent(`${path} — ${file.name}`)}
-                          onPointerLeave={() => setCurrent(null)}
-                          className="group flex cursor-default items-center gap-2 py-[3px] pl-[2.1rem] pr-3 text-ink-2 outline-none transition-colors hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper"
+                          // Táctil: tocar un archivo muestra su nombre y suena su nota.
+                          onClick={(e) => {
+                            if ((e.nativeEvent as PointerEvent).pointerType === "mouse") return;
+                            setCurrent(`${path} — ${file.name}`);
+                            play("note", { pitch: SCALE[j % SCALE.length] * (i % 2 ? 0.75 : 1) });
+                          }}
+                          onPointerLeave={(e) => e.pointerType === "mouse" && setCurrent(null)}
+                          className="group flex cursor-default items-center gap-2 py-1.5 pl-[2.1rem] pr-3 text-ink-2 outline-none transition-colors hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper active:bg-ink active:text-paper md:py-[3px]"
                         >
                           <span className="text-faint group-hover:text-paper/50" aria-hidden="true">
                             {last ? "└─" : "├─"}
@@ -116,7 +122,7 @@ export function StackTree({ folders, initialOpen = 2 }: { folders: StackFolder[]
 
       <div className="flex items-center gap-2 border-t border-line bg-paper-2 px-3 py-1.5 text-[11px] text-muted" aria-live="polite">
         <span className="size-1.5 bg-accent" aria-hidden="true" />
-        <span className="truncate">{current ?? t("stackHint")}</span>
+        <span className="line-clamp-2 sm:truncate">{current ?? t("stackHint")}</span>
       </div>
     </div>
   );

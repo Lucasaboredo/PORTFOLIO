@@ -36,7 +36,8 @@ export async function Footer() {
         </div>
       </div>
 
-      <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-5 text-[13px]">
+      {/* En celulares deja lugar al botón flotante de Ask Luca y al área segura inferior. */}
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 text-[13px] sm:py-5">
         <div className="flex items-center gap-6">
           <LocalTime label={t("timeLabel")} />
           <span className="mono text-muted">© {year}</span>

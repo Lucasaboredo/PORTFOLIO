@@ -76,31 +76,31 @@ export async function Trajectory() {
     <section id={SECTION_IDS.journey} aria-labelledby="journey-title" className="wrap scroll-mt-16 py-12 md:py-16">
       <SectionHead index="04" title={t("title")} titleId="journey-title" lead={t("lead")} />
 
-      <div className="grid gap-12 md:grid-cols-2 md:gap-10 lg:gap-14">
-        <div>
+      <div className="grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-10 lg:gap-14">
+        <div className="min-w-0">
           <h3 className="mono flex justify-between border-b border-line pb-2 text-ink">
             {t("education")}
             <span className="text-muted">02</span>
           </h3>
           <ol>
-            <li className="grid grid-cols-[5.5rem_1fr] gap-4 border-b border-line py-5">
+            <li className="grid grid-cols-[4.75rem_minmax(0,1fr)] gap-3 border-b border-line py-5 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-4">
               <p className="mono pt-1 text-muted">
                 {education.period.replace(/\s*—\s*$/, "")}
                 <br />
                 {t("present")}
               </p>
               <div>
-                <h4 className="text-[1.3rem] font-medium leading-tight tracking-[-0.025em] text-ink">{l(education.degree, locale)}</h4>
+                <h4 className="text-[clamp(1.15rem,4.6vw,1.3rem)] font-medium leading-tight tracking-[-0.025em] text-ink [text-wrap:balance]">{l(education.degree, locale)}</h4>
                 <p className="mt-1 text-[14.5px] text-ink-2">
                   {education.institutionShort} · {l(education.faculty, locale)}
                 </p>
                 <p className="mono mt-1.5 text-muted">{t("expected", { year: education.expectedEnd })}</p>
               </div>
             </li>
-            <li className="grid grid-cols-[5.5rem_1fr] gap-4 border-b border-line py-5">
+            <li className="grid grid-cols-[4.75rem_minmax(0,1fr)] gap-3 border-b border-line py-5 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-4">
               <p className="mono pt-1 text-muted">{education.intermediate.year}</p>
               <div>
-                <h4 className="text-[1.3rem] font-medium leading-tight tracking-[-0.025em] text-ink">
+                <h4 className="text-[clamp(1.15rem,4.6vw,1.3rem)] font-medium leading-tight tracking-[-0.025em] text-ink [text-wrap:balance]">
                   {l(education.intermediate.title, locale)}
                 </h4>
                 <p className="mt-1 text-[14.5px] text-ink-2">
@@ -136,7 +136,7 @@ export async function Trajectory() {
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h3 className="mono mb-3 flex justify-between border-b border-line pb-2 text-ink">
             {t("stack")}
             <span className="text-muted">{pad(folders.length)}</span>

@@ -84,7 +84,7 @@ export function IntroPhoto({ photo }: { photo: ImageAsset }) {
       <div className="anim-develop relative">
         <span
           aria-hidden="true"
-          className="absolute inset-0 bg-accent transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-3 group-hover:translate-y-3 motion-reduce:transition-none"
+          className="absolute inset-0 bg-accent transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-3 group-hover:translate-y-3 group-active:translate-x-3 group-active:translate-y-3 motion-reduce:transition-none"
         />
         <motion.div ref={ref} style={{ rotateX: rx, rotateY: ry }} className="window">
           <div className="relative aspect-[4/5] overflow-hidden bg-paper-2">
@@ -95,7 +95,7 @@ export function IntroPhoto({ photo }: { photo: ImageAsset }) {
               priority
               sizes="(min-width: 768px) 352px, 90vw"
               quality={85}
-              className="object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.06] motion-reduce:transition-none"
+              className="object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.06] group-active:scale-[1.06] motion-reduce:transition-none"
               style={{ objectPosition: photo.position }}
             />
             <motion.span

@@ -20,6 +20,10 @@ const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-plex-mono", d
 export const viewport: Viewport = {
   themeColor: "#FAF9F6",
   colorScheme: "light",
+  // Pantalla completa en equipos con notch (se compensa con env(safe-area-inset-*)).
+  viewportFit: "cover",
+  // Android: el teclado achica el viewport, así el chat mantiene visible el campo de texto.
+  interactiveWidget: "resizes-content",
 };
 
 export function generateStaticParams() {

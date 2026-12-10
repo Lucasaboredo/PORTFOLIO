@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Plus } from "lucide-react";
@@ -80,7 +81,7 @@ export function ProjectList({ rows }: { rows: ProjectRow[] }) {
                 }}
                 className={cn(
                   "group relative grid w-full grid-cols-[2.25rem_minmax(0,1fr)_1.5rem] items-baseline gap-x-3 gap-y-1 py-4 text-left md:grid-cols-[3rem_minmax(0,1.3fr)_minmax(0,1fr)_4rem_2rem] md:gap-4 md:py-5",
-                  "before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-card before:transition-transform before:duration-500 before:ease-[var(--ease-out-expo)] hover:before:scale-x-100",
+                  "before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-card before:transition-transform before:duration-500 before:ease-[var(--ease-out-expo)] hover:before:scale-x-100 active:before:scale-x-100",
                   open && "before:scale-x-100",
                 )}
               >
@@ -89,13 +90,13 @@ export function ProjectList({ rows }: { rows: ProjectRow[] }) {
                   <span className="display block text-[clamp(1.7rem,3.4vw,2.7rem)] text-ink transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-2">
                     <Scramble text={row.name} />
                   </span>
-                  <span className="mt-1.5 block truncate text-[14px] leading-snug text-muted">{row.tagline}</span>
+                  <span className="mt-1.5 line-clamp-2 text-[14px] leading-snug text-muted md:block md:truncate">{row.tagline}</span>
                 </span>
                 <span className="mono col-start-2 row-start-2 text-ink-2 md:col-start-auto md:row-start-auto md:pt-1.5">
                   {row.tech.slice(0, 3).join(" · ") || "—"}
                 </span>
                 <span className="mono hidden pt-1.5 text-muted md:block">{row.year ?? "—"}</span>
-                <span className="col-start-3 row-start-1 grid size-7 place-items-center self-center justify-self-end bg-paper-2 text-ink transition-colors group-hover:bg-ink group-hover:text-paper md:col-start-auto md:row-start-auto">
+                <span className="col-start-3 row-start-1 grid size-8 place-items-center self-center justify-self-end bg-paper-2 md:size-7 text-ink transition-colors group-hover:bg-ink group-hover:text-paper md:col-start-auto md:row-start-auto">
                   <Plus
                     className={cn("size-3.5 transition-transform duration-500", open && "rotate-45")}
                     aria-hidden="true"
@@ -118,6 +119,20 @@ export function ProjectList({ rows }: { rows: ProjectRow[] }) {
                     <div className="grid gap-6 bg-card pb-8 pt-1 md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-4">
                       <span className="hidden md:block" />
                       <div className="space-y-4">
+                        {/* Sin cursor no hay vista previa flotante: se muestra dentro del panel. */}
+                        {row.preview && (
+                          <div className="relative aspect-[16/10] overflow-hidden bg-paper-2 pointer-fine:hidden">
+                            <Image
+                              src={row.preview.src}
+                              alt={row.preview.alt}
+                              fill
+                              sizes="(min-width: 768px) 1px, 90vw"
+                              quality={70}
+                              className="object-cover"
+                              style={{ objectPosition: row.preview.position }}
+                            />
+                          </div>
+                        )}
                         <p className="leading-relaxed text-ink-2">{row.description}</p>
                         {row.highlights.length > 0 && (
                           <ul className="space-y-1.5 text-[14px] text-ink-2">

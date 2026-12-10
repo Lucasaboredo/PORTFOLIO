@@ -30,7 +30,7 @@ interface Props {
 }
 
 const ICON_BTN =
-  "grid size-8 place-items-center text-ink transition-colors hover:bg-paper-2 focus-visible:bg-paper-2 disabled:opacity-30 disabled:hover:bg-transparent";
+  "grid size-10 place-items-center text-ink transition-colors hover:bg-paper-2 focus-visible:bg-paper-2 active:bg-paper-2 disabled:opacity-30 disabled:hover:bg-transparent sm:size-8";
 
 export function ChatWindow(p: Props) {
   const t = useTranslations("chat");
@@ -100,7 +100,7 @@ export function ChatWindow(p: Props) {
   return (
     <div className="flex h-full flex-col bg-card">
       {/* Barra de título */}
-      <div className="flex items-center gap-3 border-b border-line px-3 py-2.5">
+      <div className="flex items-center gap-3 border-b border-line px-3 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:pt-2.5">
         <div className="grid size-10 shrink-0 place-items-center bg-paper-2" aria-hidden="true">
           <LogoMark spinning={busy} className="size-7" />
         </div>
@@ -118,7 +118,7 @@ export function ChatWindow(p: Props) {
           <button
             type="button"
             onClick={p.onMinimize}
-            className={cn(ICON_BTN, "max-sm:hidden")}
+            className={ICON_BTN}
             title={p.minimized ? t("restore") : t("minimize")}
             aria-label={p.minimized ? t("restore") : t("minimize")}
             aria-expanded={!p.minimized}
@@ -185,7 +185,7 @@ export function ChatWindow(p: Props) {
           </div>
 
           {/* Entrada */}
-          <form onSubmit={submit} className="border-t border-line px-3 pb-3 pt-2.5">
+          <form onSubmit={submit} className="border-t border-line px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 sm:pb-3">
             {/* Campo trampa para bots: invisible y fuera del orden de tabulación. */}
             <input
               type="text"
@@ -209,17 +209,17 @@ export function ChatWindow(p: Props) {
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={onKey}
                 placeholder={t("placeholder")}
-                className="max-h-28 min-h-9 flex-1 resize-none bg-transparent px-2 py-2 text-[14.5px] leading-snug text-ink outline-none placeholder:text-muted"
+                className="max-h-28 min-h-9 flex-1 resize-none bg-transparent px-2 py-2 text-base leading-snug text-ink outline-none placeholder:text-muted sm:text-[14.5px]"
               />
               {busy ? (
-                <button type="button" onClick={p.onStop} className="grid size-9 shrink-0 place-items-center bg-ink text-paper" aria-label={t("stop")} title={t("stop")}>
+                <button type="button" onClick={p.onStop} className="grid size-10 shrink-0 place-items-center bg-ink text-paper sm:size-9" aria-label={t("stop")} title={t("stop")}>
                   <Square className="size-3.5" fill="currentColor" />
                 </button>
               ) : (
                 <button
                   type="submit"
                   disabled={!draft.trim()}
-                  className="grid size-9 shrink-0 place-items-center bg-ink text-paper transition-colors hover:bg-accent hover:text-ink disabled:bg-line-strong disabled:text-paper"
+                  className="grid size-10 shrink-0 place-items-center bg-ink text-paper transition-colors hover:bg-accent hover:text-ink disabled:bg-line-strong disabled:text-paper sm:size-9"
                   aria-label={t("send")}
                   title={t("send")}
                 >

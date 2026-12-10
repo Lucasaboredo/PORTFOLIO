@@ -67,9 +67,12 @@
   width: 100%;
   max-width: 1180px;
   margin-inline: auto;
-  padding-inline: 1.25rem;
+  /* En horizontal, el contenido no queda debajo del notch. */
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
   @media (width >= 48rem) {
-    padding-inline: 2rem;
+    padding-left: max(2rem, env(safe-area-inset-left));
+    padding-right: max(2rem, env(safe-area-inset-right));
   }
 }
 
@@ -339,4 +342,43 @@ main {
 }
 @media (prefers-reduced-motion: reduce) {
   .ask-dot { animation: none; opacity: 1; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Táctil                                                              */
+/* ------------------------------------------------------------------ */
+/* Interruptor de sonido: barras de ecualizador. */
+@keyframes eq-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq-bar 0.9s ease-in-out infinite;
+}
+
+/*
+ * Sin hover (pantallas táctiles): los efectos de hover de Tailwind no se aplican,
+ * así que cada toque responde con una leve presión. El color de resaltado
+ * del sistema se reemplaza por esta respuesta.
+ */
+@layer base {
+  @media (hover: none) {
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+    :where(a, button, [role="button"]):not([data-no-press]) {
+      transition-property: scale, color, background-color, opacity, filter, box-shadow;
+      transition-duration: 0.18s;
+    }
+    :where(a, button, [role="button"]):not([data-no-press]):active {
+      scale: 0.97;
+    }
+  }
+}
+
+/* Con el menú mobile o un visor abiertos, el botón flotante de Ask Luca se retira. */
+html[data-overlay] .ask-launcher {
+  opacity: 0 !important;
+  pointer-events: none;
 }

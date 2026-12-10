@@ -50,7 +50,13 @@ export async function ProjectIndex() {
         index="02"
         title={t("title")}
         titleId="projects-title"
-        lead={t("lead")}
+        lead={
+          <>
+            {/* El texto de ayuda cambia según cómo se interactúa: mouse o toque. */}
+            <span className="pointer-coarse:hidden">{t("lead")}</span>
+            <span className="hidden pointer-coarse:inline">{t("leadTouch")}</span>
+          </>
+        }
         aside={<p className="mono text-muted">{t("count", { n: selected.length })}</p>}
       />
       <ProjectList rows={selected} />

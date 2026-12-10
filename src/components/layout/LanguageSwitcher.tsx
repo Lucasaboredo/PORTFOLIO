@@ -8,6 +8,9 @@ import { routing } from "@/i18n/routing";
 import { useSound } from "@/components/audio/AudioProvider";
 import { cn } from "@/lib/utils";
 
+/** Ancla (#seccion) pendiente de restaurar cuando termina el cambio de idioma. */
+const HASH_KEY = "ls:lang-hash";
+
 /**
  * Selector ES / EN. Mantiene la ruta (traducida) y el ancla actual.
  * Durante el cambio, el contenido se atenúa brevemente (html[data-switching]).
@@ -23,17 +26,27 @@ export function LanguageSwitcher({ className, large = false }: { className?: str
 
   useEffect(() => {
     document.documentElement.removeAttribute("data-switching");
+    const hash = sessionStorage.getItem(HASH_KEY);
+    if (hash) {
+      sessionStorage.removeItem(HASH_KEY);
+      history.replaceState(history.state, "", window.location.pathname + window.location.search + hash);
+    }
   }, [locale]);
 
   const change = (next: string) => {
     if (next === locale) return;
     play("lang");
     document.documentElement.setAttribute("data-switching", "");
+    // Con un ancla en la URL (lo habitual después de usar el menú) la navegación entre
+    // idiomas no se completaba: se quita antes de navegar y se restaura al terminar.
+    const hash = window.location.hash;
+    if (hash) {
+      sessionStorage.setItem(HASH_KEY, hash);
+      history.replaceState(history.state, "", window.location.pathname + window.location.search);
+    }
     startTransition(() => {
-      const hash = window.location.hash;
       // @ts-expect-error -- pathname y params siempre corresponden a la ruta actual
       router.replace({ pathname, params }, { locale: next, scroll: false });
-      if (hash) setTimeout(() => history.replaceState(null, "", hash), 0);
     });
   };
 
@@ -43,7 +56,7 @@ export function LanguageSwitcher({ className, large = false }: { className?: str
       aria-label={t("language")}
       aria-busy={pending}
       className={cn(
-        "relative flex h-8 items-center bg-paper-2 font-mono",
+        "relative flex h-10 items-center bg-paper-2 font-mono md:h-8",
         large ? "text-sm" : "text-[10.5px]",
         className,
       )}
@@ -57,7 +70,7 @@ export function LanguageSwitcher({ className, large = false }: { className?: str
           aria-pressed={loc === locale}
           className={cn(
             "relative h-full uppercase tracking-[0.06em] transition-colors duration-300",
-            large ? "px-4" : "px-2.5",
+            large ? "min-w-12 px-4" : "min-w-9 px-2.5",
             loc === locale ? "bg-ink text-paper" : "text-muted hover:text-ink",
           )}
         >

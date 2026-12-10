@@ -22,7 +22,7 @@ export async function Contact() {
   return (
     <section id={SECTION_IDS.contact} aria-labelledby="contact-title" className="wrap scroll-mt-16 pb-16 pt-16 md:pb-24 md:pt-24">
       <p className="mono mb-4 text-accent">→ {t("label")}</p>
-      <h2 id="contact-title" className="display text-[clamp(3.4rem,11vw,9.5rem)] text-ink">
+      <h2 id="contact-title" className="display text-[clamp(2.5rem,12.5vw,9.5rem)] text-ink">
         <span className="sr-only">{`${t("line1")} ${t("line2")}`}</span>
         <span aria-hidden="true">
           <DecodeText text={t("line1")} className="block" />

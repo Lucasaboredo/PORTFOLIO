@@ -79,7 +79,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
   return (
     <article className="pb-10">
       <JsonLd data={jsonLd} />
-      <header className="wrap pt-24 md:pt-32">
+      <header className="wrap pt-[calc(5.5rem+env(safe-area-inset-top))] md:pt-32">
         <nav aria-label={t("breadcrumb")} className="mono flex items-center gap-3 text-muted">
           <SectionLink id={SECTION_IDS.projects} className="group inline-flex items-center gap-1.5 text-ink">
             <ArrowLeft className="size-3 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />

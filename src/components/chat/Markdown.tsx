@@ -20,7 +20,7 @@ function inline(text: string, onInternal?: () => void): ReactNode[] {
   for (const m of text.matchAll(INLINE)) {
     if (m.index > last) out.push(text.slice(last, m.index));
     const key = `i${i++}`;
-    if (m[2]) out.push(<strong key={key} className="font-semibold text-ink">{m[2]}</strong>);
+    if (m[2]) out.push(<strong key={key} className="font-semibold text-ink">{inline(m[2], onInternal)}</strong>);
     else if (m[3] && m[4]) out.push(<ChatAnchor key={key} href={m[4]} onInternal={onInternal}>{m[3]}</ChatAnchor>);
     else if (m[5]) out.push(<code key={key} className="mono bg-paper-2 px-1 text-[0.85em]">{m[5]}</code>);
     else if (m[6]) out.push(<em key={key}>{m[6]}</em>);

@@ -79,9 +79,9 @@ function ExperienceRow({ exp }: { exp: ExperienceCardData }) {
   const top = exp.recognitions[0];
 
   return (
-    <li className="group/row grid gap-5 border-b border-line py-7 md:grid-cols-12 md:gap-8 md:py-9" aria-labelledby={`exp-${exp.id}`}>
+    <li className="group/row grid grid-cols-1 gap-5 border-b border-line py-7 md:grid-cols-12 md:gap-8 md:py-9" aria-labelledby={`exp-${exp.id}`}>
       {/* Ficha */}
-      <div className="flex flex-col md:col-span-4">
+      <div className="flex min-w-0 flex-col md:col-span-4">
         <div className="mono space-y-0.5 text-muted">
           <p>
             <span className="text-accent">{exp.index}</span> · {exp.date}
@@ -159,7 +159,7 @@ function ExperienceRow({ exp }: { exp: ExperienceCardData }) {
       </div>
 
       {/* Tira fotográfica */}
-      <div className="md:col-span-8">
+      <div className="min-w-0 md:col-span-8">
         <PhotoStrip
           exp={exp}
           onOpen={(i) => {
@@ -214,7 +214,8 @@ function PhotoStrip({ exp, onOpen }: { exp: ExperienceCardData; onOpen: (i: numb
         shift.set(0);
       }}
     >
-      <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 md:mx-0 md:gap-2.5 md:overflow-visible md:px-0">
+      {/* En celulares es una tira deslizable con snap (no bloquea el scroll vertical); en desktop, una composición fija. */}
+      <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto overscroll-x-contain px-5 md:mx-0 md:gap-2.5 md:overflow-visible md:px-0">
         {photos.map((p, i) => (
           <StripPhoto
             key={p.src}
@@ -277,12 +278,12 @@ function StripPhoto({
         onBlur={() => setHover(null)}
         style={{ x }}
         className={cn(
-          "relative block h-[13.5rem] overflow-hidden bg-paper-2 transition-[filter,opacity] duration-300 md:h-[15.5rem] md:w-full md:cursor-zoom-in lg:h-[17rem]",
+          "relative block h-[clamp(12.5rem,58vw,16rem)] overflow-hidden bg-paper-2 transition-[filter,opacity,scale] duration-300 active:scale-[0.98] md:h-[15.5rem] md:w-full md:cursor-zoom-in lg:h-[17rem]",
           hover !== null && hover !== i && "opacity-60 grayscale",
         )}
         aria-label={i === 0 ? label : undefined}
       >
-        <span className="relative block h-full md:w-full" style={{ aspectRatio: ratio }}>
+        <span className="relative block h-full max-w-[82vw] md:w-full md:max-w-none" style={{ aspectRatio: ratio }}>
           <Image
             src={p.src}
             alt={p.alt}

@@ -29,7 +29,7 @@ export async function PersonalIntro() {
   ];
 
   return (
-    <section id={SECTION_IDS.intro} aria-labelledby="intro-title" className="wrap pb-10 pt-20 md:pb-14 md:pt-24">
+    <section id={SECTION_IDS.intro} aria-labelledby="intro-title" className="wrap pb-10 pt-[calc(5rem+env(safe-area-inset-top))] md:pb-14 md:pt-24">
       <div className="grid items-end gap-8 md:grid-cols-12 md:gap-6">
         <div className="md:col-span-8">
           <div className="anim-rise mb-6 flex flex-wrap items-center gap-2" style={{ animationDelay: "0.05s" }}>

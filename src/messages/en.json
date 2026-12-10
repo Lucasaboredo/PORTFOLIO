@@ -15,7 +15,11 @@
     "language": "Language",
     "switchTo": "View in Spanish",
     "main": "Main navigation",
-    "work": "Work"
+    "work": "Work",
+    "soundOn": "Turn sound on",
+    "soundOff": "Mute sound",
+    "soundOnLabel": "Sound on",
+    "soundOffLabel": "Sound off"
   },
   "eggs": {
     "logo": "L + S. Five clicks: you're part of the archive now.",
@@ -133,7 +137,8 @@
     "next": "Next project",
     "moreTitle": "All my projects on GitHub",
     "moreLead": "The rest of my projects, practice work and experiments live on GitHub.",
-    "preview": "preview"
+    "preview": "preview",
+    "leadTouch": "A short selection. Tap a row to see its preview and details."
   },
   "about": {
     "label": "About",

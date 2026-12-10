@@ -16,7 +16,7 @@ export function SectionHead({
 }: {
   index?: string;
   title: string;
-  lead?: string;
+  lead?: React.ReactNode;
   aside?: ReactNode;
   className?: string;
   titleId?: string;

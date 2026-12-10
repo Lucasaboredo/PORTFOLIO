@@ -76,6 +76,34 @@ export function ChatWidget() {
     };
   }, [open, minimized, lenis]);
 
+  // iOS no achica el viewport al abrir el teclado: el panel se ajusta al área visible
+  // (visualViewport) para que el campo de texto y el botón de envío queden a la vista.
+  const [vv, setVv] = useState<{ height: number; top: number } | null>(null);
+  useEffect(() => {
+    const view = window.visualViewport;
+    if (!open || minimized || !view) return;
+    const mq = window.matchMedia("(max-width: 639px)");
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (!mq.matches) return setVv(null);
+        // Solo hace falta cuando el teclado tapa parte de la pantalla.
+        const covered = window.innerHeight - view.height > 80;
+        setVv(covered ? { height: Math.round(view.height), top: Math.round(view.offsetTop) } : null);
+      });
+    };
+    update();
+    view.addEventListener("resize", update);
+    view.addEventListener("scroll", update);
+    return () => {
+      cancelAnimationFrame(raf);
+      view.removeEventListener("resize", update);
+      view.removeEventListener("scroll", update);
+      setVv(null);
+    };
+  }, [open, minimized]);
+
   const onInternalLink = () => {
     if (window.matchMedia("(max-width: 639px)").matches) setOpen(false);
   };
@@ -95,10 +123,11 @@ export function ChatWidget() {
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             aria-label={t("launcherLabel")}
             aria-haspopup="dialog"
-            className="group mono fixed bottom-4 right-4 z-[70] flex h-11 items-center gap-2 bg-ink pl-3 pr-4 text-paper shadow-[3px_3px_0_var(--color-accent)] transition-[transform,box-shadow] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none sm:bottom-5 sm:right-5"
+            className="ask-launcher group mono fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[70] flex size-12 items-center justify-center gap-2 bg-ink text-paper shadow-[3px_3px_0_var(--color-accent)] transition-[transform,box-shadow,opacity] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none active:translate-x-[3px] active:translate-y-[3px] active:shadow-none sm:bottom-5 sm:right-5 sm:h-11 sm:w-auto sm:justify-start sm:pl-3 sm:pr-4"
           >
             <AskLucaIcon className="size-5 text-paper" active={chat.pending} />
-            <span>{t("launcher")}</span>
+            {/* En celulares el botón es solo el ícono, para no tapar contenido. */}
+            <span className="hidden sm:inline">{t("launcher")}</span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -113,10 +142,13 @@ export function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? undefined : { opacity: 0, y: 24, scale: 0.97 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            style={{ transformOrigin: "bottom right" }}
+            style={{
+              transformOrigin: "bottom right",
+              ...(vv && !minimized ? { height: vv.height, top: vv.top, bottom: "auto" } : {}),
+            }}
             className={
               minimized
-                ? "window fixed bottom-5 right-5 z-[75] w-[min(24rem,calc(100vw-2.5rem))] overflow-hidden"
+                ? "window fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[75] w-[min(24rem,calc(100vw-2rem))] overflow-hidden sm:bottom-5 sm:right-5"
                 : "window fixed inset-0 z-[75] flex h-[100dvh] flex-col overflow-hidden sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(40rem,calc(100dvh-6.5rem))] sm:w-[25rem]"
             }
           >

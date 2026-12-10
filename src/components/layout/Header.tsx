@@ -9,6 +9,7 @@ import { useScrollTo } from "@/components/animations/SmoothScroll";
 import { useSound } from "@/components/audio/AudioProvider";
 import { Scramble } from "@/components/animations/Scramble";
 import { cn } from "@/lib/utils";
+import { SoundToggle } from "@/components/audio/SoundToggle";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { LogoButton } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
@@ -57,11 +58,11 @@ export function Header() {
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300",
+          "fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-[background-color,border-color] duration-300",
           scrolled || menuOpen ? "border-b border-line bg-paper/90 backdrop-blur-md" : "border-b border-transparent bg-paper/0",
         )}
       >
-        <div className="mx-auto grid h-14 max-w-[1400px] grid-cols-[1fr_auto] items-center gap-4 px-5 md:px-8 lg:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto grid h-14 max-w-[1400px] grid-cols-[1fr_auto] items-center gap-3 pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] md:gap-4 md:px-8 lg:grid-cols-[1fr_auto_1fr]">
           <div>
             <LogoButton
               onActivate={() => {
@@ -95,7 +96,7 @@ export function Header() {
             </ul>
           </nav>
 
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex items-center justify-end gap-1.5 md:gap-2">
             {[socialLinks.github, socialLinks.linkedin, ...(socialLinks.email ? [socialLinks.email] : [])].map((link) => (
               <a
                 key={link.label}
@@ -108,7 +109,9 @@ export function Header() {
                 {link.label}
               </a>
             ))}
-            <LanguageSwitcher className="hidden sm:flex" />
+            {/* Idioma y sonido quedan siempre a mano, en cualquier ancho. */}
+            <LanguageSwitcher />
+            <SoundToggle />
             <button
               type="button"
               onClick={() => {
@@ -117,7 +120,7 @@ export function Header() {
               }}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              className="relative grid h-8 w-10 place-items-center bg-paper-2 lg:hidden"
+              className="relative grid h-10 w-11 place-items-center bg-paper-2 md:h-8 md:w-10 lg:hidden"
               aria-label={menuOpen ? t("close") : t("menu")}
             >
               <span className="relative block h-2.5 w-4" aria-hidden="true">

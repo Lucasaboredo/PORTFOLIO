@@ -63,7 +63,7 @@ export async function ExperienceDetail({
 
   return (
     <article className="pb-10">
-      <header className="wrap pt-24 md:pt-32">
+      <header className="wrap pt-[calc(5.5rem+env(safe-area-inset-top))] md:pt-32">
         <nav aria-label={t("breadcrumb")} className="mono flex items-center gap-3 text-muted">
           <SectionLink id={SECTION_IDS.experiences} className="group inline-flex items-center gap-1.5 text-ink">
             <ArrowLeft className="size-3 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
@@ -73,8 +73,8 @@ export async function ExperienceDetail({
           <span>№ {pad(number)}</span>
         </nav>
 
-        <div className="mt-10 grid gap-10 border-t border-line pt-5 md:grid-cols-12">
-          <div className="md:col-span-8">
+        <div className="mt-10 grid grid-cols-1 gap-10 border-t border-line pt-5 md:grid-cols-12">
+          <div className="min-w-0 md:col-span-8">
             <p className="mono text-muted">
               {exp.categories.map((c) => tc(`categories.${c}`)).join(" · ")}
             </p>
@@ -92,7 +92,7 @@ export async function ExperienceDetail({
             {meta
               .filter(([, v]) => !!v)
               .map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[6.5rem_1fr] gap-3 border-b border-line py-2.5 text-[14px]">
+                <div key={k} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-line py-2.5 text-[14px]">
                   <dt className="mono pt-0.5 text-muted">{k}</dt>
                   <dd className="text-ink">{v}</dd>
                 </div>
@@ -131,8 +131,8 @@ export async function ExperienceDetail({
         </section>
       )}
 
-      <section className="wrap mt-16 grid gap-12 md:mt-24 md:grid-cols-12">
-        <div className="md:col-span-7">
+      <section className="wrap mt-16 grid grid-cols-1 gap-12 md:mt-24 md:grid-cols-12">
+        <div className="min-w-0 md:col-span-7">
           <h2 className="mono mb-5 text-muted">{t("story")}</h2>
           <div className="space-y-5 text-[1.1rem] leading-relaxed text-ink-2">
             {story.map((p, i) => (

@@ -82,4 +82,15 @@ describe("saneo de respuestas", () => {
     expect(sanitizeText("ver [#otra](#otra).", { allowed: es })).toBe("ver .");
     expect(sanitizeText("ver [https://x.com](https://x.com)", { allowed: es })).toBe("ver ");
   });
+  it("normaliza espacios y saltos dentro del destino de un enlace", () => {
+    const allowed = new Set(["/es/experiencias/platanus-hack-2026"]);
+    expect(sanitizeText("Mirá [Ver experiencia](\n/es/experiencias/platanus-hack-2026 ).", { allowed })).toBe(
+      "Mirá [Ver experiencia](/es/experiencias/platanus-hack-2026).",
+    );
+  });
+  it("en streaming retiene un enlace partido con un salto después de '('", () => {
+    const s = createStreamSanitizer({ allowed: new Set(["/es/experiencias/platanus-hack-2026"]) });
+    const out = ["Mirá [Ver experiencia](", "\n/es/experiencias/", "platanus-hack-2026) y listo."].map((c) => s.push(c)).join("") + s.flush();
+    expect(out).toBe("Mirá [Ver experiencia](/es/experiencias/platanus-hack-2026) y listo.");
+  });
 });

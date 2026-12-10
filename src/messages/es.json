@@ -15,7 +15,11 @@
     "language": "Idioma",
     "switchTo": "Ver en inglés",
     "main": "Navegación principal",
-    "work": "Trabajo"
+    "work": "Trabajo",
+    "soundOn": "Activar sonido",
+    "soundOff": "Silenciar sonido",
+    "soundOnLabel": "Sonido activado",
+    "soundOffLabel": "Sonido silenciado"
   },
   "eggs": {
     "logo": "L + S. Cinco clics: ya sos parte del archivo.",
@@ -133,7 +137,8 @@
     "next": "Siguiente proyecto",
     "moreTitle": "Todos mis proyectos en GitHub",
     "moreLead": "El resto de mis proyectos, prácticas y experimentos está en GitHub.",
-    "preview": "vista previa"
+    "preview": "vista previa",
+    "leadTouch": "Una selección corta. Tocá una fila para ver la vista previa y el detalle."
   },
   "about": {
     "label": "Sobre mí",

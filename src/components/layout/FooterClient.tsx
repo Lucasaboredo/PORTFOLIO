@@ -53,7 +53,7 @@ export function BackToTop({ label }: { label: string }) {
         play("enable");
         scrollTo("top");
       }}
-      className="group mono flex h-8 w-fit items-center gap-2 bg-paper-2 px-3 text-ink transition-colors hover:bg-ink hover:text-paper"
+      className="group mono flex h-10 w-fit items-center gap-2 bg-paper-2 px-3 text-ink transition-colors hover:bg-ink hover:text-paper active:bg-ink active:text-paper md:h-8"
     >
       {label}
       <ArrowUp className="size-3 transition-transform duration-500 group-hover:-translate-y-1" aria-hidden="true" />
@@ -65,14 +65,14 @@ export function BackToTop({ label }: { label: string }) {
 export function FooterNav({ items }: { items: { id: string; label: string }[] }) {
   const { play } = useSound();
   return (
-    <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-[15px]">
+    <ul className="grid grid-cols-2 gap-x-6 gap-y-0.5 text-[15px] md:gap-y-2">
       {items.map((item, i) => (
         <li key={item.id}>
           <SectionLink
             id={item.id}
             onPointerEnter={() => play("note", { pitch: note(i) })}
             onNavigate={() => play("click")}
-            className="group inline-flex items-center text-ink"
+            className="group inline-flex items-center py-1.5 text-ink md:py-0"
           >
             <span
               aria-hidden="true"
@@ -89,7 +89,7 @@ export function FooterNav({ items }: { items: { id: string; label: string }[] })
 export function FooterExternal({ items }: { items: { label: string; href: string; handle: string }[] }) {
   const { play } = useSound();
   return (
-    <ul className="space-y-2 text-[15px]">
+    <ul className="space-y-0.5 text-[15px] md:space-y-2">
       {items.map((item, i) => (
         <li key={item.href}>
           <a
@@ -98,7 +98,7 @@ export function FooterExternal({ items }: { items: { label: string; href: string
             rel="noopener noreferrer"
             onPointerEnter={() => play("note", { pitch: note(i + 5) })}
             onClick={() => play("click")}
-            className="group inline-flex items-center gap-1.5 text-ink"
+            className="group inline-flex items-center gap-1.5 py-1.5 text-ink md:py-0"
           >
             <span className="link-u-on">{item.label}</span>
             <ArrowUpRight
