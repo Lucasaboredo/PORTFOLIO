@@ -36,10 +36,17 @@ export function CopyEmail({ email, href, copy, copied }: { email: string; href: 
   const { toast } = useEggs();
   const [done, setDone] = useState(false);
   return (
-    <div className="grid grid-cols-[6rem_1fr_auto] items-center gap-4 py-5 md:grid-cols-[10rem_1fr_auto]">
-      <span className="mono text-muted">Email</span>
-      <a href={href} className="link-u truncate text-xl tracking-tight text-ink md:text-2xl">
-        {email}
+    <div className="group relative isolate grid grid-cols-[6rem_1fr_auto] items-center gap-4 px-2 py-5 before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-accent before:transition-transform before:duration-500 before:ease-[var(--ease-out-expo)] hover:before:scale-x-100 md:grid-cols-[10rem_1fr_auto]">
+      <span className="mono text-muted transition-colors group-hover:text-ink">Email</span>
+      <a
+        href={href}
+        onPointerEnter={(e) => e.pointerType === "mouse" && play("hover")}
+        onClick={() => play("click")}
+        className="display min-w-0 text-[1.15rem] text-ink transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-2 sm:truncate sm:text-[1.6rem] md:text-[2.4rem]"
+      >
+        {/* En pantallas angostas el correo pasa de línea en la @ en vez de cortarse. */}
+        {email.split("@")[0]}
+        <wbr />@{email.split("@")[1]}
       </a>
       <button
         type="button"
@@ -53,7 +60,7 @@ export function CopyEmail({ email, href, copy, copied }: { email: string; href: 
           } catch {}
         }}
         aria-label={copy}
-        className="grid size-9 place-items-center bg-paper-2 text-ink transition-colors hover:bg-accent"
+        className="-my-2 grid size-9 place-items-center text-muted transition-colors group-hover:text-ink hover:bg-ink hover:!text-paper"
       >
         {done ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
       </button>

@@ -52,19 +52,23 @@ export function LocationPing({ label, message }: { label: string; message: strin
 }
 
 /**
- * Fotografía de la presentación como un archivo abierto: barra con nombre y
- * medidas, borde fino y sombra desplazada. Se inclina levemente con el cursor.
+ * Fotografía de la presentación. Al pasar el cursor se inclina hacia él,
+ * se acerca levemente, un brillo sigue al puntero y asoma un bloque de acento detrás.
  */
-export function IntroPhoto({ photo, file }: { photo: ImageAsset; file: string }) {
+export function IntroPhoto({ photo }: { photo: ImageAsset }) {
   const ref = useRef<HTMLDivElement>(null);
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const rx = useSpring(useTransform(my, [-0.5, 0.5], [3, -3]), { stiffness: 120, damping: 18 });
-  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-4, 4]), { stiffness: 120, damping: 18 });
+  const rx = useSpring(useTransform(my, [-0.5, 0.5], [7, -7]), { stiffness: 140, damping: 16 });
+  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-9, 9]), { stiffness: 140, damping: 16 });
+  const glare = useTransform(
+    [mx, my],
+    ([x, y]: number[]) => `radial-gradient(circle at ${(x + 0.5) * 100}% ${(y + 0.5) * 100}%, rgb(255 255 255 / 0.35), transparent 55%)`,
+  );
 
   return (
     <figure
-      className="relative mx-auto max-w-[22rem] md:mr-0"
+      className="group relative mx-auto max-w-[22rem] md:mr-0"
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse" || !ref.current) return;
         const r = ref.current.getBoundingClientRect();
@@ -77,29 +81,31 @@ export function IntroPhoto({ photo, file }: { photo: ImageAsset; file: string })
       }}
       style={{ perspective: 900 }}
     >
-      <div className="anim-develop">
-      <motion.div ref={ref} style={{ rotateX: rx, rotateY: ry }} className="window">
-        <div className="mono flex items-center justify-between border-b border-line px-2.5 py-1.5 text-ink">
-          <span>{file}</span>
-          <span className="text-muted">
-            {photo.width}×{photo.height}
-          </span>
-        </div>
-        <div className="relative aspect-[4/5] overflow-hidden bg-paper-2">
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            fill
-            priority
-            sizes="(min-width: 768px) 352px, 90vw"
-            quality={85}
-            className="object-cover"
-            style={{ objectPosition: photo.position }}
-          />
-        </div>
-      </motion.div>
+      <div className="anim-develop relative">
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 bg-accent transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-3 group-hover:translate-y-3 motion-reduce:transition-none"
+        />
+        <motion.div ref={ref} style={{ rotateX: rx, rotateY: ry }} className="window">
+          <div className="relative aspect-[4/5] overflow-hidden bg-paper-2">
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              priority
+              sizes="(min-width: 768px) 352px, 90vw"
+              quality={85}
+              className="object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.06] motion-reduce:transition-none"
+              style={{ objectPosition: photo.position }}
+            />
+            <motion.span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-0 mix-blend-soft-light transition-opacity duration-300 group-hover:opacity-100"
+              style={{ background: glare }}
+            />
+          </div>
+        </motion.div>
       </div>
-
     </figure>
   );
 }

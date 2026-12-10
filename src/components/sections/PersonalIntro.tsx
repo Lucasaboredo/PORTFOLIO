@@ -92,7 +92,7 @@ export async function PersonalIntro() {
         </div>
 
         <div className="md:col-span-4">
-          {photo && <IntroPhoto photo={photo} file={t("photoFile")} />}
+          {photo && <IntroPhoto photo={photo} />}
         </div>
       </div>
     </section>
