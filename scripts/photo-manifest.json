@@ -1,0 +1,98 @@
+{
+  "photos": [
+    {
+      "event": "rally-2026",
+      "source": "C:/Users/lucan/Downloads/rally.jpeg",
+      "output": "images/experiences/enjambre/01-cierre-certificados.jpg"
+    },
+    {
+      "event": "rally-2026",
+      "source": "C:/Users/lucan/Downloads/rally2.jpg",
+      "output": "images/experiences/enjambre/02-presentacion.jpg"
+    },
+    {
+      "event": "rally-2026",
+      "source": "C:/Users/lucan/Downloads/rally3.jpeg",
+      "output": "images/experiences/enjambre/03-desarrollo.jpg",
+      "blur": [
+        {
+          "left": 1190,
+          "top": 1745,
+          "width": 910,
+          "height": 560
+        }
+      ]
+    },
+    {
+      "event": "rally-2026",
+      "source": "C:/Users/lucan/Downloads/rally4.jpeg",
+      "output": "images/experiences/enjambre/04-apertura.jpg"
+    },
+    {
+      "event": "platanus-hack-2026",
+      "source": "C:/Users/lucan/Downloads/platanus4.jpeg",
+      "output": "images/experiences/platanus-hack/01-equipo.jpg"
+    },
+    {
+      "event": "platanus-hack-2026",
+      "source": "C:/Users/lucan/Downloads/platanus2.jpg",
+      "output": "images/experiences/platanus-hack/02-apertura.jpg"
+    },
+    {
+      "event": "platanus-hack-2026",
+      "source": "C:/Users/lucan/Downloads/platanus3.jpeg",
+      "output": "images/experiences/platanus-hack/03-credencial.jpg"
+    },
+    {
+      "event": "platanus-hack-2026",
+      "source": "C:/Users/lucan/Downloads/platanus.jpg",
+      "output": "images/experiences/platanus-hack/04-equipo-selfie.jpg",
+      "rotate": 270
+    },
+    {
+      "event": "platanus-hack-2026",
+      "source": "C:/Users/lucan/Downloads/platanus5.jpeg",
+      "output": "images/experiences/platanus-hack/05-sede.jpg"
+    },
+    {
+      "event": "trama-2026",
+      "source": "C:/Users/lucan/Downloads/bootcamp2.jpg",
+      "output": "images/experiences/trama/01-trama.jpg"
+    },
+    {
+      "event": "trama-2026",
+      "source": "C:/Users/lucan/Downloads/bootcamp6.jpeg",
+      "output": "images/experiences/trama/02-equipo.jpg"
+    },
+    {
+      "event": "trama-2026",
+      "source": "C:/Users/lucan/Downloads/bootcamp5.jpeg",
+      "output": "images/experiences/trama/03-panel.jpg"
+    },
+    {
+      "event": "trama-2026",
+      "source": "C:/Users/lucan/Downloads/bootcamp4.jpeg",
+      "output": "images/experiences/trama/04-charla-tiendanube.jpg"
+    },
+    {
+      "event": "trama-2026",
+      "source": "C:/Users/lucan/Downloads/bootcamp3.jpeg",
+      "output": "images/experiences/trama/05-charla-despegar.jpg"
+    },
+    {
+      "event": "trama-2026",
+      "source": "C:/Users/lucan/Downloads/bootcamp7.jpeg",
+      "output": "images/experiences/trama/06-cierre.jpg"
+    },
+    {
+      "event": "trama-2026",
+      "source": "C:/Users/lucan/Downloads/bootcamp1.jpeg",
+      "output": "images/profile/hero.jpg"
+    },
+    {
+      "event": "pendiente",
+      "source": "C:/Users/lucan/Downloads/desafio ciudadania.jpg",
+      "output": "images/experiences/desafio-ciudadania/01-equipo.jpg"
+    }
+  ]
+}

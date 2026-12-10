@@ -1,0 +1,197 @@
+{
+  "meta": {
+    "title": "Luca Saboredo — Software developer",
+    "description": "Portfolio of Luca Saboredo, Systems Analyst and software developer from Argentina. Hackathons, innovation, entrepreneurship, projects and an archive of experiences."
+  },
+  "nav": {
+    "experiences": "Experiences",
+    "projects": "Projects",
+    "about": "About",
+    "journey": "Work",
+    "contact": "Contact",
+    "menu": "Open menu",
+    "close": "Close menu",
+    "skip": "Skip to content",
+    "language": "Language",
+    "switchTo": "View in Spanish",
+    "main": "Main navigation"
+  },
+  "eggs": {
+    "logo": "L + S. Five clicks: you're part of the archive now.",
+    "homeHint": "back to start"
+  },
+  "devnotes": {
+    "close": "Close notes",
+    "intro": "Notes from whoever built this site, for whoever reads it with a magnifying glass.",
+    "stackLabel": "Stack",
+    "typeLabel": "Type",
+    "soundLabel": "Sound",
+    "soundValue": "Synthesized live with the Web Audio API. Zero audio files.",
+    "photosLabel": "Photos",
+    "photosValue": "Real, unfiltered. Framing set photo by photo.",
+    "dataLabel": "Content",
+    "paletteLabel": "Palette",
+    "keysLabel": "Shortcuts",
+    "kNotes": "?  —  open or close these notes",
+    "kGallery": "← →  —  browse photos in the viewer · F  —  fullscreen",
+    "kClose": "Esc  —  close viewer, menu or panel",
+    "kLogo": "Click the LS monogram five times: try it.",
+    "outro": "If you made it this far, write to me: we probably have something to build."
+  },
+  "intro": {
+    "label": "Introduction",
+    "photoAlt": "Luca Saboredo in front of the Entrepreneurs Bootcamp sponsor wall at ITBA",
+    "cv": "CV",
+    "contact": "Contact",
+    "interests": "Interests",
+    "locationEgg": "This site is written from here.",
+    "photoEgg": "Registration mark found. Printers use them to align colors; here they hide messages.",
+    "ribbon": "Technologies and interests",
+    "markLabel": "Registration mark"
+  },
+  "experiences": {
+    "label": "Experiences",
+    "title": "Experiences.",
+    "lead": "Building, learning and meeting people along the way.",
+    "count": "{n, plural, one {# experience} other {# experiences}}",
+    "categories": {
+      "hackathon": "Hackathon",
+      "innovation": "Innovation",
+      "entrepreneurship": "Entrepreneurship",
+      "research": "Research",
+      "community": "Community",
+      "recognition": "Recognition"
+    },
+    "openGallery": "Open the {title} gallery ({n} photos)",
+    "photos": "{n} photos",
+    "project": "Project",
+    "team": "Team",
+    "gallery": "View gallery ({n})",
+    "more": "Read more",
+    "ongoing": "Ongoing",
+    "place": "place",
+    "publicVote": "Public vote"
+  },
+  "experience": {
+    "breadcrumb": "Breadcrumb",
+    "back": "Experiences",
+    "date": "Date",
+    "location": "Location",
+    "venue": "Venue",
+    "organizer": "Organizer",
+    "project": "Project",
+    "team": "Team",
+    "photos": "Photographs",
+    "story": "The experience",
+    "participation": "My role",
+    "technologies": "Technologies",
+    "me": "me",
+    "links": "Links",
+    "videos": "Videos",
+    "more": "Keep exploring",
+    "relatedProject": "Project",
+    "next": "Next experience"
+  },
+  "projects": {
+    "label": "Projects",
+    "title": "Things I've built.",
+    "lead": "Products, prototypes and experiments. Tap a row to see more.",
+    "count": "{n, plural, one {# project} other {# projects}}",
+    "colName": "Project",
+    "colTech": "Technologies",
+    "colYear": "Year",
+    "colStatus": "Status",
+    "colMore": "More information",
+    "context": "Context",
+    "view": "View project",
+    "status": {
+      "in-development": "In development",
+      "prototype": "Prototype",
+      "completed": "Completed",
+      "concept": "Concept",
+      "early-stage": "Early stage",
+      "planning": "Planning",
+      "academic": "Academic"
+    },
+    "breadcrumb": "Breadcrumb",
+    "back": "Projects",
+    "images": "Images",
+    "about": "The project",
+    "bornAt": "Born at",
+    "next": "Next project",
+    "moreTitle": "Want to see more?",
+    "moreLead": "The rest of my projects, practice work and experiments live on GitHub."
+  },
+  "about": {
+    "label": "About",
+    "photoAlt1": "Luca Saboredo with a fellow participant next to the TRAMA banner at ITBA",
+    "photoAlt2": "Selfie of Luca with his team during Platanus Hack 2026",
+    "caption1": "TRAMA, ITBA.",
+    "caption2": "Platanus Hack, in the early hours.",
+    "factBase": "Based in",
+    "factStudy": "Studying",
+    "factNow": "Now",
+    "factNowValue": "ENJAMBRE · quantum computing + AI"
+  },
+  "trajectory": {
+    "title": "Professional work.",
+    "lead": "Custom solutions for real brands and clients.",
+    "education": "Education",
+    "present": "Present",
+    "expected": "expected {year}",
+    "intermediate": "Intermediate degree",
+    "intermediateNote": "Universidad Autónoma de Entre Ríos",
+    "certifications": "Certifications",
+    "credential": "Credential",
+    "research": "Research",
+    "visit": "Visit the site",
+    "openCaptures": "View {name} screenshots",
+    "openMobile": "View {name} mobile screenshots",
+    "views": "Screens",
+    "features": "Features",
+    "stack": "Stack & integrations"
+  },
+  "tech": {
+    "label": "Technologies",
+    "title": "Tools of the trade.",
+    "lead": "What I build with, grouped by where I use it. No percentages.",
+    "hint": "Tap the pieces to mark them",
+    "allMarked": "Collection complete. Now we just need a project that uses them all."
+  },
+  "archive": {
+    "label": "Archive",
+    "title": "Moments along the way.",
+    "lead": "Trips, teams, pitches and long nights.",
+    "count": "{n, plural, one {# photo} other {# photos}}",
+    "open": "Open photo {n}: {alt}",
+    "viewerTitle": "Moments along the way"
+  },
+  "contact": {
+    "label": "Contact",
+    "cv": "Download CV",
+    "copied": "Email copied. Talk soon.",
+    "copy": "Copy email"
+  },
+  "footer": {
+    "end": "You reached the end of the journey. Thanks.",
+    "endSub": "End of the archive — for now",
+    "notes": "Developer Notes",
+    "backToTop": "Back to top"
+  },
+  "lightbox": {
+    "label": "Photo viewer",
+    "close": "Close",
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "goTo": "Go to photo {n} of {total}",
+    "openPhoto": "Open photo {n}: {alt}"
+  },
+  "notFound": {
+    "label": "Page not found",
+    "title": "This page isn't in the archive.",
+    "body": "It may have moved, or it doesn't exist yet.",
+    "home": "Back to start"
+  }
+}

@@ -1,0 +1,72 @@
+import { getLocale, getTranslations } from "next-intl/server";
+import { socialLinks } from "@/data/social-links";
+import { featuredOrder } from "@/data/projects";
+import { getProjectPreview, publishedExperiences, publishedProjects } from "@/lib/content";
+import { l, ll, pad, techLabel } from "@/lib/utils";
+import { SectionHead } from "@/components/ui/SectionHead";
+import { SECTION_IDS } from "@/components/layout/nav-items";
+import { ProjectList, type ProjectRow } from "@/components/projects/ProjectList";
+import type { Locale } from "@/types";
+
+/** 03 — Proyectos: índice editorial interactivo. */
+export async function ProjectIndex() {
+  const t = await getTranslations("projects");
+  const locale = (await getLocale()) as Locale;
+  const all = publishedProjects();
+
+  const toRow = (p: (typeof all)[number], i: number): ProjectRow => ({
+    id: p.id,
+    slug: p.slug,
+    hasPage: p.hasPage,
+    number: pad(i + 1),
+    name: p.name,
+    tagline: l(p.tagline, locale),
+    description: l(p.description, locale),
+    highlights: ll(p.highlights, locale),
+    tech: p.technologies.map((x) => techLabel(x, locale)),
+    year: p.year,
+    status: p.status ? t(`status.${p.status}`) : undefined,
+    context: p.context ? l(p.context, locale) : undefined,
+    experience: (() => {
+      const e = p.experienceId ? publishedExperiences().find((x) => x.id === p.experienceId && x.hasPage) : undefined;
+      return e ? { slug: e.slug, title: l(e.title, locale) } : undefined;
+    })(),
+    disclaimer: p.disclaimer ? l(p.disclaimer, locale) : undefined,
+    links: (p.links ?? []).map((x) => ({ label: l(x.label, locale), href: x.href })),
+    preview: getProjectPreview(p, locale),
+  });
+
+  const rank = (id: string) => (featuredOrder.indexOf(id) + 1 || 99);
+  const selected = all
+    .filter((p) => p.tier === "selected")
+    .sort((a, b) => rank(a.id) - rank(b.id))
+    .map(toRow);
+
+  return (
+    <section id={SECTION_IDS.projects} aria-labelledby="projects-title" className="wrap scroll-mt-20 py-20 md:py-28">
+      <SectionHead
+        title={t("title")}
+        titleId="projects-title"
+        lead={t("lead")}
+        aside={<p className="mono text-muted">{t("count", { n: selected.length })}</p>}
+      />
+      <ProjectList rows={selected} />
+
+      <a
+        href={socialLinks.github.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group mt-10 flex items-center justify-between gap-6 border-y border-line py-5 transition-colors hover:bg-card md:px-2"
+      >
+        <span>
+          <span className="block text-ink">{t("moreTitle")}</span>
+          <span className="mt-0.5 block text-sm text-muted">{t("moreLead")}</span>
+        </span>
+        <span className="mono flex shrink-0 items-center gap-2 text-ink">
+          <span className="link-u-on">github.com/{socialLinks.github.handle}</span>
+          <span className="text-accent transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true">↗</span>
+        </span>
+      </a>
+    </section>
+  );
+}

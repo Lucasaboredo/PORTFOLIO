@@ -1,0 +1,197 @@
+{
+  "meta": {
+    "title": "Luca Saboredo — Desarrollador de software",
+    "description": "Portfolio de Luca Saboredo, Analista en Sistemas y desarrollador de software de Argentina. Hackathons, innovación, emprendimiento, proyectos y un archivo de experiencias."
+  },
+  "nav": {
+    "experiences": "Experiencias",
+    "projects": "Proyectos",
+    "about": "Sobre mí",
+    "journey": "Trabajo",
+    "contact": "Contacto",
+    "menu": "Abrir menú",
+    "close": "Cerrar menú",
+    "skip": "Saltar al contenido",
+    "language": "Idioma",
+    "switchTo": "Ver en inglés",
+    "main": "Navegación principal"
+  },
+  "eggs": {
+    "logo": "L + S. Cinco clics: ya sos parte del archivo.",
+    "homeHint": "volver al inicio"
+  },
+  "devnotes": {
+    "close": "Cerrar notas",
+    "intro": "Notas de quien hizo este sitio, para quien lo mira con lupa.",
+    "stackLabel": "Stack",
+    "typeLabel": "Tipografía",
+    "soundLabel": "Sonido",
+    "soundValue": "Sintetizado en vivo con Web Audio API. Cero archivos de audio.",
+    "photosLabel": "Fotos",
+    "photosValue": "Reales, sin filtros. Encuadre definido foto por foto.",
+    "dataLabel": "Contenido",
+    "paletteLabel": "Paleta",
+    "keysLabel": "Atajos",
+    "kNotes": "?  —  abrir o cerrar estas notas",
+    "kGallery": "← →  —  navegar fotos en el visor · F  —  pantalla completa",
+    "kClose": "Esc  —  cerrar visor, menú o panel",
+    "kLogo": "Cinco clics al monograma LS: probalo.",
+    "outro": "Si llegaste hasta acá, escribime: seguro tenemos algo para construir."
+  },
+  "intro": {
+    "label": "Presentación",
+    "photoAlt": "Luca Saboredo frente al panel de sponsors del Bootcamp Emprendedores en el ITBA",
+    "cv": "CV",
+    "contact": "Contacto",
+    "interests": "Intereses",
+    "locationEgg": "Desde acá se escribe este sitio.",
+    "photoEgg": "Marca de registro encontrada. Las imprentas las usan para alinear colores; acá, para esconder mensajes.",
+    "ribbon": "Tecnologías e intereses",
+    "markLabel": "Marca de registro"
+  },
+  "experiences": {
+    "label": "Experiencias",
+    "title": "Experiencias.",
+    "lead": "Construir, aprender y conocer personas en el camino.",
+    "count": "{n, plural, one {# experiencia} other {# experiencias}}",
+    "categories": {
+      "hackathon": "Hackathon",
+      "innovation": "Innovación",
+      "entrepreneurship": "Emprendimiento",
+      "research": "Investigación",
+      "community": "Comunidad",
+      "recognition": "Reconocimiento"
+    },
+    "openGallery": "Abrir la galería de {title} ({n} fotos)",
+    "photos": "{n} fotos",
+    "project": "Proyecto",
+    "team": "Equipo",
+    "gallery": "Ver galería ({n})",
+    "more": "Conocer más",
+    "ongoing": "En curso",
+    "place": "puesto",
+    "publicVote": "Voto del público"
+  },
+  "experience": {
+    "breadcrumb": "Ruta",
+    "back": "Experiencias",
+    "date": "Fecha",
+    "location": "Lugar",
+    "venue": "Sede",
+    "organizer": "Organiza",
+    "project": "Proyecto",
+    "team": "Equipo",
+    "photos": "Fotografías",
+    "story": "La experiencia",
+    "participation": "Mi participación",
+    "technologies": "Tecnologías",
+    "me": "yo",
+    "links": "Enlaces",
+    "videos": "Videos",
+    "more": "Seguir recorriendo",
+    "relatedProject": "Proyecto",
+    "next": "Siguiente experiencia"
+  },
+  "projects": {
+    "label": "Proyectos",
+    "title": "Cosas que construí.",
+    "lead": "Productos, prototipos y experimentos. Tocá una fila para ver más.",
+    "count": "{n, plural, one {# proyecto} other {# proyectos}}",
+    "colName": "Proyecto",
+    "colTech": "Tecnologías",
+    "colYear": "Año",
+    "colStatus": "Estado",
+    "colMore": "Más información",
+    "context": "Contexto",
+    "view": "Ver proyecto",
+    "status": {
+      "in-development": "En desarrollo",
+      "prototype": "Prototipo",
+      "completed": "Finalizado",
+      "concept": "Concepto",
+      "early-stage": "Etapa inicial",
+      "planning": "En planificación",
+      "academic": "Académico"
+    },
+    "breadcrumb": "Ruta",
+    "back": "Proyectos",
+    "images": "Imágenes",
+    "about": "El proyecto",
+    "bornAt": "Nació en",
+    "next": "Siguiente proyecto",
+    "moreTitle": "¿Querés ver más?",
+    "moreLead": "El resto de mis proyectos, prácticas y experimentos está en GitHub."
+  },
+  "about": {
+    "label": "Sobre mí",
+    "photoAlt1": "Luca Saboredo junto a un compañero y el banner de TRAMA en el ITBA",
+    "photoAlt2": "Selfie de Luca con su equipo durante Platanus Hack 2026",
+    "caption1": "TRAMA, ITBA.",
+    "caption2": "Platanus Hack, de madrugada.",
+    "factBase": "Base",
+    "factStudy": "Estudio",
+    "factNow": "Ahora",
+    "factNowValue": "ENJAMBRE · computación cuántica + IA"
+  },
+  "trajectory": {
+    "title": "Trabajo profesional.",
+    "lead": "Soluciones a medida para marcas y clientes reales.",
+    "education": "Formación",
+    "present": "Actualidad",
+    "expected": "finalización estimada {year}",
+    "intermediate": "Título intermedio",
+    "intermediateNote": "Universidad Autónoma de Entre Ríos",
+    "certifications": "Certificaciones",
+    "credential": "Credencial",
+    "research": "Investigación",
+    "visit": "Visitar el sitio",
+    "openCaptures": "Ver capturas de {name}",
+    "openMobile": "Ver capturas mobile de {name}",
+    "views": "Pantallas",
+    "features": "Funcionalidades",
+    "stack": "Stack e integraciones"
+  },
+  "tech": {
+    "label": "Tecnologías",
+    "title": "Herramientas de trabajo.",
+    "lead": "Lo que uso para construir, agrupado por dónde lo aplico. Sin porcentajes.",
+    "hint": "Tocá las piezas para marcarlas",
+    "allMarked": "Colección completa. Ahora solo falta un proyecto para usarlas todas."
+  },
+  "archive": {
+    "label": "Archivo",
+    "title": "Momentos del camino.",
+    "lead": "Viajes, equipos, presentaciones y noches largas.",
+    "count": "{n, plural, one {# foto} other {# fotos}}",
+    "open": "Abrir foto {n}: {alt}",
+    "viewerTitle": "Momentos del camino"
+  },
+  "contact": {
+    "label": "Contacto",
+    "cv": "Descargar CV",
+    "copied": "Correo copiado. Te leo.",
+    "copy": "Copiar correo"
+  },
+  "footer": {
+    "end": "Llegaste al final del recorrido. Gracias.",
+    "endSub": "Fin del archivo — por ahora",
+    "notes": "Developer Notes",
+    "backToTop": "Volver arriba"
+  },
+  "lightbox": {
+    "label": "Visor de fotografías",
+    "close": "Cerrar",
+    "prev": "Foto anterior",
+    "next": "Foto siguiente",
+    "fullscreen": "Pantalla completa",
+    "exitFullscreen": "Salir de pantalla completa",
+    "goTo": "Ir a la foto {n} de {total}",
+    "openPhoto": "Abrir foto {n}: {alt}"
+  },
+  "notFound": {
+    "label": "Página no encontrada",
+    "title": "Esta página no está en el archivo.",
+    "body": "Puede que se haya movido o que todavía no exista.",
+    "home": "Volver al inicio"
+  }
+}
