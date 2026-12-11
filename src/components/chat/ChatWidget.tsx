@@ -160,10 +160,8 @@ export function ChatWidget() {
               </motion.span>
               {/* «En línea». */}
               <span className="absolute -bottom-0.5 -right-0.5 size-3.5 rounded-full border-[3px] border-ink bg-ok" aria-hidden="true" />
-              {/* Los drones y adornos de la escena, solo con pantalla grande. */}
-              <span className="max-sm:hidden">
-                <SceneDeco scene={scene} />
-              </span>
+              {/* Los drones y adornos de la escena (en el celular, sin el globo de texto). */}
+              <SceneDeco scene={scene} />
             </span>
             {/* En celulares el botón es solo el ícono, para no tapar contenido. */}
             <span className="hidden text-left leading-tight sm:block">

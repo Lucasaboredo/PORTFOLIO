@@ -23,6 +23,8 @@
   --color-highlight: #ffe4d8;
   --color-ok: #1f9d55;
   --color-sky: #38bdf8;
+  /* Luz de navegación trasera de los drones. */
+  --color-beacon: #ff3b30;
   /* Colores de marca de las instituciones emisoras (solo en sus marcas). */
   --color-cisco: #049fd9;
   --color-santander: #ec0000;

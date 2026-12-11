@@ -72,7 +72,8 @@ export function LogoButton({ onActivate }: { onActivate?: () => void }) {
       <span className={cn("block transition-transform duration-500", spinning && "animate-[spin_1.2s_var(--ease-snap)]")}>
         <LogoMark spinning={spinning} paint={paint} paintKey={paintKey} />
       </span>
-      <span className="hidden text-[0.95rem] font-extrabold tracking-[-0.03em] text-ink [font-variation-settings:'wdth'_118] sm:block">Luca Saboredo</span>
+      {/* La misma letra del nombre en el póster del inicio. */}
+      <span className="display-wide hidden text-[1.05rem] uppercase leading-none text-ink sm:block">Luca Saboredo</span>
       <span className="sr-only">{t("homeHint")}</span>
     </button>
   );

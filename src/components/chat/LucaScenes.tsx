@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useId, useState, type ComponentType } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BriefcaseBusiness, CodeXml, GraduationCap, Heart, Mail, Medal, Rocket, Trophy, type LucideProps } from "lucide-react";
 import type { LucaMood } from "./LucaCharacter";
@@ -69,49 +69,109 @@ export function useLucaScene(): string | null {
 export const sceneMood = (scene: string | null): LucaMood | null => (scene ? (SCENES[scene]?.mood ?? null) : null);
 
 /**
- * Cuadricóptero en vista tres cuartos: carcasa clara con contorno de tinta (se lee
- * sobre fondos claros y oscuros), cuatro rotores con el desenfoque del giro,
- * cámara en el gimbal y una luz naranja que titila.
+ * Cuadricóptero plegable, en vista tres cuartos desde adelante: carcasa
+ * grafito con luz de borde (se lee sobre fondos claros y oscuros), brazos y
+ * motores con volumen, hélices con el disco de giro difuminado, cámara en el
+ * gimbal con lente de vidrio y luces de navegación (blanca adelante, roja atrás).
  */
 export function Drone({ className }: { className?: string }) {
-  const ink = "var(--color-night)";
-  const shell = "var(--color-night-ink)";
+  const id = useId().replace(/:/g, "");
+  const g = (name: string) => `url(#${id}-${name})`;
+  const stop = (color: string, offset: string, opacity = 1) => (
+    <stop offset={offset} style={{ stopColor: color, stopOpacity: opacity }} />
+  );
+  // Rotores: atrás más chicos y altos (perspectiva), adelante más grandes.
   const rotors = [
-    { cx: 13, cy: 7.5, rx: 8.5, ry: 1.9, d: "-0.05s" },
-    { cx: 43, cy: 7.5, rx: 8.5, ry: 1.9, d: "-0.02s" },
-    { cx: 8.5, cy: 14, rx: 10, ry: 2.4, d: "0s" },
-    { cx: 47.5, cy: 14, rx: 10, ry: 2.4, d: "-0.07s" },
+    { cx: 27, cy: 16, rx: 15, ry: 3, d: "-0.05s", back: true },
+    { cx: 93, cy: 16, rx: 15, ry: 3, d: "-0.02s", back: true },
+    { cx: 15, cy: 30, rx: 18.5, ry: 3.8, d: "0s", back: false },
+    { cx: 105, cy: 30, rx: 18.5, ry: 3.8, d: "-0.07s", back: false },
   ];
+  const disc = (r: (typeof rotors)[number]) => (
+    <g key={`p${r.cx}`}>
+      <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} fill={g("disc")} />
+      <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} fill="none" style={{ stroke: "var(--color-night-ink)" }} strokeOpacity="0.28" strokeWidth="0.5" />
+      <g className="drone-prop" style={{ transformOrigin: `${r.cx}px ${r.cy}px`, animationDelay: r.d }}>
+        <rect x={r.cx - r.rx + 1.5} y={r.cy - 0.55} width={(r.rx - 1.5) * 2} height="1.1" rx="0.55" style={{ fill: "var(--color-night)" }} fillOpacity="0.7" />
+      </g>
+      <circle cx={r.cx} cy={r.cy} r="1.3" style={{ fill: "var(--color-night-line-strong)" }} />
+    </g>
+  );
+  const motor = (r: (typeof rotors)[number]) => (
+    <g key={`m${r.cx}`}>
+      <rect x={r.cx - 3.2} y={r.cy} width="6.4" height={r.back ? 4.5 : 5.5} rx="1.6" fill={g("metal")} />
+      <ellipse cx={r.cx} cy={r.cy + 0.3} rx="3.2" ry="1" style={{ fill: "var(--color-night-line-strong)" }} />
+    </g>
+  );
+
   return (
-    <svg viewBox="-1 -1 58 38" className={className} aria-hidden="true">
-      {/* Brazos: los de atrás, más finos. */}
-      <path d="M22 15 13 9.5M34 15l9-5.5" stroke={ink} strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M21 18 8.5 16M35 18l12.5-2" stroke={ink} strokeWidth="3" strokeLinecap="round" />
-      {/* Motores. */}
-      {rotors.map((r) => (
-        <rect key={r.cx} x={r.cx - 2} y={r.cy} width="4" height="3.6" rx="1.2" fill={ink} />
-      ))}
-      {/* Rotores: disco translúcido + aspa que gira. */}
-      {rotors.map((r) => (
-        <g key={`r${r.cx}`}>
-          <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} fill={shell} fillOpacity="0.55" stroke={ink} strokeOpacity="0.55" strokeWidth="0.8" />
-          <g className="drone-prop" style={{ transformOrigin: `${r.cx}px ${r.cy}px`, animationDelay: r.d }}>
-            <rect x={r.cx - r.rx + 1} y={r.cy - 0.7} width={(r.rx - 1) * 2} height="1.4" rx="0.7" fill={ink} />
-          </g>
-        </g>
-      ))}
-      {/* Patas. */}
-      <path d="M22.5 24.5 20 31.5h3.5M33.5 24.5 36 31.5h-3.5" fill="none" stroke={ink} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      {/* Cuerpo. */}
-      <path d="M19 15.5c0-3 2.4-5 5-5h8c2.6 0 5 2 5 5v4.5c0 3-2.4 5-5 5h-8c-2.6 0-5-2-5-5z" fill={shell} stroke={ink} strokeWidth="1.6" />
-      <path d="M22 13.2h12" stroke="var(--color-accent)" strokeWidth="1.8" strokeLinecap="round" />
-      {/* Gimbal y cámara. */}
-      <rect x="25" y="24" width="6" height="2.6" rx="1" fill={ink} />
-      <circle cx="28" cy="28.6" r="3" fill={ink} />
-      <circle cx="28" cy="28.6" r="1.3" fill="var(--color-sky)" />
-      <circle cx="27.5" cy="28.1" r="0.45" fill={shell} />
-      {/* Luz de navegación. */}
-      <circle className="drone-led" cx="28" cy="19" r="1.6" fill="var(--color-accent)" />
+    <svg viewBox="0 0 120 66" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={`${id}-shell`} x1="0" y1="0" x2="0" y2="1">
+          {stop("var(--color-night-faint)", "0")}
+          {stop("var(--color-night-2)", "0.55")}
+          {stop("var(--color-night)", "1")}
+        </linearGradient>
+        <linearGradient id={`${id}-metal`} x1="0" y1="0" x2="1" y2="0">
+          {stop("var(--color-night)", "0")}
+          {stop("var(--color-night-faint)", "0.45")}
+          {stop("var(--color-night)", "1")}
+        </linearGradient>
+        <linearGradient id={`${id}-arm`} x1="0" y1="0" x2="0" y2="1">
+          {stop("var(--color-night-line-strong)", "0")}
+          {stop("var(--color-night)", "1")}
+        </linearGradient>
+        <radialGradient id={`${id}-disc`}>
+          {stop("var(--color-night-ink)", "0", 0.05)}
+          {stop("var(--color-night-ink)", "0.7", 0.22)}
+          {stop("var(--color-night-ink)", "1", 0.04)}
+        </radialGradient>
+        <radialGradient id={`${id}-lens`} cx="0.38" cy="0.35" r="0.7">
+          {stop("var(--color-sky)", "0")}
+          {stop("var(--color-night-2)", "0.55")}
+          {stop("var(--color-night)", "1")}
+        </radialGradient>
+      </defs>
+
+      {/* Atrás: brazos, motores y hélices traseras (quedan detrás del cuerpo). */}
+      <path d="M50 27 27 18M70 27l23-9" stroke={g("arm")} strokeWidth="3.4" strokeLinecap="round" />
+      {rotors.filter((r) => r.back).map(motor)}
+      {rotors.filter((r) => r.back).map(disc)}
+      {/* Luz trasera roja, en el brazo. */}
+      <circle className="drone-led" cx="93" cy="21.6" r="1.1" style={{ fill: "var(--color-beacon)" }} />
+
+      {/* Cuerpo: carcasa aerodinámica con brillo arriba y luz de borde. */}
+      <path
+        d="M41 25c1.5-5.5 7-9 13-9h12c6 0 11.5 3.5 13 9l2.2 8.5c.9 3.4-1.7 6.5-5.2 6.5H44c-3.5 0-6.1-3.1-5.2-6.5z"
+        fill={g("shell")}
+        style={{ stroke: "var(--color-night-ink)" }}
+        strokeOpacity="0.35"
+        strokeWidth="0.7"
+      />
+      <path d="M48 20.5c3-2.2 7-3 12-3s9 .8 12 3" fill="none" style={{ stroke: "var(--color-night-ink)" }} strokeOpacity="0.55" strokeWidth="0.9" strokeLinecap="round" />
+      {/* Franja naranja de la marca. */}
+      <path d="M45.5 31.5h29" style={{ stroke: "var(--color-accent)" }} strokeWidth="1.6" strokeLinecap="round" />
+      {/* Sensores de obstáculos del frente. */}
+      <circle cx="54.5" cy="26.5" r="1.7" style={{ fill: "var(--color-night)" }} />
+      <circle cx="65.5" cy="26.5" r="1.7" style={{ fill: "var(--color-night)" }} />
+      <circle cx="54" cy="26" r="0.5" style={{ fill: "var(--color-night-ink)" }} fillOpacity="0.8" />
+      <circle cx="65" cy="26" r="0.5" style={{ fill: "var(--color-night-ink)" }} fillOpacity="0.8" />
+
+      {/* Adelante: brazos, motores y hélices delanteras (por delante del cuerpo). */}
+      <path d="M44 33 15 31.5M76 33l29-1.5" stroke={g("arm")} strokeWidth="4.2" strokeLinecap="round" />
+      {rotors.filter((r) => !r.back).map(motor)}
+      {/* Luces delanteras blancas, bajo los motores. */}
+      <circle cx="15" cy="37.4" r="1" style={{ fill: "var(--color-night-ink)" }} />
+      <circle cx="105" cy="37.4" r="1" style={{ fill: "var(--color-night-ink)" }} />
+      {rotors.filter((r) => !r.back).map(disc)}
+
+      {/* Gimbal y cámara, colgando del frente. */}
+      <rect x="55.5" y="39" width="9" height="3.4" rx="1.4" fill={g("metal")} />
+      <rect x="53" y="41.6" width="14" height="10.5" rx="3.2" fill={g("shell")} style={{ stroke: "var(--color-night-ink)" }} strokeOpacity="0.3" strokeWidth="0.6" />
+      <circle cx="60" cy="46.8" r="3.9" fill={g("lens")} style={{ stroke: "var(--color-night)" }} strokeWidth="0.8" />
+      <circle cx="58.6" cy="45.4" r="0.9" style={{ fill: "var(--color-night-ink)" }} fillOpacity="0.9" />
+      {/* Estado: luz que titila en la carcasa. */}
+      <circle className="drone-led" cx="60" cy="36.2" r="0.9" style={{ fill: "var(--color-ok)" }} />
     </svg>
   );
 }
@@ -187,29 +247,10 @@ export function SceneDeco({ scene }: { scene: string | null }) {
   const s = scene ? SCENES[scene] : undefined;
 
   return (
-    <span className="pointer-events-none absolute left-1/2 top-1/2" aria-hidden="true">
+    <span className="pointer-events-none absolute left-1/2 top-1/2 max-sm:-translate-x-14" aria-hidden="true">
       <AnimatePresence mode="popLayout">
         {s && s.deco === "drones" && (
           <motion.span key="drones" className="absolute">
-            {/* Enlaces de la red del enjambre: se trazan después de que llegan los drones. */}
-            <svg className="absolute overflow-visible" width="1" height="1">
-              {SWARM.slice(1).map((d, i) => (
-                <motion.line
-                  key={i}
-                  x1={SWARM[i].x}
-                  y1={SWARM[i].y}
-                  x2={d.x}
-                  y2={d.y}
-                  stroke="var(--color-accent)"
-                  strokeWidth="1.25"
-                  strokeDasharray="2 4"
-                  strokeLinecap="round"
-                  initial={reduce ? false : { pathLength: 0, opacity: 0 }}
-                  animate={{ pathLength: 1, opacity: 0.85, transition: { duration: 0.5, delay: 0.45 + i * 0.15 } }}
-                  exit={reduce ? undefined : { opacity: 0, transition: { duration: 0.2 } }}
-                />
-              ))}
-            </svg>
             {SWARM.map((d, i) => (
               <motion.span
                 key={i}
@@ -220,7 +261,7 @@ export function SceneDeco({ scene }: { scene: string | null }) {
                 exit={reduce ? undefined : { opacity: 0, y: -30, transition: { duration: 0.3, delay: i * 0.05 } }}
               >
                 <span className="drone-fly block -translate-x-1/2 -translate-y-1/2" style={{ animationDelay: `${d.d}s` }}>
-                  <Drone className="w-12 [filter:drop-shadow(0_10px_8px_rgb(0_0_0/0.28))]" />
+                  <Drone className="w-[3.4rem] [filter:drop-shadow(0_12px_10px_rgb(0_0_0/0.32))] sm:w-16" />
                 </span>
               </motion.span>
             ))}

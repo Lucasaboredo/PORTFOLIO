@@ -59,7 +59,8 @@
     "study": "Information Systems",
     "askLuca": "Ask Luca",
     "record": "Track record",
-    "flip": "Flip the photo"
+    "flip": "Flip the photo",
+    "greeting": "Hi, I'm"
   },
   "experiences": {
     "label": "Experiences",
@@ -206,7 +207,7 @@
     "copy": "Copy email",
     "line1": "Shall we build",
     "line2": "something?",
-    "lead": "If you have an idea, a project or an upcoming hackathon, write to me."
+    "lead": "If you have a job opportunity, an idea, a project or an upcoming hackathon, write to me."
   },
   "footer": {
     "end": "You reached the end of the journey. Thanks.",

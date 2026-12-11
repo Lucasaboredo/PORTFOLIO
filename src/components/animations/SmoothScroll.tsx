@@ -54,10 +54,36 @@ export function useScrollTo() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (lenis) {
       lenis.scrollTo(id === "top" ? 0 : el, { offset: -72, duration: 1.4, immediate: instant });
-    } else {
-      const top = id === "top" ? 0 : el.getBoundingClientRect().top + window.scrollY - 72;
-      window.scrollTo({ top, behavior: reduce || instant ? "instant" : "smooth" });
+      return true;
     }
+    const target = () => (id === "top" ? 0 : el.getBoundingClientRect().top + window.scrollY - 72);
+    if (!instant && !reduce) {
+      window.scrollTo({ top: target(), behavior: "smooth" });
+      return true;
+    }
+    // Salto directo, con la forma de dos argumentos (respeta scroll-behavior: auto
+    // en todos los navegadores, también Safari de iOS).
+    window.scrollTo(0, target());
+    // Safari puede devolver la página a donde estaba justo después del salto (al
+    // cerrarse el menú). Durante un instante se confirma la posición, salvo que la
+    // persona ya esté tocando o desplazando la pantalla.
+    let moved = false;
+    const stop = () => (moved = true);
+    const opts = { passive: true, once: true } as const;
+    window.addEventListener("touchstart", stop, opts);
+    window.addEventListener("wheel", stop, opts);
+    window.addEventListener("keydown", stop, { once: true });
+    [80, 250, 600].forEach((ms) =>
+      setTimeout(() => {
+        const top = target();
+        if (!moved && Math.abs(window.scrollY - top) > 4) window.scrollTo(0, top);
+      }, ms),
+    );
+    setTimeout(() => {
+      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("keydown", stop);
+    }, 700);
     return true;
   };
 }

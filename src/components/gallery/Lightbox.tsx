@@ -9,13 +9,18 @@ import { useMounted } from "@/hooks/useMounted";
 import { useTranslations } from "next-intl";
 import { useLenis } from "@/components/animations/SmoothScroll";
 import { useSound } from "@/components/audio/AudioProvider";
-import { cn, pad } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { ImageAsset } from "@/types";
 
 export type LightboxImage = ImageAsset & { meta?: string; title?: string };
 
+/** Botón redondo del visor: fondo de tarjeta oscura, se enciende en naranja al pasar. */
+const ROUND =
+  "grid size-11 place-items-center rounded-full bg-card text-ink transition-[background-color,color,scale] duration-200 hover:bg-accent hover:text-night active:scale-95";
+
 /**
- * Visor de fotografías: "una pequeña colección de recuerdos".
+ * Visor de fotografías: "una pequeña colección de recuerdos". Escenario
+ * oscuro (como el header y el footer), controles flotantes y redondos.
  * ← → navegan, Esc cierra, F alterna pantalla completa; deslizar en táctil.
  * El foco queda atrapado en el diálogo y vuelve al disparador al cerrar.
  */
@@ -125,37 +130,32 @@ export function Lightbox({
           role="dialog"
           aria-modal="true"
           aria-label={title ? `${t("label")} — ${title}` : t("label")}
-          className="fixed inset-0 z-[90] flex flex-col bg-paper"
+          className="theme-night fixed inset-0 z-[90] flex flex-col"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
         >
-          {/* Barra superior */}
-          <div className="flex items-center justify-between gap-4 border-b border-line px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-6">
-            <div className="flex min-w-0 items-baseline gap-4">
-              <p className="mono shrink-0 text-ink" aria-live="polite">
-                {pad(index! + 1)} <span className="text-muted">/ {pad(images.length)}</span>
+          {/* Controles de arriba, flotando: dónde estás y las acciones. */}
+          <div className="flex items-center justify-between gap-3 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-5 md:pt-5">
+            <div className="flex h-11 min-w-0 items-center gap-3 rounded-full bg-card pl-4 pr-5">
+              <p className="shrink-0 text-[0.95rem] font-semibold tabular-nums text-ink" aria-live="polite">
+                {index! + 1}
+                <span className="font-normal text-muted"> / {images.length}</span>
               </p>
-              {title && <p className="mono truncate text-muted">{title}</p>}
+              {title && (
+                <>
+                  <span className="h-4 w-px shrink-0 bg-line-strong" aria-hidden="true" />
+                  <p className="truncate text-[0.95rem] text-ink-2">{title}</p>
+                </>
+              )}
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={toggleFs}
-                aria-label={fs ? t("exitFullscreen") : t("fullscreen")}
-                className="hidden size-9 place-items-center bg-paper-2 hover:bg-accent text-ink transition-colors  sm:grid"
-              >
-                {fs ? <Minimize2 className="size-3.5" aria-hidden="true" /> : <Maximize2 className="size-3.5" aria-hidden="true" />}
+            <div className="flex shrink-0 items-center gap-2">
+              <button type="button" onClick={toggleFs} aria-label={fs ? t("exitFullscreen") : t("fullscreen")} className={cn(ROUND, "hidden sm:grid")}>
+                {fs ? <Minimize2 className="size-4" aria-hidden="true" /> : <Maximize2 className="size-4" aria-hidden="true" />}
               </button>
-              <button
-                type="button"
-                data-autofocus
-                onClick={onClose}
-                className="group flex h-10 items-center gap-2 bg-paper-2 px-4 text-[13px] text-ink transition-colors hover:bg-accent active:bg-accent md:h-9"
-              >
-                {t("close")}
-                <X className="size-3.5 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
+              <button type="button" data-autofocus onClick={onClose} aria-label={t("close")} className={cn(ROUND, "group bg-ink text-paper")}>
+                <X className="size-5 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -189,7 +189,7 @@ export function Lightbox({
                     fill
                     sizes="100vw"
                     quality={90}
-                    className="pointer-events-none select-none object-contain drop-shadow-[0_18px_30px_rgba(23,23,23,0.16)]"
+                    className="pointer-events-none select-none object-contain drop-shadow-[0_24px_40px_rgb(0_0_0/0.45)]"
                     draggable={false}
                     priority
                   />
@@ -203,7 +203,7 @@ export function Lightbox({
                   type="button"
                   onClick={() => go(-1)}
                   aria-label={t("prev")}
-                  className="absolute left-4 top-1/2 hidden size-11 -translate-y-1/2 place-items-center bg-paper-2 hover:bg-accent text-ink transition-colors hover:border-accent hover:text-accent md:grid"
+                  className={cn(ROUND, "absolute left-5 top-1/2 hidden size-12 -translate-y-1/2 bg-card/80 backdrop-blur-md md:grid")}
                 >
                   <ChevronLeft className="size-5" aria-hidden="true" />
                 </button>
@@ -211,7 +211,7 @@ export function Lightbox({
                   type="button"
                   onClick={() => go(1)}
                   aria-label={t("next")}
-                  className="absolute right-4 top-1/2 hidden size-11 -translate-y-1/2 place-items-center bg-paper-2 hover:bg-accent text-ink transition-colors hover:border-accent hover:text-accent md:grid"
+                  className={cn(ROUND, "absolute right-5 top-1/2 hidden size-12 -translate-y-1/2 bg-card/80 backdrop-blur-md md:grid")}
                 >
                   <ChevronRight className="size-5" aria-hidden="true" />
                 </button>
@@ -220,13 +220,13 @@ export function Lightbox({
           </div>
 
           {/* Pie de foto y miniaturas */}
-          <div className="space-y-3 border-t border-line px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 md:px-6">
-            <div className="flex min-h-5 flex-col items-center gap-1 text-center sm:flex-row sm:justify-center sm:gap-3">
-              {img.caption && <p className="text-[15px] font-medium tracking-[-0.01em] text-ink">{img.caption}</p>}
-              {img.meta && <p className="mono text-muted">{img.meta}</p>}
+          <div className="space-y-4 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 md:px-6 md:pb-5">
+            <div className="mx-auto flex min-h-5 max-w-[46rem] flex-col items-center gap-1 text-center">
+              {img.caption && <p className="text-[1rem] font-medium leading-snug tracking-[-0.01em] text-ink [text-wrap:balance]">{img.caption}</p>}
+              {img.meta && <p className="text-[0.85rem] text-muted">{img.meta}</p>}
             </div>
             {images.length > 1 && (
-              <div className="no-scrollbar mx-auto flex max-w-full justify-start gap-1.5 overflow-x-auto sm:justify-center">
+              <div className="no-scrollbar mx-auto flex max-w-full justify-start gap-2 overflow-x-auto p-1 sm:justify-center">
                 {images.map((im, i) => (
                   <button
                     key={im.src}
@@ -239,8 +239,8 @@ export function Lightbox({
                     aria-label={t("goTo", { n: i + 1, total: images.length })}
                     aria-current={i === index}
                     className={cn(
-                      "relative h-11 w-14 shrink-0 overflow-hidden border bg-paper-2 transition-all duration-300",
-                      i === index ? "border-accent opacity-100" : "border-transparent opacity-50 hover:opacity-90",
+                      "relative h-12 w-16 shrink-0 overflow-hidden rounded-[10px] bg-paper-2 transition-[opacity,box-shadow,scale] duration-300",
+                      i === index ? "opacity-100 ring-2 ring-accent ring-offset-2 ring-offset-paper" : "opacity-40 hover:scale-[1.04] hover:opacity-90",
                     )}
                   >
                     <Image src={im.src} alt="" fill sizes="56px" className="object-cover" style={{ objectPosition: im.position }} />

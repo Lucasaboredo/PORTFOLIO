@@ -21,6 +21,7 @@ const BOX =
   "flex h-9 items-center rounded-full border border-line-strong px-4 text-[0.875rem] font-medium tracking-[-0.01em] text-ink transition-[background-color,color,border-color] duration-200 hover:border-ink hover:bg-ink hover:text-paper";
 
 /**
+ * Header: una barra oscura, como el footer, en todas las páginas.
  * Header simple: monograma a la izquierda, navegación centrada en mono,
  * y a la derecha GitHub, LinkedIn, contacto e idioma.
  */
@@ -31,13 +32,11 @@ export function Header() {
   const scrollTo = useScrollTo();
   const router = useRouter();
   const { play } = useSound();
-  const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<NavId | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 8);
       if (!isHome) return;
       const mark = window.innerHeight * 0.4;
       let current: NavId | null = null;
@@ -57,10 +56,7 @@ export function Header() {
   return (
     <>
       <header
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-[background-color,border-color] duration-300",
-          scrolled || menuOpen ? "border-b border-line bg-paper/90 backdrop-blur-md" : "border-b border-transparent bg-paper/0",
-        )}
+        className="theme-night fixed inset-x-0 top-0 z-50 border-b border-line pt-[env(safe-area-inset-top)]"
       >
         <div className="wrap grid h-16 grid-cols-[1fr_auto] items-center gap-3 md:gap-4 lg:grid-cols-[1fr_auto_1fr]">
           <div>
@@ -73,7 +69,7 @@ export function Header() {
           </div>
 
           <nav aria-label={t("main")} className="hidden lg:block">
-            <ul className="flex items-center gap-0.5 rounded-full border border-line bg-card/70 p-1 backdrop-blur-md">
+            <ul className="flex items-center gap-0.5 rounded-full border border-line bg-card p-1">
               {NAV_ITEMS.map((item) => {
                 const on = active === item.id;
                 return (

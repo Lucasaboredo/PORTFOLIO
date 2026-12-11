@@ -21,13 +21,14 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
   const lenis = useLenis();
   const { play } = useSound();
   const ref = useRef<HTMLDivElement>(null);
-  /** Libera el bloqueo de scroll (también lo hace al desmontarse; es idempotente). */
+  /** Vuelve a mostrar los flotantes y reactiva Lenis (también al desmontarse; es idempotente). */
   const unlockRef = useRef<() => void>(() => {});
 
   useEffect(() => {
+    // La hoja cubre toda la pantalla y contiene su propio scroll (overscroll-contain),
+    // así que no se bloquea el body con overflow: hidden: en Safari de iOS, liberar
+    // ese bloqueo justo antes de saltar a una sección hacía que la página volviera atrás.
     lenis?.stop();
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     // Retira los elementos flotantes (Ask Luca) mientras el menú está abierto.
     document.documentElement.dataset.overlay = "menu";
     let locked = true;
@@ -35,7 +36,6 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
       if (!locked) return;
       locked = false;
       lenis?.start();
-      document.body.style.overflow = prev;
       delete document.documentElement.dataset.overlay;
     };
     unlockRef.current = unlock;
@@ -94,8 +94,8 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
                   instant
                   onNavigate={() => {
                     play("click");
-                    // El menú tarda 0,6 s en cerrarse: la página se desbloquea ya,
-                    // así el desplazamiento a la sección no choca con el bloqueo (iOS/Android).
+                    // El menú tarda 0,6 s en cerrarse: se libera ya, así el salto
+                    // a la sección no espera a la animación.
                     unlockRef.current();
                     onClose();
                   }}

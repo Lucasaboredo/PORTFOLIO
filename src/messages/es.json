@@ -59,7 +59,8 @@
     "study": "Sistemas de Información",
     "askLuca": "Ask Luca",
     "record": "Palmarés",
-    "flip": "Dar vuelta la foto"
+    "flip": "Dar vuelta la foto",
+    "greeting": "Hola, soy"
   },
   "experiences": {
     "label": "Experiencias",
@@ -206,7 +207,7 @@
     "copy": "Copiar correo",
     "line1": "¿Construimos",
     "line2": "algo?",
-    "lead": "Si tenés una idea, un proyecto o una hackathon en puerta, escribime."
+    "lead": "Si tenés una propuesta de trabajo, una idea, un proyecto o una hackathon en puerta, escribime."
   },
   "footer": {
     "end": "Llegaste al final del recorrido. Gracias.",
