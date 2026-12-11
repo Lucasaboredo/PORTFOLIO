@@ -56,7 +56,7 @@
     "hello": "Hola,",
     "name": "soy Luca.",
     "description": "Analista en Sistemas y estudiante de Licenciatura en Sistemas de Información. Desarrollo software, construyo productos y disfruto explorar nuevas tecnologías.",
-    "study": "UADER · Sistemas",
+    "study": "Sistemas de Información",
     "askLuca": "Ask Luca"
   },
   "experiences": {
@@ -160,7 +160,6 @@
     "present": "Actualidad",
     "expected": "finalización estimada {year}",
     "intermediate": "Título intermedio",
-    "intermediateNote": "Universidad Autónoma de Entre Ríos",
     "certifications": "Certificaciones",
     "credential": "Credencial",
     "research": "Investigación",

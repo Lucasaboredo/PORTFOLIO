@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import type { UiMessage } from "@/hooks/usePortfolioChat";
 import { cn } from "@/lib/utils";
 import { ChatAnchor, Markdown } from "./Markdown";
+import { LucaPose } from "./LucaCharacter";
 import { TypingIndicator } from "./TypingIndicator";
 
 export interface ChatMessageLabels {
@@ -39,7 +40,12 @@ export function ChatMessage({
       {isUser ? (
         <p className="max-w-[85%] whitespace-pre-wrap break-words bg-ink px-3 py-2 text-[14.5px] leading-snug text-paper">{message.content}</p>
       ) : waiting ? (
-        <TypingIndicator label={labels.thinking} />
+        <div className="flex items-end gap-3">
+          <LucaPose pose="thinking" className="h-24 shrink-0" />
+          <div className="mb-2">
+            <TypingIndicator label={labels.thinking} />
+          </div>
+        </div>
       ) : (
         <div className="max-w-full space-y-2.5 break-words text-[14.5px] leading-relaxed text-ink">
           <Markdown text={message.content} onInternal={onInternalLink} />

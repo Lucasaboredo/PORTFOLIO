@@ -92,7 +92,8 @@ describe("base de conocimiento", () => {
 
   it("el registro de formación tiene las fechas correctas", () => {
     const edu = byId("es", "education")!.content;
-    expect(edu).toContain("Universidad Autónoma de Entre Ríos");
+    expect(edu).toContain("Licenciatura en Sistemas de Información");
+    expect(edu).not.toMatch(/UADER|Entre Ríos/);
     expect(edu).toContain("2023");
     expect(edu).toContain("2027");
     expect(edu).toContain("Analista en Sistemas (2026)");

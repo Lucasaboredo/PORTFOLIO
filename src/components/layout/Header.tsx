@@ -16,9 +16,9 @@ import { MobileMenu } from "./MobileMenu";
 import { SectionLink } from "./NavLink";
 import { NAV_ITEMS, SECTION_IDS, type NavId } from "./nav-items";
 
-/** Botón negro con sombra desplazada; al pasar, se "hunde". */
+/** Botón negro; al pasar, se eleva apenas con una sombra suave. */
 const BOX =
-  "mono flex h-8 items-center bg-ink px-3 text-paper shadow-[2px_2px_0_var(--color-accent)] transition-[transform,box-shadow] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none";
+  "mono flex h-8 items-center bg-ink px-3 text-paper transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_-10px_rgb(0_0_0/0.6)] active:translate-y-0 active:shadow-none";
 
 /**
  * Header simple: monograma a la izquierda, navegación centrada en mono,

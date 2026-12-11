@@ -171,7 +171,7 @@ function educationRecord(locale: ChatLocale): KnowledgeRecord {
     category: "education",
     title: es ? "Formación académica" : "Education",
     content: join(
-      `${l(education.degree, locale)} — ${education.institution} (${education.institutionShort}), ${l(education.faculty, locale)}.`,
+      `${l(education.degree, locale)}.`,
       line(es ? "Inicio" : "Started", start),
       line(es ? "Finalización estimada" : "Expected graduation", education.expectedEnd),
       line(
@@ -182,7 +182,7 @@ function educationRecord(locale: ChatLocale): KnowledgeRecord {
         ? "Luca ya es Analista en Sistemas y continúa la Licenciatura."
         : "Luca is already a Systems Analyst and is continuing the degree.",
     ),
-    keywords: ["formacion", "educacion", "education", "estudios", "estudia", "study", "studies", "universidad", "university", "uader", "carrera", "degree", "licenciatura", "analista", "titulo", "graduate", "academico", "academic", "facultad"],
+    keywords: ["formacion", "educacion", "education", "estudios", "estudia", "study", "studies", "universidad", "university", "carrera", "degree", "licenciatura", "analista", "titulo", "graduate", "academico", "academic", "facultad"],
     relatedProjects: [],
     sources: [],
     links: [{ label: l(T.trajectorySection, locale), href: internalPath.section(SECTION_IDS.journey, locale), internal: true }],
@@ -494,7 +494,7 @@ function currentWorkRecord(locale: ChatLocale): KnowledgeRecord {
     title: es ? "En qué está trabajando actualmente" : "What he's currently working on",
     content: join(
       es ? "Según el portfolio, actualmente:" : "According to the portfolio, he's currently:",
-      line(es ? "Estudia" : "Studying", `${l(education.degree, locale)} (${education.institutionShort}), ${es ? "finalización estimada" : "expected"} ${education.expectedEnd}`),
+      line(es ? "Estudia" : "Studying", `${l(education.degree, locale)}, ${es ? "finalización estimada" : "expected"} ${education.expectedEnd}`),
       ...ongoingExp.map((e) => `- ${l(e.title, locale)}${e.projectName ? ` — ${e.projectName}` : ""}: ${l(e.statusNote, locale) || l(e.summary, locale)}`),
       ...activeProjects.map((p) => `- ${p.name} (${es ? "en desarrollo" : "in development"}): ${l(p.tagline, locale)}`),
     ),
@@ -589,6 +589,6 @@ export function getEntityTerms(): string[] {
     add(l(c.name, "es"));
   }
   technologies.forEach((g) => g.items.forEach(add));
-  ["UADER", "Luca", "Saboredo", "Ask Luca", "Platanus", "Cisco", "Santander", "TRAMA", "ITBA", "LOISIS"].forEach(add);
+  ["Luca", "Saboredo", "Ask Luca", "Platanus", "Cisco", "Santander", "TRAMA", "ITBA", "LOISIS"].forEach(add);
   return [...terms];
 }

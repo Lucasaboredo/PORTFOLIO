@@ -8,8 +8,9 @@ import { useLenis } from "@/components/animations/SmoothScroll";
 import { usePortfolioChat } from "@/hooks/usePortfolioChat";
 import { CHAT_OPEN_EVENT, type ChatLocale } from "@/lib/chat/shared";
 import { starterSuggestions } from "@/lib/chat/suggestions";
-import { AskLucaIcon } from "./AskLucaIcon";
 import { ChatWindow } from "./ChatWindow";
+import { LucaAvatar } from "./LucaCharacter";
+import { SceneDeco, sceneMood, useLucaScene } from "./LucaScenes";
 
 /**
  * Ask Luca: botón flotante + ventana del asistente.
@@ -26,6 +27,8 @@ export function ChatWidget() {
   const [minimized, setMinimized] = useState(false);
   const [initial] = useState(() => starterSuggestions(locale));
   const launcherRef = useRef<HTMLButtonElement>(null);
+  // Escena según lo que se está leyendo (solo mientras el chat está cerrado).
+  const scene = useLucaScene();
 
   const chat = usePortfolioChat(locale, initial, {
     onSend: () => play("click"),
@@ -117,15 +120,27 @@ export function ChatWidget() {
             ref={launcherRef}
             type="button"
             onClick={show}
-            initial={reduce ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? undefined : { opacity: 0, y: 12 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            // Entrada con un leve rebote.
+            initial={reduce ? false : { opacity: 0, y: 28, scale: 0.85 }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 420, damping: 14, mass: 0.8 } }}
+            exit={reduce ? undefined : { opacity: 0, y: 12, transition: { duration: 0.2 } }}
             aria-label={t("launcherLabel")}
             aria-haspopup="dialog"
-            className="ask-launcher group mono fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[70] flex size-12 items-center justify-center gap-2 bg-ink text-paper shadow-[3px_3px_0_var(--color-accent)] transition-[transform,box-shadow,opacity] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none active:translate-x-[3px] active:translate-y-[3px] active:shadow-none sm:bottom-5 sm:right-5 sm:h-11 sm:w-auto sm:justify-start sm:pl-3 sm:pr-4"
+            className="ask-launcher group mono fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[70] flex size-12 items-center justify-center gap-2.5 bg-ink text-paper shadow-[0_12px_28px_-14px_rgb(0_0_0/0.55)] transition-[translate,box-shadow,opacity] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-14px_rgb(0_0_0/0.6)] active:translate-y-0 sm:bottom-5 sm:right-5 sm:h-11 sm:w-auto sm:justify-start sm:pl-1.5 sm:pr-4"
           >
-            <AskLucaIcon className="size-5 text-paper" active={chat.pending} />
+            <span className="relative shrink-0">
+              <motion.span
+                key={scene ?? "none"}
+                className="block"
+                initial={reduce || !scene ? false : { y: 0 }}
+                animate={reduce || !scene ? undefined : { y: [0, -5, 0], transition: { duration: 0.4, ease: "easeOut" } }}
+              >
+                <LucaAvatar mood={chat.pending ? "thinking" : (sceneMood(scene) ?? "neutral")} hoverHappy className="size-10 sm:size-8" />
+              </motion.span>
+              {/* «En línea». */}
+              <span className="absolute -bottom-0.5 -right-0.5 size-2.5 border-2 border-ink bg-emerald-400" aria-hidden="true" />
+              <SceneDeco scene={scene} />
+            </span>
             {/* En celulares el botón es solo el ícono, para no tapar contenido. */}
             <span className="hidden sm:inline">{t("launcher")}</span>
           </motion.button>

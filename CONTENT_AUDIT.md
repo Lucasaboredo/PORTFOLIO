@@ -32,7 +32,7 @@ En el sitio, los premios de jurado llevan un trofeo y las votaciones del públic
 
 | Experiencia | Estado | Cambios | Pendiente |
 | --- | --- | --- | --- |
-| Rally Latinoamericano de Innovación 2026 | Publicada, verificada | Fecha 16–17/10/2026; 28 horas; sede Polo Tecnológico La Nube (co-organizan UTN FRCU, UADER, UNER y UCU); equipo LOISIS; premio: visita al Data Center de Personal; enlaces a sitio oficial y prensa; 3 fuentes. | Publicación de LinkedIn; fuente del 8.º puesto nacional; integrantes del equipo. El epígrafe de la foto 04 dice «Apertura en UTN FRCU»: confirmar si la apertura fue en la facultad o en La Nube. |
+| Rally Latinoamericano de Innovación 2026 | Publicada, verificada | Fecha 16–17/10/2026; 28 horas; sede Polo Tecnológico La Nube (co-organizan UTN FRCU, UNER y UCU); equipo LOISIS; premio: visita al Data Center de Personal; enlaces a sitio oficial y prensa; 3 fuentes. | Publicación de LinkedIn; fuente del 8.º puesto nacional; integrantes del equipo. El epígrafe de la foto 04 dice «Apertura en UTN FRCU»: confirmar si la apertura fue en la facultad o en La Nube. |
 | Platanus Hack 2026 | Publicada, verificada | Votos verificados; enlace al video de la presentación (minuto 1:51:14). | Publicación de LinkedIn. |
 | Desafío CiudadanIA | Publicada | Sede La Nube; descripción de STUGO (viviendas, lugares de interés, empleo, asistente de IA por voz); 3.º puesto. | Fecha, publicación de LinkedIn, fuente del resultado y repositorio (no se encontró uno público). |
 | Bootcamp Emprendedores TRAMA — ITBA | Publicada | Sin cambios. | Fecha exacta y publicación de LinkedIn. |

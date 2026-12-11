@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { profile } from "@/data/profile";
 import { socialLinks } from "@/data/social-links";
-import { education } from "@/data/education";
 import { getExperienceMedia, publishedExperiences } from "@/lib/content";
 import { absoluteUrl, alternatesFor, JsonLd } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
@@ -60,7 +59,6 @@ export default async function HomePage({ params }: { params: Params }) {
         url,
         image: `${siteUrl}/images/profile/hero.jpg`,
         address: { "@type": "PostalAddress", addressCountry: "AR" },
-        alumniOf: { "@type": "CollegeOrUniversity", name: education.institution },
         sameAs: [socialLinks.github.href, socialLinks.linkedin.href],
         knowsAbout: ["Software development", "Artificial intelligence", "Distributed systems", "Autonomous systems", "PX4", "TypeScript", "Python"],
         performerIn: events,

@@ -24,8 +24,8 @@ export const experiences: Experience[] = [
     },
     shortTitle: "Rally Latinoamericano",
     event: { es: "Rally Latinoamericano de Innovación", en: "Latin American Innovation Rally" },
-    // Sede Concepción del Uruguay: co-organizan UTN FRCU, UADER, UNER y UCU junto al Polo La Nube.
-    organization: "UTN FRCU · UADER · UNER · UCU · La Nube",
+    // Sede Concepción del Uruguay: co-organizan universidades locales junto al Polo La Nube.
+    organization: "UTN FRCU · UNER · UCU · La Nube",
     dateLabel: { es: "16 — 17 de octubre de 2026", en: "October 16 — 17, 2026" },
     date: "2026-10-16",
     location: { es: "Concepción del Uruguay, Argentina", en: "Concepción del Uruguay, Argentina" },
@@ -41,12 +41,12 @@ export const experiences: Experience[] = [
     story: {
       es: [
         "Durante 28 horas consecutivas, en simultáneo con otras sedes de Latinoamérica, desarrollamos una propuesta basada en drones coordinados para mejorar la respuesta ante emergencias posteriores a terremotos, mediante reconocimiento del terreno, detección de posibles indicios de personas atrapadas y generación de información para los equipos de emergencia.",
-        "El equipo LOISIS, con estudiantes de la UADER y de la UTN FRCU, obtuvo el primer puesto en la categoría Innovación de la sede. Como premio, los equipos ganadores tienen una visita al Data Center de Personal en Pacheco.",
+        "El equipo LOISIS obtuvo el primer puesto en la categoría Innovación de la sede. Como premio, los equipos ganadores tienen una visita al Data Center de Personal en Pacheco.",
         "Actualmente continuamos trabajando para convertir la propuesta en un sistema funcional mediante simulación de drones, telemetría y sistemas distribuidos.",
       ],
       en: [
         "Over 28 consecutive hours, simultaneously with other venues across Latin America, we developed a proposal based on coordinated drones to improve emergency response after earthquakes: terrain reconnaissance, detection of possible signs of trapped people and generating information for emergency teams.",
-        "Team LOISIS, with students from UADER and UTN FRCU, won first place in the Innovation category at our venue. As a prize, the winning teams get a visit to Personal's Data Center in Pacheco.",
+        "Team LOISIS won first place in the Innovation category at our venue. As a prize, the winning teams get a visit to Personal's Data Center in Pacheco.",
         "We keep working to turn the proposal into a working system through drone simulation, telemetry and distributed systems.",
       ],
     },
@@ -93,7 +93,7 @@ export const experiences: Experience[] = [
       {
         label: "03442 Noticias — Cierre del Rally (29/11/2026)",
         url: "https://03442.com.ar/2026/11/se-realizo-el-cierre-del-rally-latinoamericano-de-innovacion-2026/",
-        confirms: "Equipo LOISIS (UADER + UTN FRCU), premio: visita al Data Center de Personal en Pacheco.",
+        confirms: "Equipo LOISIS, premio: visita al Data Center de Personal en Pacheco.",
       },
     ],
     status: "ongoing",
@@ -461,14 +461,9 @@ export const experiences: Experience[] = [
     },
     shortTitle: "Quantum + IA",
     event: { es: "Investigación académica", en: "Academic research" },
-    organization: "UADER — FCyT",
     dateLabel: { es: "Desde noviembre de 2026", en: "Since November 2026" },
     date: "2026-11",
     location: { es: "Argentina", en: "Argentina" },
-    venue: {
-      es: "UADER — Facultad de Ciencia y Tecnología",
-      en: "UADER — School of Science and Technology",
-    },
     categories: ["research"],
     summary: {
       es: "Una nueva etapa para explorar la intersección entre la computación cuántica y la inteligencia artificial.",

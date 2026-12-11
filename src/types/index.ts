@@ -289,9 +289,6 @@ export interface TechGroup {
 }
 
 export interface Education {
-  institution: string;
-  institutionShort: string;
-  faculty: Localized;
   degree: Localized;
   period: string;
   expectedEnd: string;
@@ -336,7 +333,7 @@ export interface Certification {
 
 /**
  * Foto del archivo. `src` es relativo a /public/images
- * (ej. "experiences/trama/03-panel.jpg" o "gallery/uader.jpg").
+ * (ej. "experiences/trama/03-panel.jpg" o "gallery/primer-dia.jpg").
  */
 export interface ArchiveEntry {
   src: string;

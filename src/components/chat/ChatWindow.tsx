@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowUp, Minus, RotateCcw, Square, X } from "lucide-react";
-import { LogoMark } from "@/components/layout/Logo";
 import type { ChatFailure, UiMessage } from "@/hooks/usePortfolioChat";
 import { CHAT_MAX_MESSAGE_CHARS, type ChatLocale } from "@/lib/chat/shared";
 import { cn } from "@/lib/utils";
 import { ChatMessage, type ChatMessageLabels } from "./ChatMessage";
+import { LucaAvatar, LucaPose, type LucaMood } from "./LucaCharacter";
 import { SuggestedQuestions } from "./SuggestedQuestions";
 import { Turnstile } from "./Turnstile";
 
@@ -41,6 +41,19 @@ export function ChatWindow(p: Props) {
 
   const last = p.messages.at(-1);
   const busy = p.pending;
+
+  // Cara del personaje según el estado: piensa mientras espera, habla mientras
+  // llega la respuesta y sonríe un momento al terminar.
+  const lastDoneId = last?.role === "assistant" && last.status === "done" ? last.id : null;
+  const [settledId, setSettledId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!lastDoneId) return;
+    const id = window.setTimeout(() => setSettledId(lastDoneId), 2600);
+    return () => window.clearTimeout(id);
+  }, [lastDoneId]);
+  const justDone = lastDoneId !== null && lastDoneId !== settledId;
+  const waiting = busy && last?.role === "assistant" && !last.content;
+  const mood: LucaMood = p.failure || last?.status === "error" ? "thinking" : waiting ? "thinking" : busy ? "talking" : justDone ? "happy" : "neutral";
 
   // Auto-scroll mientras llega la respuesta, salvo que el usuario haya subido a leer.
   useEffect(() => {
@@ -101,9 +114,7 @@ export function ChatWindow(p: Props) {
     <div className="flex h-full flex-col bg-card">
       {/* Barra de título */}
       <div className="flex items-center gap-3 border-b border-line px-3 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:pt-2.5">
-        <div className="grid size-10 shrink-0 place-items-center bg-paper-2" aria-hidden="true">
-          <LogoMark spinning={busy} className="size-7" />
-        </div>
+        <LucaAvatar mood={mood} className="size-10 shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-[15px] font-semibold leading-none tracking-[-0.01em] text-ink">
             {t("title")}
@@ -143,9 +154,17 @@ export function ChatWindow(p: Props) {
             }}
             className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4"
           >
-            <div className="space-y-2">
+            {p.messages.length === 0 ? (
+              // Bienvenida: Luca saluda junto al mensaje inicial.
+              <div className="flex items-end gap-3">
+                <LucaPose pose="greeting" className="h-32 shrink-0 sm:h-28" />
+                <p className="relative mb-3 bg-paper-2 px-3 py-2.5 text-[14.5px] leading-relaxed text-ink before:absolute before:-left-1.5 before:bottom-3 before:size-3 before:rotate-45 before:bg-paper-2">
+                  {t("intro")}
+                </p>
+              </div>
+            ) : (
               <p className="text-[14.5px] leading-relaxed text-ink">{t("intro")}</p>
-            </div>
+            )}
 
             {p.messages.length > 0 && (
               <ol className="space-y-5" role="log" aria-label={t("conversation")}>

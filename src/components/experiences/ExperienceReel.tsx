@@ -79,7 +79,7 @@ function ExperienceRow({ exp }: { exp: ExperienceCardData }) {
   const top = exp.recognitions[0];
 
   return (
-    <li className="group/row grid grid-cols-1 gap-5 border-b border-line py-7 md:grid-cols-12 md:gap-8 md:py-9" aria-labelledby={`exp-${exp.id}`}>
+    <li className="group/row grid grid-cols-1 gap-5 border-b border-line py-7 md:grid-cols-12 md:gap-8 md:py-9" aria-labelledby={`exp-${exp.id}`} data-luca-scene={exp.id}>
       {/* Ficha */}
       <div className="flex min-w-0 flex-col md:col-span-4">
         <div className="mono space-y-0.5 text-muted">

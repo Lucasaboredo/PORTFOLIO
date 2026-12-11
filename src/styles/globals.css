@@ -382,3 +382,64 @@ html[data-overlay] .ask-launcher {
   opacity: 0 !important;
   pointer-events: none;
 }
+
+/* Mano que saluda en la foto de la intro (solo mientras se interactúa con ella). */
+@keyframes hand-wave {
+  0%, 60%, 100% { rotate: 0deg; }
+  10%, 30% { rotate: 16deg; }
+  20%, 40% { rotate: -10deg; }
+  50% { rotate: 8deg; }
+}
+.hand-wave {
+  transform-origin: 70% 80%;
+}
+.group:hover .hand-wave,
+.group:active .hand-wave {
+  animation: hand-wave 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .hand-wave,
+  .group:active .hand-wave {
+    animation: none;
+  }
+}
+
+/* Escenas del Luca del botón flotante. */
+@keyframes drone-fly {
+  0%, 100% { translate: 0 0; rotate: -3deg; }
+  25% { translate: 3px -4px; rotate: 2deg; }
+  50% { translate: 0 -7px; rotate: 4deg; }
+  75% { translate: -3px -3px; rotate: -1deg; }
+}
+@keyframes drone-prop {
+  0%, 100% { scale: 1 1; }
+  50% { scale: 0.25 1; }
+}
+@keyframes drone-led {
+  0%, 70%, 100% { opacity: 1; }
+  80% { opacity: 0.2; }
+}
+@keyframes deco-float {
+  0%, 100% { translate: 0 0; rotate: -4deg; }
+  50% { translate: 0 -5px; rotate: 4deg; }
+}
+@keyframes deco-pulse {
+  0%, 100% { scale: 1; }
+  15% { scale: 1.18; }
+  30% { scale: 1; }
+  45% { scale: 1.12; }
+}
+@keyframes deco-launch {
+  0%, 100% { translate: 0 0; }
+  40% { translate: 3px -6px; }
+  55% { translate: 1px -3px; }
+}
+.drone-fly { animation: drone-fly 2.4s ease-in-out infinite; }
+.drone-prop { animation: drone-prop 0.12s linear infinite; }
+.drone-led { animation: drone-led 1.4s steps(1) infinite; }
+.deco-float { animation: deco-float 2.6s ease-in-out infinite; }
+.deco-pulse { animation: deco-pulse 1.6s ease-in-out infinite; }
+.deco-launch { animation: deco-launch 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .drone-fly, .drone-prop, .drone-led, .deco-float, .deco-pulse, .deco-launch { animation: none; }
+}

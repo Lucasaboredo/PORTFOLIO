@@ -91,9 +91,6 @@ export async function Trajectory() {
               </p>
               <div>
                 <h4 className="text-[clamp(1.15rem,4.6vw,1.3rem)] font-medium leading-tight tracking-[-0.025em] text-ink [text-wrap:balance]">{l(education.degree, locale)}</h4>
-                <p className="mt-1 text-[14.5px] text-ink-2">
-                  {education.institutionShort} · {l(education.faculty, locale)}
-                </p>
                 <p className="mono mt-1.5 text-muted">{t("expected", { year: education.expectedEnd })}</p>
               </div>
             </li>
@@ -104,7 +101,7 @@ export async function Trajectory() {
                   {l(education.intermediate.title, locale)}
                 </h4>
                 <p className="mt-1 text-[14.5px] text-ink-2">
-                  {t("intermediate")} · {education.institutionShort}
+                  {t("intermediate")}
                 </p>
               </div>
             </li>

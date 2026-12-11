@@ -12,8 +12,8 @@ import type { ArchiveEntry } from "@/types";
  *
  * Ejemplo de foto suelta:
  * {
- *   src: "gallery/uader-2023.jpg",
- *   event: { es: "Primer día en la UADER", en: "First day at UADER" },
+ *   src: "gallery/primer-dia-2023.jpg",
+ *   event: { es: "Primer día de cursada", en: "First day of classes" },
  *   year: "2023",
  *   location: { es: "Buenos Aires", en: "Buenos Aires" },
  *   alt: { es: "…", en: "…" },

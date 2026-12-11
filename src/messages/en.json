@@ -56,7 +56,7 @@
     "hello": "Hi,",
     "name": "I'm Luca.",
     "description": "Systems Analyst and Information Systems student. I develop software, build products and enjoy exploring new technologies.",
-    "study": "UADER · Systems",
+    "study": "Information Systems",
     "askLuca": "Ask Luca"
   },
   "experiences": {
@@ -160,7 +160,6 @@
     "present": "Present",
     "expected": "expected {year}",
     "intermediate": "Intermediate degree",
-    "intermediateNote": "Universidad Autónoma de Entre Ríos",
     "certifications": "Certifications",
     "credential": "Credential",
     "research": "Research",
