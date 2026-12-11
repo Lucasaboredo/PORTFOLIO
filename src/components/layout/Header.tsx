@@ -15,6 +15,7 @@ import { LogoButton } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { SectionLink } from "./NavLink";
 import { NAV_ITEMS, SECTION_IDS, type NavId } from "./nav-items";
+import { useNameMorph } from "./useNameMorph";
 
 /** Enlace externo del header: píldora con borde que se llena de tinta al pasar. */
 const BOX =
@@ -34,6 +35,8 @@ export function Header() {
   const { play } = useSound();
   const [active, setActive] = useState<NavId | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  // En el inicio, el nombre del póster viaja hasta acá al bajar.
+  const morph = useNameMorph(isHome);
 
   useEffect(() => {
     const onScroll = () => {
@@ -58,9 +61,26 @@ export function Header() {
       <header
         className="theme-night fixed inset-x-0 top-0 z-50 border-b border-line pt-[env(safe-area-inset-top)]"
       >
-        <div className="wrap grid h-16 grid-cols-[1fr_auto] items-center gap-3 md:gap-4 lg:grid-cols-[1fr_auto_1fr]">
+        {/* Copia del nombre del póster mientras entra en la barra (el header tapa el original). */}
+        {isHome && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            {["Luca", "Saboredo"].map((word, i) => (
+              <span
+                key={word}
+                ref={(el) => {
+                  morph.clones.current[i] = el;
+                }}
+                className="display-wide invisible absolute left-0 top-0 origin-top-left whitespace-nowrap uppercase leading-[0.8] text-ink will-change-transform"
+              >
+                {word}
+              </span>
+            ))}
+          </div>
+        )}
+        <div className="wrap relative grid h-16 grid-cols-[1fr_auto] items-center gap-3 md:gap-4 lg:grid-cols-[1fr_auto_1fr]">
           <div>
             <LogoButton
+              wordmarkHidden={isHome && !morph.landed}
               onActivate={() => {
                 if (isHome) scrollTo("top");
                 else router.push("/");
@@ -122,14 +142,14 @@ export function Header() {
               <span className="relative block h-2.5 w-4" aria-hidden="true">
                 <span
                   className={cn(
-                    "absolute left-0 h-[1.5px] w-full bg-paper transition-transform duration-300",
-                    menuOpen ? "top-1 rotate-45" : "top-0",
+                    "absolute left-0 top-0 h-[1.5px] w-full bg-paper transition-transform duration-300 ease-[var(--ease-out-expo)]",
+                    menuOpen && "translate-y-1 rotate-45",
                   )}
                 />
                 <span
                   className={cn(
-                    "absolute left-0 h-[1.5px] w-full bg-paper transition-transform duration-300",
-                    menuOpen ? "top-1 -rotate-45" : "top-2",
+                    "absolute left-0 top-2 h-[1.5px] w-full bg-paper transition-transform duration-300 ease-[var(--ease-out-expo)]",
+                    menuOpen && "-translate-y-1 -rotate-45",
                   )}
                 />
               </span>

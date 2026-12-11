@@ -159,7 +159,10 @@ export function IntroPoster({
     root.current?.style.setProperty("--mx", "0");
     root.current?.style.setProperty("--my", "0");
   };
-  const layer = (x: number, y: number) => ({ translate: `calc(var(--mx, 0) * ${x}px) calc(var(--my, 0) * ${y}px)` });
+  // --drift se apaga mientras el nombre viaja al header (ver useNameMorph).
+  const layer = (x: number, y: number) => ({
+    translate: `calc(var(--mx, 0) * var(--drift, 1) * ${x}px) calc(var(--my, 0) * var(--drift, 1) * ${y}px)`,
+  });
   const DRIFT = "transition-[translate,rotate] duration-700 ease-[var(--ease-out-expo)] motion-reduce:transition-none";
 
   const flip = () => {
@@ -252,16 +255,16 @@ export function IntroPoster({
       <h1 ref={nameBox} id="intro-title" className="relative mt-3 text-center md:mt-4">
         <span className="sr-only">{`${greeting} ${first} ${last}`}</span>
         <span aria-hidden="true" className={`block ${DRIFT}`} style={layer(-10, -6)}>
-          <span className="block">
-            <span ref={firstLine} className="anim-rise display-wide inline-block whitespace-nowrap text-[26vw] uppercase leading-[0.8] text-night-ink">
+          <span data-name-line className="block">
+            <span ref={firstLine} data-name-word className="anim-rise display-wide inline-block whitespace-nowrap text-[26vw] uppercase leading-[0.8] text-night-ink">
               {first}
             </span>
           </span>
         </span>
         {/* El apellido va por delante de la foto (en escritorio, la foto se mete entre las dos líneas). */}
         <span aria-hidden="true" className={`relative z-20 mt-[0.04em] block ${DRIFT}`} style={layer(-18, -10)}>
-          <span className="block">
-            <span ref={lastLine} className="anim-rise display-wide inline-block whitespace-nowrap text-[12.5vw] uppercase leading-[0.8] text-night-ink" style={{ animationDelay: "0.1s" }}>
+          <span data-name-line className="block">
+            <span ref={lastLine} data-name-word className="anim-rise display-wide inline-block whitespace-nowrap text-[12.5vw] uppercase leading-[0.8] text-night-ink" style={{ animationDelay: "0.1s" }}>
               {last}
             </span>
           </span>

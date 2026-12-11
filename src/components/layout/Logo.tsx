@@ -31,7 +31,7 @@ export function LogoMark({
   );
 }
 
-export function LogoButton({ onActivate }: { onActivate?: () => void }) {
+export function LogoButton({ onActivate, wordmarkHidden = false }: { onActivate?: () => void; wordmarkHidden?: boolean }) {
   const t = useTranslations("eggs");
   const { play } = useSound();
   const { toast } = useEggs();
@@ -72,8 +72,16 @@ export function LogoButton({ onActivate }: { onActivate?: () => void }) {
       <span className={cn("block transition-transform duration-500", spinning && "animate-[spin_1.2s_var(--ease-snap)]")}>
         <LogoMark spinning={spinning} paint={paint} paintKey={paintKey} />
       </span>
-      {/* La misma letra del nombre en el póster del inicio. */}
-      <span className="display-wide hidden text-[1.05rem] uppercase leading-none text-ink sm:block">Luca Saboredo</span>
+      {/* La misma letra del nombre en el póster del inicio (en el inicio, aparece cuando el nombre del póster llega acá). */}
+      <span
+        data-wordmark
+        className={cn(
+          "display-wide hidden whitespace-nowrap text-[1.05rem] uppercase leading-[0.8] text-ink sm:block",
+          wordmarkHidden && "opacity-0",
+        )}
+      >
+        <span data-word>Luca</span> <span data-word>Saboredo</span>
+      </span>
       <span className="sr-only">{t("homeHint")}</span>
     </button>
   );
