@@ -123,17 +123,20 @@ export function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 420, damping: 14, mass: 0.8 } }}
             exit={reduce ? undefined : { opacity: 0, y: 12, transition: { duration: 0.2 } }}
           >
-            {/* Reacción a la escena: al tocarla abre el chat con la pregunta. */}
-            <SceneBubble
-              key={scene ?? "none"}
-              scene={scene}
-              text={scene ? t(`scenes.${scene}`) : ""}
-              question={scene ? t(`sceneQuestions.${scene}`) : ""}
-              onAsk={(q) => {
-                show();
-                void chat.send(q);
-              }}
-            />
+            {/* Reacción a la escena: al tocarla abre el chat con la pregunta.
+                En mobile no se muestra, para no tapar la pantalla. */}
+            <div className="max-sm:hidden">
+              <SceneBubble
+                key={scene ?? "none"}
+                scene={scene}
+                text={scene ? t(`scenes.${scene}`) : ""}
+                question={scene ? t(`sceneQuestions.${scene}`) : ""}
+                onAsk={(q) => {
+                  show();
+                  void chat.send(q);
+                }}
+              />
+            </div>
           <motion.button
             ref={launcherRef}
             type="button"
@@ -157,7 +160,10 @@ export function ChatWidget() {
               </motion.span>
               {/* «En línea». */}
               <span className="absolute -bottom-0.5 -right-0.5 size-3.5 rounded-full border-[3px] border-ink bg-ok" aria-hidden="true" />
-              <SceneDeco scene={scene} />
+              {/* Los drones y adornos de la escena, solo con pantalla grande. */}
+              <span className="max-sm:hidden">
+                <SceneDeco scene={scene} />
+              </span>
             </span>
             {/* En celulares el botón es solo el ícono, para no tapar contenido. */}
             <span className="hidden text-left leading-tight sm:block">

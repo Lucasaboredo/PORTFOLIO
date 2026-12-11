@@ -27,7 +27,7 @@ export default async function OpengraphImage({ params }: { params: Promise<{ loc
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 20, color: "#6F6F6C", letterSpacing: 2 }}>
-          <svg width="140" height="96" viewBox={LS_VIEWBOX}>
+          <svg width="112" height="102" viewBox={LS_VIEWBOX}>
             <path d={L_PATH} fill="#111214" />
             <path d={S_PATH} fill="#111214" />
           </svg>

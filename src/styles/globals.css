@@ -535,19 +535,28 @@ html[data-overlay] .ask-launcher {
   .drone-fly, .drone-prop, .drone-led, .deco-float, .deco-pulse, .deco-launch { animation: none; }
 }
 
-/* Marca LS del pie: destello del corte y salto de la S por la diagonal. */
-@keyframes ls-flash {
-  0% { opacity: 0; }
-  25% { opacity: 1; }
-  100% { opacity: 0.0; }
+/* Marca LS: el naranja pasa pintando las letras por dentro (±1000 = fuera de la marca). */
+@keyframes ls-paint-in {
+  from { translate: -1000px 0; }
+  to { translate: 0 0; }
 }
+@keyframes ls-paint-out {
+  from { translate: 0 0; }
+  to { translate: 1000px 0; }
+}
+@keyframes ls-paint-pass {
+  0% { translate: -1000px 0; }
+  45%, 55% { translate: 0 0; }
+  100% { translate: 1000px 0; }
+}
+/* Salto de la S del pie, en diagonal. */
 @keyframes ls-kick {
   0% { translate: 0 0; }
   35% { translate: 46px -42px; }
   100% { translate: 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-seen] path, [data-seen] g { animation: none !important; transition: none !important; }
+  [data-seen] path, [data-seen] g, .ls-paint { animation: none !important; transition: none !important; }
 }
 
 

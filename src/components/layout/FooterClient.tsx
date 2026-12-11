@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useScrollTo } from "@/components/animations/SmoothScroll";
 import { useSound } from "@/components/audio/AudioProvider";
 import { cn } from "@/lib/utils";
-import { GAP_PATH, L_PATH, S_PATH } from "./lsmark";
+import { L_PATH, S_PATH } from "./lsmark";
+import { PaintedLetters } from "./LsPaint";
 import { SectionLink } from "./NavLink";
 
 /** Escala pentatónica (dos octavas) para que cualquier recorrido suene bien. */
@@ -114,8 +115,9 @@ export function FooterExternal({ items }: { items: { label: string; href: string
 
 /**
  * Final del recorrido: al llegar al pie la marca LS se arma (la L sube, la S
- * entra por la diagonal y el corte destella en naranja). Después se puede tocar:
- * la S salta por la diagonal y vuelve con un rebote, mientras suena un arpegio.
+ * entra por la diagonal) y el naranja pasa pintando las letras por dentro.
+ * Después se puede tocar: la S salta por la diagonal y vuelve con un rebote,
+ * el naranja vuelve a pasar y suena un arpegio.
  * Pasando el mouse por cada pieza suena una nota.
  */
 export function EndOfJourney({ hint }: { hint: string }) {
@@ -162,30 +164,26 @@ export function EndOfJourney({ hint }: { hint: string }) {
       className="group block w-full max-w-[15rem] outline-offset-8 sm:max-w-[26rem]"
     >
       <span className="sr-only">{hint}</span>
-      <svg viewBox="-20 -60 650 500" className="block w-full overflow-visible" aria-hidden="true">
-        {/* El corte: destella al armarse y en cada toque. */}
-        <path
-          key={`gap-${kick}`}
-          d={GAP_PATH}
-          className={cn("fill-accent", seen ? "animate-[ls-flash_1.1s_var(--ease-out-expo)_both]" : "opacity-0")}
-          style={{ animationDelay: kick ? "0s" : "0.9s" }}
-        />
-        <path
-          d={L_PATH}
+      <svg viewBox="-24 -70 780 810" className="block w-full overflow-visible" aria-hidden="true">
+        {/* El naranja pasa al armarse (cuando la S ya llegó) y en cada toque. */}
+        <g
           onPointerEnter={(e) => e.pointerType === "mouse" && play("note", { pitch: note(0) })}
-          className="fill-ink transition-[translate,opacity] duration-700 ease-[var(--ease-out-expo)] group-active:translate-y-[6px]"
+          className="transition-[translate,opacity] duration-700 ease-[var(--ease-out-expo)] group-active:translate-y-[6px]"
           style={{ opacity: seen ? 1 : 0, translate: seen ? "0 0" : "0 60px" }}
-        />
+        >
+          <PaintedLetters paths={[L_PATH]} state={seen ? "pass" : "rest"} runKey={kick} delay={kick ? 0 : 1} />
+        </g>
         <g
           className="transition-[translate,opacity] duration-700 ease-[var(--ease-out-expo)]"
           style={{ opacity: seen ? 1 : 0, translate: seen ? "0 0" : "110px -100px", transitionDelay: seen ? "0.25s" : "0s" }}
         >
-          <path
+          <g
             key={`s-${kick}`}
-            d={S_PATH}
             onPointerEnter={(e) => e.pointerType === "mouse" && play("note", { pitch: note(4) })}
-            className={cn("fill-ink", kick > 0 && "animate-[ls-kick_0.75s_var(--ease-pop)]")}
-          />
+            className={cn(kick > 0 && "animate-[ls-kick_0.75s_var(--ease-pop)]")}
+          >
+            <PaintedLetters paths={[S_PATH]} state={seen ? "pass" : "rest"} runKey={kick} delay={kick ? 0 : 1} />
+          </g>
         </g>
       </svg>
     </button>

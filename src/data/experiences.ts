@@ -258,7 +258,8 @@ export const experiences: Experience[] = [
           en: "Luca and teammates in Platanus Hack t-shirts talking at the venue",
         },
         caption: { es: "Entre bloques de trabajo.", en: "Between work sessions." },
-        position: "35% 35%",
+        // Luca es el de la izquierda: el encuadre angosto se corre hacia su cara.
+        position: "5% 30%",
       },
       "02-apertura.jpg": {
         alt: {
@@ -282,8 +283,8 @@ export const experiences: Experience[] = [
           en: "Team selfie on a couch during the hackathon",
         },
         caption: { es: "El equipo, en algún momento de la madrugada.", en: "The team, sometime in the early hours." },
-        // Luca está en el extremo derecho (es quien saca la selfie): el recorte siempre lo incluye.
-        position: "100% 40%",
+        // Luca está a la derecha (saca la selfie): el recorte lo incluye y deja ver a los chicos al lado.
+        position: "86% 40%",
       },
       "05-sede.jpg": {
         alt: {
