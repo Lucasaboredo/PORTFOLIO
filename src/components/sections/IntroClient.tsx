@@ -102,9 +102,9 @@ export function IntroPhoto({ photo, flipLabel, askLabel }: { photo: ImageAsset; 
           aria-hidden={!flipped}
         >
           <button type="button" onClick={flip} tabIndex={flipped ? 0 : -1} aria-label={flipLabel} className="absolute inset-0" />
-          {/* Luca ilustrado saludando (animación en bucle). Se carga recién al dar vuelta la foto. */}
+          {/* Luca ilustrado saludando, tal cual (sin recortes ni capas). Se carga al dar vuelta la foto. */}
           <span
-            className={`pointer-events-none absolute -bottom-[2%] left-1/2 block aspect-[427/434] w-[94%] -translate-x-1/2 transition-transform delay-300 duration-700 ease-[var(--ease-pop)] ${flipped ? "translate-y-0" : "translate-y-[14%]"}`}
+            className={`pointer-events-none absolute bottom-0 left-1/2 block aspect-[451/458] w-[94%] -translate-x-1/2 transition-transform delay-300 duration-700 ease-[var(--ease-pop)] ${flipped ? "translate-y-0" : "translate-y-[14%]"}`}
           >
             {(flipped || seen) && (
               // eslint-disable-next-line @next/next/no-img-element
