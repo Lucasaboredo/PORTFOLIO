@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { experiences } from "@/data/experiences";
 import { profile } from "@/data/profile";
 import { getExperienceMedia, getProjectBySlug, getProjectMedia, publishedProjects } from "@/lib/content";
-import { absoluteUrl, alternatesFor, JsonLd } from "@/lib/seo";
+import { absoluteUrl, alternatesFor, JsonLd, ogBase, ogImage } from "@/lib/seo";
 import { l, ll, ordinal, techLabel } from "@/lib/utils";
 import type { Locale } from "@/types";
 import { ArrowUpRight, Check } from "lucide-react";
@@ -44,11 +44,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description: l(p.tagline, locale),
     alternates: alternatesFor(href, locale),
     openGraph: {
+      ...ogBase(locale),
       type: "article",
       title: p.name,
       description: l(p.tagline, locale),
       url: absoluteUrl(href, locale),
-      ...(cover ? { images: [{ url: cover.src, width: cover.width, height: cover.height, alt: cover.alt }] } : {}),
+      // Sin foto de portada, la del sitio (si no, la página se quedaría sin imagen).
+      images: [cover ? { url: cover.src, width: cover.width, height: cover.height, alt: cover.alt } : ogImage(locale)],
     },
   };
 }

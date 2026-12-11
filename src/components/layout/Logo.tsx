@@ -72,15 +72,21 @@ export function LogoButton({ onActivate, wordmarkHidden = false }: { onActivate?
       <span className={cn("block transition-transform duration-500", spinning && "animate-[spin_1.2s_var(--ease-snap)]")}>
         <LogoMark spinning={spinning} paint={paint} paintKey={paintKey} />
       </span>
-      {/* La misma letra del nombre en el póster del inicio (en el inicio, aparece cuando el nombre del póster llega acá). */}
+      {/* La misma letra del nombre en el póster del inicio (en el inicio, aparece cuando el nombre del póster llega acá).
+          En el celular va en dos líneas, apilado como en el póster, para que entre junto a los botones. */}
       <span
         data-wordmark
         className={cn(
-          "display-wide hidden whitespace-nowrap text-[1.05rem] uppercase leading-[0.8] text-ink sm:block",
+          "display-wide block whitespace-nowrap text-[0.8rem] uppercase leading-[0.86] text-ink max-[359px]:hidden sm:text-[1.05rem] sm:leading-[0.8]",
           wordmarkHidden && "opacity-0",
         )}
       >
-        <span data-word>Luca</span> <span data-word>Saboredo</span>
+        <span data-word className="block sm:inline">
+          Luca
+        </span>{" "}
+        <span data-word className="block sm:inline">
+          Saboredo
+        </span>
       </span>
       <span className="sr-only">{t("homeHint")}</span>
     </button>

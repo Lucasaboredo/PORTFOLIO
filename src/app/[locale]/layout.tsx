@@ -6,6 +6,7 @@ import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/site";
+import { ogBase, ogImage } from "@/lib/seo";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { RouteMemory } from "@/components/case/RouteMemory";
@@ -41,12 +42,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     applicationName: "Luca Saboredo",
     authors: [{ name: "Luca Saboredo", url: "https://github.com/Lucasaboredo" }],
     creator: "Luca Saboredo",
-    openGraph: {
-      type: "website",
-      siteName: "Luca Saboredo",
-      locale: locale === "es" ? "es_AR" : "en_US",
-      alternateLocale: locale === "es" ? ["en_US"] : ["es_AR"],
-    },
+    openGraph: { type: "website", ...ogBase(locale), images: [ogImage(locale)] },
+    // Título, descripción e imagen de X salen del openGraph de cada página.
     twitter: { card: "summary_large_image" },
     robots: { index: true, follow: true },
   };

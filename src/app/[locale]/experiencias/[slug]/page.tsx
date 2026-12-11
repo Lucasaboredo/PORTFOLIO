@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { getExperienceBySlug, getExperienceMedia, publishedExperiences } from "@/lib/content";
-import { alternatesFor, absoluteUrl, JsonLd } from "@/lib/seo";
+import { alternatesFor, absoluteUrl, JsonLd, ogBase, ogImage } from "@/lib/seo";
 import { l } from "@/lib/utils";
 import { profile } from "@/data/profile";
 import type { Locale } from "@/types";
@@ -33,11 +33,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description: l(exp.summary, locale),
     alternates: alternatesFor(href, locale),
     openGraph: {
+      ...ogBase(locale),
       type: "article",
       title,
       description: l(exp.summary, locale),
       url: absoluteUrl(href, locale),
-      ...(media.cover ? { images: [{ url: media.cover.src, width: media.cover.width, height: media.cover.height, alt: media.cover.alt }] } : {}),
+      // Sin foto de portada, la del sitio (si no, la página se quedaría sin imagen).
+      images: [media.cover ? { url: media.cover.src, width: media.cover.width, height: media.cover.height, alt: media.cover.alt } : ogImage(locale)],
     },
   };
 }

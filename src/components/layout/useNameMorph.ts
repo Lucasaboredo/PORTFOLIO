@@ -56,6 +56,11 @@ export function useNameMorph(enabled: boolean) {
       lines().forEach((l) => {
         l.style.transform = "";
         l.style.visibility = "";
+        const layer = l.parentElement;
+        if (layer) {
+          layer.style.position = "";
+          layer.style.zIndex = "";
+        }
       });
       clones.current.forEach((c) => c && (c.style.visibility = "hidden"));
       root.style.removeProperty("--drift");
@@ -133,6 +138,14 @@ export function useNameMorph(enabled: boolean) {
         if (line) {
           line.style.transform = y < y0 ? "" : `translate(${p.x - w.left}px, ${p.y - (w.docTop - y)}px) scale(${p.s})`;
           line.style.visibility = done ? "hidden" : "";
+          // Mientras viaja pasa por delante de todo (en el celular, la foto viene detrás).
+          // Se eleva la capa de profundidad que la envuelve: su translate arma su propio
+          // apilamiento, y un z-index en la línea no saldría de ahí.
+          const layer = line.parentElement;
+          if (layer) {
+            layer.style.position = y < y0 ? "" : "relative";
+            layer.style.zIndex = y < y0 ? "" : "30";
+          }
         }
         if (clone) {
           clone.style.transform = `translate(${p.x}px, ${p.y}px) scale(${p.s})`;

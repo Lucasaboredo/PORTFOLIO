@@ -3,7 +3,7 @@ import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { profile } from "@/data/profile";
 import { socialLinks } from "@/data/social-links";
 import { getExperienceMedia, publishedExperiences } from "@/lib/content";
-import { absoluteUrl, alternatesFor, JsonLd } from "@/lib/seo";
+import { absoluteUrl, alternatesFor, JsonLd, ogBase, ogImage } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import { l } from "@/lib/utils";
 import type { Locale } from "@/types";
@@ -25,7 +25,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: { absolute: t("title") },
     description: t("description"),
     alternates: alternatesFor("/", locale),
-    openGraph: { title: t("title"), description: t("description"), url: absoluteUrl("/", locale), type: "profile" },
+    openGraph: {
+      ...ogBase(locale),
+      title: t("title"),
+      description: t("description"),
+      url: absoluteUrl("/", locale),
+      type: "profile",
+      images: [ogImage(locale)],
+    },
   };
 }
 
