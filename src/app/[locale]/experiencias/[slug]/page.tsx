@@ -51,8 +51,8 @@ export default async function ExperiencePage({ params }: { params: Params }) {
 
   const withPages = publishedExperiences().filter((e) => e.hasPage);
   const i = withPages.findIndex((e) => e.id === exp.id);
-  const next = withPages[(i + 1) % withPages.length];
-  const number = publishedExperiences().findIndex((e) => e.id === exp.id) + 1;
+  const next = withPages.length > 1 ? withPages[(i + 1) % withPages.length] : undefined;
+  const prev = withPages.length > 1 ? withPages[(i - 1 + withPages.length) % withPages.length] : undefined;
   const href = { pathname: "/experiencias/[slug]" as const, params: { slug } };
 
   const jsonLd = {
@@ -71,7 +71,7 @@ export default async function ExperiencePage({ params }: { params: Params }) {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <ExperienceDetail experience={exp} number={number} next={next && next.id !== exp.id ? next : undefined} />
+      <ExperienceDetail experience={exp} prev={prev && prev.id !== exp.id ? prev : undefined} next={next && next.id !== exp.id ? next : undefined} />
     </>
   );
 }

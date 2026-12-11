@@ -101,19 +101,14 @@ export function ExternalButton({
     <a
       {...common}
       className={cn(
-        "group inline-flex h-8 items-center gap-1.5 bg-paper-2 pl-2 pr-2.5 text-[12.5px] text-ink transition-[border-color,background-color,transform] duration-300 hover:-translate-y-px hover:bg-accent active:translate-y-0",
+        "group inline-flex h-10 items-center gap-2 rounded-full border border-line-strong pl-3.5 pr-4 text-[0.9rem] font-medium text-ink transition-[border-color,background-color,color,transform] duration-200 hover:border-accent hover:bg-accent hover:text-night active:translate-y-px",
         className,
       )}
     >
-      <Icon
-        className={cn(
-          "size-3.5 shrink-0 text-muted transition-[color,transform] duration-300 ease-[var(--ease-snap)] group-hover:-rotate-6 group-hover:scale-110",
-          link.kind === "linkedin" ? "group-hover:text-[#0A66C2]" : "group-hover:text-accent",
-        )}
-      />
+      <Icon className="size-4 shrink-0 text-muted transition-[color,transform] duration-300 ease-[var(--ease-snap)] group-hover:-rotate-6 group-hover:scale-110 group-hover:text-night" />
       <span>{label}</span>
       <ArrowUpRight
-        className="size-3 shrink-0 text-faint transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+        className="size-3.5 shrink-0 text-faint transition-[color,transform] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-night"
         aria-hidden="true"
       />
       <span className="sr-only">{t("newTab")}</span>

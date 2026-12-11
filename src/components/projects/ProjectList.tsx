@@ -48,22 +48,21 @@ export function ProjectList({ rows }: { rows: ProjectRow[] }) {
 
   return (
     <div className="relative" onPointerMove={cursor.onMove} onPointerLeave={() => cursor.setActive(null)}>
-      <div className="mono hidden grid-cols-[3rem_minmax(0,1.3fr)_minmax(0,1fr)_4rem_2rem] gap-4 pb-2 text-muted md:grid">
-        <span>№</span>
+      <div className="mono hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_4rem_2.5rem] gap-4 px-5 pb-2 text-muted md:grid">
         <span>{t("colName")}</span>
         <span>{t("colTech")}</span>
         <span>{t("colYear")}</span>
         <span className="sr-only">{t("colMore")}</span>
       </div>
 
-      <ul className="border-t border-line">
+      <ul className="space-y-1">
         {rows.map((row) => {
           const open = openId === row.id;
           const panelId = `project-panel-${row.id}`;
           return (
             <li
               key={row.id}
-              className="relative isolate border-b border-line"
+              className={cn("relative isolate rounded-[20px] px-4 transition-colors duration-200 hover:bg-card md:px-5", open && "bg-card")}
               onPointerEnter={(e) => {
                 if (e.pointerType !== "mouse") return;
                 play("tick");
@@ -80,23 +79,22 @@ export function ProjectList({ rows }: { rows: ProjectRow[] }) {
                   cursor.setActive(null);
                 }}
                 className={cn(
-                  "group relative grid w-full grid-cols-[2.25rem_minmax(0,1fr)_1.5rem] items-baseline gap-x-3 gap-y-1 py-4 text-left md:grid-cols-[3rem_minmax(0,1.3fr)_minmax(0,1fr)_4rem_2rem] md:gap-4 md:py-5",
+                  "group relative grid w-full grid-cols-[minmax(0,1fr)_2.5rem] items-baseline gap-x-3 gap-y-1 py-4 text-left md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_4rem_2.5rem] md:gap-4 md:py-6",
                   "before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-card before:transition-transform before:duration-500 before:ease-[var(--ease-out-expo)] hover:before:scale-x-100 active:before:scale-x-100",
                   open && "before:scale-x-100",
                 )}
               >
-                <span className="mono text-muted transition-colors group-hover:text-accent">{row.number}</span>
                 <span className="min-w-0">
-                  <span className="display block text-[clamp(1.7rem,3.4vw,2.7rem)] text-ink transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-2">
+                  <span className="display block text-[clamp(1.9rem,4.2vw,3.4rem)] text-ink transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-2">
                     <Scramble text={row.name} />
                   </span>
                   <span className="mt-1.5 line-clamp-2 text-[14px] leading-snug text-muted md:block md:truncate">{row.tagline}</span>
                 </span>
-                <span className="mono col-start-2 row-start-2 text-ink-2 md:col-start-auto md:row-start-auto md:pt-1.5">
-                  {row.tech.slice(0, 3).join(" · ") || "—"}
+                <span className="mono col-start-1 row-start-2 text-ink-2 md:col-start-auto md:row-start-auto md:pt-1.5">
+                  {row.tech.slice(0, 3).join(", ") || "—"}
                 </span>
                 <span className="mono hidden pt-1.5 text-muted md:block">{row.year ?? "—"}</span>
-                <span className="col-start-3 row-start-1 grid size-8 place-items-center self-center justify-self-end bg-paper-2 md:size-7 text-ink transition-colors group-hover:bg-ink group-hover:text-paper md:col-start-auto md:row-start-auto">
+                <span className="col-start-2 row-start-1 grid size-10 place-items-center self-center justify-self-end rounded-full border border-line-strong text-ink transition-colors group-hover:border-ink group-hover:bg-ink group-hover:text-paper md:col-start-auto md:row-start-auto">
                   <Plus
                     className={cn("size-3.5 transition-transform duration-500", open && "rotate-45")}
                     aria-hidden="true"

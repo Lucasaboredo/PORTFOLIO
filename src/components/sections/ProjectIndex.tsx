@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { socialLinks } from "@/data/social-links";
 import { FEATURED_MAX, featuredOrder } from "@/data/projects";
@@ -47,7 +48,6 @@ export async function ProjectIndex() {
   return (
     <section id={SECTION_IDS.projects} aria-labelledby="projects-title" className="wrap scroll-mt-16 py-12 md:py-16">
       <SectionHead
-        index="02"
         title={t("title")}
         titleId="projects-title"
         lead={
@@ -65,12 +65,14 @@ export async function ProjectIndex() {
         href={socialLinks.github.href}
         target="_blank"
         rel="noopener noreferrer"
-        className="group mt-8 flex items-center justify-between gap-6 bg-ink px-4 py-4 text-paper transition-colors hover:bg-accent md:px-5"
+        className="group mt-10 flex items-center justify-between gap-6 rounded-full bg-ink py-3 pl-6 pr-3 text-paper transition-colors duration-200 hover:bg-accent hover:text-night"
       >
         <span className="text-[1.05rem] font-medium tracking-[-0.01em]">{t("moreTitle")}</span>
-        <span className="mono flex shrink-0 items-center gap-2">
-          <span className="hidden sm:inline">github.com/{socialLinks.github.handle}</span>
-          <span className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true">↗</span>
+        <span className="mono flex shrink-0 items-center gap-3">
+          <span className="hidden opacity-70 sm:inline">github.com/{socialLinks.github.handle}</span>
+          <span className="grid size-10 place-items-center rounded-full bg-paper text-ink transition-transform duration-300 ease-[var(--ease-pop)] group-hover:rotate-45" aria-hidden="true">
+            <ArrowUpRight className="size-4" />
+          </span>
         </span>
       </a>
     </section>

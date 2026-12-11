@@ -249,7 +249,9 @@ export function ChatWindow(p: Props) {
                 </button>
               )}
             </div>
-            <div className="mt-1.5 flex justify-end px-3">
+            <div className="mt-1.5 flex items-start justify-between gap-3 px-3">
+              {/* Aviso discreto: las consultas se guardan de forma anónima. */}
+              <p className="text-[0.72rem] leading-snug text-muted">{t("logNotice")}</p>
               <span className={cn("mono shrink-0", remaining < 50 ? "text-accent-ink" : "text-muted")} aria-hidden="true">
                 {draft.length}/{CHAT_MAX_MESSAGE_CHARS}
               </span>

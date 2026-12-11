@@ -24,14 +24,16 @@ export async function ExperienceGrid() {
   const more = cards.filter((c) => !main.includes(c));
 
   return (
-    <section id={SECTION_IDS.experiences} aria-labelledby="experiences-title" className="wrap scroll-mt-16 pb-12 pt-10 md:pb-16 md:pt-14">
+    <section id={SECTION_IDS.experiences} aria-labelledby="experiences-title" className="theme-night scroll-mt-16 pb-16 pt-16 md:pb-24 md:pt-24">
+      <div className="wrap">
       <SectionHead
-        index="01"
         title={t("title")}
         titleId="experiences-title"
+        lead={t("lead")}
         aside={<p className="mono text-muted">{t("count", { n: cards.length })}</p>}
       />
       <ExperienceReel main={main} more={more} />
+      </div>
     </section>
   );
 }

@@ -20,7 +20,7 @@ export async function About() {
 
   return (
     <section id={SECTION_IDS.about} aria-labelledby="about-title" className="wrap scroll-mt-16 py-12 md:py-16">
-      <SectionHead index="03" title={t("title")} titleId="about-title" />
+      <SectionHead title={t("title")} titleId="about-title" />
 
       <div className="grid gap-10 md:grid-cols-12 md:gap-8">
         <div className="md:col-span-8">
@@ -33,7 +33,7 @@ export async function About() {
                 y={14}
                 className={
                   i === 0
-                    ? "text-[clamp(1.35rem,2.4vw,1.85rem)] leading-[1.2] tracking-[-0.025em] text-ink"
+                    ? "text-[clamp(1.5rem,2.9vw,2.4rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-ink [font-variation-settings:'wdth'_108] [text-wrap:pretty]"
                     : "max-w-2xl text-[1.075rem] leading-relaxed text-ink-2"
                 }
               >
@@ -45,12 +45,9 @@ export async function About() {
           <div className="mt-9">
             <p className="mono mb-3 text-muted">{t("interestsLabel")}</p>
             <ul className="flex flex-wrap gap-1.5">
-              {interests.map((x, i) => (
+              {interests.map((x) => (
                 <li key={x}>
                   <span className="tag h-8 px-3 transition-colors hover:bg-ink hover:text-paper">
-                    <span className="text-accent" aria-hidden="true">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
                     <Scramble text={x} />
                   </span>
                 </li>

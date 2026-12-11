@@ -95,9 +95,8 @@ export function ProjectPreview({
             exit={{ opacity: 0, scale: 0.96, rotate: 1 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="mono flex items-center justify-between border-b border-line px-2 py-1 text-[9.5px] text-ink">
+            <div className="mono flex items-center justify-between px-2 py-1 text-[9.5px] text-ink">
               <span className="truncate">{active.name.toLowerCase().replace(/\s+/g, "-")}/</span>
-              <span className="text-accent">{active.number}</span>
             </div>
             {active.image ? (
               <div className="relative aspect-[4/3] overflow-hidden bg-paper-2">

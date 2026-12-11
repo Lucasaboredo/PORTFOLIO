@@ -3,6 +3,7 @@ import "server-only";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import type { ChatConfig } from "./config";
+import { LOG_PREFIX, type ChatLogEntry, type ChatLogOptions } from "./chat-log";
 
 /**
  * Límites de uso y métricas de Ask Luca.
@@ -13,6 +14,8 @@ import type { ChatConfig } from "./config";
  * - En desarrollo y tests usa un almacén en memoria equivalente.
  * - Las métricas son contadores diarios agregados: nunca se guarda
  *   el contenido de las conversaciones ni la IP en las métricas.
+ * - El registro de consultas (opcional) vive aparte, en ask-luca:logs:*
+ *   (ver chat-log.ts).
  */
 
 export interface LimitResult {
@@ -35,6 +38,8 @@ export interface ChatStore {
   isHuman(ip: string): Promise<boolean>;
   /** Métricas agregadas del día (best-effort, nunca rompe la respuesta). */
   metric(day: string, fields: Record<string, number>): Promise<void>;
+  /** Guarda una consulta en ask-luca:logs:* (best-effort, nunca rompe la respuesta). */
+  log(entry: ChatLogEntry, opts: ChatLogOptions): Promise<void>;
 }
 
 const PREFIX = "askluca";
@@ -110,6 +115,32 @@ class UpstashStore implements ChatStore {
       /* las métricas nunca bloquean el chat */
     }
   }
+
+  async log(entry: ChatLogEntry, opts: ChatLogOptions) {
+    try {
+      const at = Date.parse(entry.ts);
+      const retention = opts.retentionDays * 86_400;
+      const json = JSON.stringify(entry);
+      const all = `${LOG_PREFIX}:all`;
+      const dayKey = `${LOG_PREFIX}:day:${entry.day}`;
+      const sessionKey = `${LOG_PREFIX}:session:${entry.session}`;
+      const dayEnd = Math.floor(Date.parse(`${entry.day}T00:00:00Z`) / 1000) + 86_400;
+      const p = this.redis.pipeline();
+      p.zadd(all, { score: at, member: json });
+      p.zremrangebyscore(all, 0, at - retention * 1000);
+      p.zremrangebyrank(all, 0, -(opts.maxEntries + 1));
+      p.expire(all, retention);
+      p.lpush(dayKey, json);
+      p.ltrim(dayKey, 0, opts.maxPerDay - 1);
+      p.expireat(dayKey, dayEnd + retention);
+      p.lpush(sessionKey, json);
+      p.ltrim(sessionKey, 0, opts.maxPerSession - 1);
+      p.expire(sessionKey, retention);
+      await p.exec();
+    } catch {
+      /* el registro nunca bloquea el chat */
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -121,6 +152,7 @@ export class MemoryStore implements ChatStore {
   private hits = new Map<string, number[]>();
   private counters = new Map<string, { n: number; exp: number }>();
   readonly metrics = new Map<string, Record<string, number>>();
+  readonly logs: ChatLogEntry[] = [];
 
   constructor(private now: () => number = Date.now) {}
 
@@ -169,6 +201,10 @@ export class MemoryStore implements ChatStore {
     for (const [f, v] of Object.entries(fields)) m[f] = (m[f] ?? 0) + v;
     this.metrics.set(day, m);
   }
+  async log(entry: ChatLogEntry, opts: ChatLogOptions) {
+    this.logs.unshift(entry);
+    this.logs.splice(opts.maxEntries);
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -188,7 +224,8 @@ export function setChatStoreForTests(store: ChatStore | undefined) {
  */
 export function getChatStore(config: ChatConfig): ChatStore | null {
   if (config.upstashUrl && config.upstashToken) {
-    if (g.__askLucaUpstash?.url !== config.upstashUrl) {
+    // Se recrea si cambió la URL o la clase (recarga en desarrollo con una versión anterior en memoria).
+    if (g.__askLucaUpstash?.url !== config.upstashUrl || !(g.__askLucaUpstash.store instanceof UpstashStore)) {
       const redis = new Redis({ url: config.upstashUrl, token: config.upstashToken });
       g.__askLucaUpstash = { url: config.upstashUrl, store: new UpstashStore(redis) };
     }

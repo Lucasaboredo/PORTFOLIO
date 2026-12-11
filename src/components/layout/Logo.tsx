@@ -5,40 +5,24 @@ import { useTranslations } from "next-intl";
 import { useSound } from "@/components/audio/AudioProvider";
 import { useEggs } from "@/components/eggs/EggsProvider";
 import { cn } from "@/lib/utils";
-import { MONO_ACCENT, MONO_PIXELS } from "./monogram";
+import { GAP_PATH, L_PATH, LS_VIEWBOX, S_PATH } from "./lsmark";
 
 /**
- * Monograma LS pixelado: bloques negros sobre fondo blanco y un píxel de acento.
- * Al pasar el mouse, el píxel de acento titila; con el easter egg (cinco clics)
- * los bloques hacen una ola en secuencia.
+ * Marca LS: la L de bloque y la S de trazo, con el corte diagonal entre ambas.
+ * Al pasar el mouse la S se separa apenas por la diagonal y el corte se enciende
+ * en naranja; con el easter egg (cinco clics) gira.
  */
 export function LogoMark({ spinning = false, className }: { spinning?: boolean; className?: string }) {
-  const S = 0.8; // tamaño de cada bloque dentro de la celda
-  const o = (1 - S) / 2;
   return (
-    <svg viewBox="-1.5 -2.5 12 12" className={cn("size-8", className)} aria-hidden="true">
-      {MONO_PIXELS.map(([x, y], i) => (
-        <rect
-          key={`${x}-${y}`}
-          x={x + o}
-          y={y + o}
-          width={S}
-          height={S}
-          rx="0.08"
-          className="fill-ink transition-transform duration-300 ease-[var(--ease-snap)]"
-          style={{
-            transform: spinning ? "translateY(-0.9px)" : undefined,
-            transitionDelay: spinning ? `${i * 28}ms` : `${(MONO_PIXELS.length - i) * 12}ms`,
-          }}
-        />
-      ))}
-      <rect
-        x={MONO_ACCENT[0] + o}
-        y={MONO_ACCENT[1] + o}
-        width={S}
-        height={S}
-        rx="0.08"
-        className={cn("fill-accent", spinning ? "animate-pulse" : "group-hover:animate-pulse")}
+    <svg viewBox={LS_VIEWBOX} className={cn("h-7 w-auto overflow-visible", className)} aria-hidden="true">
+      <path d={GAP_PATH} className={cn("fill-accent transition-opacity duration-300", spinning ? "opacity-100" : "opacity-0 group-hover:opacity-100")} />
+      <path d={L_PATH} className="fill-ink" />
+      <path
+        d={S_PATH}
+        className={cn(
+          "fill-ink transition-transform duration-500 ease-[var(--ease-pop)]",
+          spinning ? "[transform:translate(34px,-31px)]" : "group-hover:[transform:translate(22px,-20px)]",
+        )}
       />
     </svg>
   );
@@ -73,7 +57,7 @@ export function LogoButton({ onActivate }: { onActivate?: () => void }) {
       <span className={cn("block transition-transform duration-500", spinning && "animate-[spin_1.2s_var(--ease-snap)]")}>
         <LogoMark spinning={spinning} />
       </span>
-      <span className="sr-only">Luca Saboredo</span>
+      <span className="hidden text-[0.95rem] font-extrabold tracking-[-0.03em] text-ink [font-variation-settings:'wdth'_118] sm:block">Luca Saboredo</span>
       <span className="sr-only">{t("homeHint")}</span>
     </button>
   );

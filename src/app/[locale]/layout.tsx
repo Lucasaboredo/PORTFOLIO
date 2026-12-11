@@ -2,23 +2,24 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Geist, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { RouteMemory } from "@/components/case/RouteMemory";
 import { Providers } from "@/components/layout/Providers";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { chatEnabled } from "@/lib/chat/config";
 import "@/styles/globals.css";
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
-const serif = Instrument_Serif({ subsets: ["latin"], variable: "--font-instrument", display: "swap", weight: "400", style: ["normal", "italic"] });
+// Una sola familia con eje de ancho: Archivo normal para leer, expandida y pesada para los titulares.
+const sans = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap", axes: ["wdth"] });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-plex-mono", display: "swap", weight: ["400", "500"] });
 
 export const viewport: Viewport = {
-  themeColor: "#FAF9F6",
+  themeColor: "#F2F2EE",
   colorScheme: "light",
   // Pantalla completa en equipos con notch (se compensa con env(safe-area-inset-*)).
   viewportFit: "cover",
@@ -64,7 +65,7 @@ export default async function LocaleLayout({
   const t = await getTranslations("nav");
 
   return (
-    <html lang={locale} className={`${sans.variable} ${serif.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className="bg-paper text-ink">
         <NextIntlClientProvider>
           <Providers>
@@ -79,8 +80,8 @@ export default async function LocaleLayout({
               {children}
             </main>
             <Footer />
+            <RouteMemory />
             {chatEnabled() && <ChatWidget key={locale} />}
-            <div className="grain" aria-hidden="true" />
           </Providers>
         </NextIntlClientProvider>
       </body>

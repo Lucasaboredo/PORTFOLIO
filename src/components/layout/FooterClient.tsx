@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useScrollTo } from "@/components/animations/SmoothScroll";
 import { useSound } from "@/components/audio/AudioProvider";
 import { cn } from "@/lib/utils";
-import { MONO_ACCENT, MONO_PIXELS } from "./monogram";
+import { GAP_PATH, L_PATH, S_PATH } from "./lsmark";
 import { SectionLink } from "./NavLink";
 
 /** Escala pentatónica (dos octavas) para que cualquier recorrido suene bien. */
@@ -53,7 +53,7 @@ export function BackToTop({ label }: { label: string }) {
         play("enable");
         scrollTo("top");
       }}
-      className="group mono flex h-10 w-fit items-center gap-2 bg-paper-2 px-3 text-ink transition-colors hover:bg-ink hover:text-paper active:bg-ink active:text-paper md:h-8"
+      className="group flex h-11 w-fit items-center gap-2 rounded-full bg-paper-2 px-5 text-[0.95rem] font-medium text-ink transition-colors duration-200 hover:bg-accent hover:text-night active:bg-accent"
     >
       {label}
       <ArrowUp className="size-3 transition-transform duration-500 group-hover:-translate-y-1" aria-hidden="true" />
@@ -65,7 +65,7 @@ export function BackToTop({ label }: { label: string }) {
 export function FooterNav({ items }: { items: { id: string; label: string }[] }) {
   const { play } = useSound();
   return (
-    <ul className="grid grid-cols-2 gap-x-6 gap-y-0.5 text-[15px] md:gap-y-2">
+    <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-[1rem] md:gap-y-2.5">
       {items.map((item, i) => (
         <li key={item.id}>
           <SectionLink
@@ -89,7 +89,7 @@ export function FooterNav({ items }: { items: { id: string; label: string }[] })
 export function FooterExternal({ items }: { items: { label: string; href: string; handle: string }[] }) {
   const { play } = useSound();
   return (
-    <ul className="space-y-0.5 text-[15px] md:space-y-2">
+    <ul className="space-y-1 text-[1rem] md:space-y-2.5">
       {items.map((item, i) => (
         <li key={item.href}>
           <a
@@ -113,18 +113,17 @@ export function FooterExternal({ items }: { items: { label: string; href: string
 }
 
 /**
- * Final del recorrido: al llegar al pie de página el monograma se dibuja
- * bloque por bloque. Después se puede "tocar": cada bloque es una nota.
- * Pasando el mouse suena como un pequeño instrumento; con clic (o Enter)
- * se reproduce el trazo completo.
+ * Final del recorrido: al llegar al pie la marca LS se arma (la L sube, la S
+ * entra por la diagonal y el corte destella en naranja). Después se puede tocar:
+ * la S salta por la diagonal y vuelve con un rebote, mientras suena un arpegio.
+ * Pasando el mouse por cada pieza suena una nota.
  */
-export function EndOfJourney({ label, sub, hint }: { label: string; sub: string; hint: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const cells = useRef<(SVGRectElement | null)[]>([]);
+export function EndOfJourney({ hint }: { hint: string }) {
+  const ref = useRef<HTMLButtonElement>(null);
   const timers = useRef<number[]>([]);
   const [seen, setSeen] = useState(false);
+  const [kick, setKick] = useState(0);
   const { play } = useSound();
-  const all = [...MONO_PIXELS, MONO_ACCENT];
 
   useEffect(() => {
     const el = ref.current;
@@ -136,7 +135,7 @@ export function EndOfJourney({ label, sub, hint }: { label: string; sub: string;
           io.disconnect();
         }
       },
-      { threshold: 0.6 },
+      { threshold: 0.5 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -148,75 +147,47 @@ export function EndOfJourney({ label, sub, hint }: { label: string; sub: string;
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const light = (i: number) => {
-    const c = cells.current[i];
-    if (!c) return;
-    c.dataset.lit = "true";
-    timers.current.push(window.setTimeout(() => delete c.dataset.lit, 260));
-  };
-
-  const strike = (i: number) => {
-    play("note", { pitch: note(i) });
-    light(i);
-  };
-
   const playAll = () => {
     timers.current.forEach(clearTimeout);
-    all.forEach((_, i) => timers.current.push(window.setTimeout(() => strike(i), i * 70)));
+    setKick((k) => k + 1);
+    [0, 2, 4, 5, 7].forEach((n, i) => timers.current.push(window.setTimeout(() => play("note", { pitch: note(n) }), i * 80)));
   };
 
   return (
-    <div ref={ref} className="wrap flex flex-col gap-6 py-12 sm:flex-row sm:items-center md:py-16" data-seen={seen}>
-      <button
-        type="button"
-        onClick={playAll}
-        className="group shrink-0 outline-offset-4"
-      >
-        <span className="sr-only">{hint}</span>
-        <svg viewBox="-1.5 -2.5 12 12" className="size-24 md:size-28" aria-hidden="true">
-          <rect
-            x="-1.3"
-            y="-2.3"
-            width="11.6"
-            height="11.6"
-            className="fill-paper-2 transition-colors group-hover:fill-highlight"
+    <button
+      ref={ref}
+      type="button"
+      onClick={playAll}
+      data-seen={seen}
+      className="group block w-full max-w-[15rem] outline-offset-8 sm:max-w-[26rem]"
+    >
+      <span className="sr-only">{hint}</span>
+      <svg viewBox="-20 -60 650 500" className="block w-full overflow-visible" aria-hidden="true">
+        {/* El corte: destella al armarse y en cada toque. */}
+        <path
+          key={`gap-${kick}`}
+          d={GAP_PATH}
+          className={cn("fill-accent", seen ? "animate-[ls-flash_1.1s_var(--ease-out-expo)_both]" : "opacity-0")}
+          style={{ animationDelay: kick ? "0s" : "0.9s" }}
+        />
+        <path
+          d={L_PATH}
+          onPointerEnter={(e) => e.pointerType === "mouse" && play("note", { pitch: note(0) })}
+          className="fill-ink transition-[translate,opacity] duration-700 ease-[var(--ease-out-expo)] group-active:translate-y-[6px]"
+          style={{ opacity: seen ? 1 : 0, translate: seen ? "0 0" : "0 60px" }}
+        />
+        <g
+          className="transition-[translate,opacity] duration-700 ease-[var(--ease-out-expo)]"
+          style={{ opacity: seen ? 1 : 0, translate: seen ? "0 0" : "110px -100px", transitionDelay: seen ? "0.25s" : "0s" }}
+        >
+          <path
+            key={`s-${kick}`}
+            d={S_PATH}
+            onPointerEnter={(e) => e.pointerType === "mouse" && play("note", { pitch: note(4) })}
+            className={cn("fill-ink", kick > 0 && "animate-[ls-kick_0.75s_var(--ease-pop)]")}
           />
-          {all.map(([x, y], i) => (
-            <g key={`${x}-${y}`} onPointerEnter={() => strike(i)}>
-              {/* Área de contacto de la celda completa, para que sea fácil de "tocar". */}
-              <rect x={x} y={y} width="1" height="1" fill="transparent" />
-              <rect
-                ref={(el) => {
-                  cells.current[i] = el;
-                }}
-                x={x + 0.1}
-                y={y + 0.1}
-                width="0.8"
-                height="0.8"
-                rx="0.08"
-                className={cn(
-                  "origin-center [transform-box:fill-box] data-[lit]:scale-125 data-[lit]:fill-accent",
-                  i === MONO_PIXELS.length ? "fill-accent" : "fill-ink",
-                )}
-                style={{
-                  opacity: seen ? 1 : 0,
-                  translate: seen ? undefined : "0 -0.6px",
-                  transition: "opacity .25s, translate .4s var(--ease-out-expo), scale .2s var(--ease-snap), fill .2s",
-                  transitionDelay: seen ? `${0.3 + i * 0.05}s, ${0.3 + i * 0.05}s, 0s, 0s` : undefined,
-                }}
-              />
-            </g>
-          ))}
-        </svg>
-      </button>
-      <div className={cn("transition-all duration-700", seen ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0")} style={{ transitionDelay: "1.1s" }}>
-        <p className="display text-[clamp(1.8rem,3.6vw,2.8rem)] text-ink">{label}</p>
-        <p className="mono mt-1 text-muted">{sub}</p>
-        <p aria-hidden="true" className="mono mt-4 flex items-center gap-2 text-faint">
-          <span className="inline-block size-1.5 bg-accent" aria-hidden="true" />
-          {hint}
-        </p>
-      </div>
-    </div>
+        </g>
+      </svg>
+    </button>
   );
 }

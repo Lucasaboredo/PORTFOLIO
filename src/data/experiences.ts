@@ -116,7 +116,8 @@ export const experiences: Experience[] = [
           en: "Luca pitches ENJAMBRE with a microphone next to his team and a slide about emergency coordination",
         },
         caption: { es: "Presentando ENJAMBRE.", en: "Pitching ENJAMBRE." },
-        position: "60% 40%",
+        // Luca, con el micrófono, está a la derecha: en los encuadres angostos se prioriza su cara.
+        position: "90% 38%",
       },
       "03-desarrollo.jpg": {
         alt: {
@@ -242,7 +243,7 @@ export const experiences: Experience[] = [
       "07-acreditacion.jpg": {
         alt: { es: "Luca recibiendo la credencial en la acreditación de Platanus Hack", en: "Luca getting his badge at Platanus Hack check-in" },
       },
-      "08-mesa-de-trabajo.jpg": {
+            "08-mesa-de-trabajo.jpg": {
         alt: { es: "Selfie de Luca con su equipo en la mesa de trabajo durante Platanus Hack", en: "Luca's selfie with his team at their table during Platanus Hack" },
       },
       "01-equipo.jpg": {
@@ -275,7 +276,8 @@ export const experiences: Experience[] = [
           en: "Team selfie on a couch during the hackathon",
         },
         caption: { es: "El equipo, en algún momento de la madrugada.", en: "The team, sometime in the early hours." },
-        position: "50% 40%",
+        // Luca está en el extremo derecho (es quien saca la selfie): el recorte siempre lo incluye.
+        position: "100% 40%",
       },
       "05-sede.jpg": {
         alt: {

@@ -11,6 +11,7 @@ import { Lightbox } from "@/components/gallery/Lightbox";
 import { ExternalButton } from "@/components/ui/ExternalButton";
 import { cn } from "@/lib/utils";
 import { Scramble } from "@/components/animations/Scramble";
+import { FlightPath } from "@/components/trajectory/FlightPath";
 import type { ExperienceCardData } from "./types";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -26,8 +27,8 @@ export function ExperienceReel({ main, more }: { main: ExperienceCardData[]; mor
   const [showMore, setShowMore] = useState(false);
 
   return (
-    <div>
-      <ol className="border-t border-line">
+    <FlightPath>
+      <ol>
         {main.map((exp) => (
           <ExperienceRow key={exp.id} exp={exp} />
         ))}
@@ -60,7 +61,7 @@ export function ExperienceReel({ main, more }: { main: ExperienceCardData[]; mor
               play(showMore ? "click" : "open");
               setShowMore((v) => !v);
             }}
-            className="group mono mt-6 flex h-10 items-center gap-3 bg-ink px-4 text-paper transition-colors hover:bg-accent hover:text-ink"
+            className="group mt-8 flex h-11 items-center gap-3 rounded-full border border-line-strong px-5 text-[0.95rem] font-medium text-ink transition-[background-color,color,border-color] duration-200 hover:border-accent hover:bg-accent hover:text-night"
           >
             <Plus className={cn("size-3.5 transition-transform duration-300", showMore && "rotate-45")} aria-hidden="true" />
             {showMore ? t("less") : t("more")}
@@ -68,7 +69,7 @@ export function ExperienceReel({ main, more }: { main: ExperienceCardData[]; mor
           </button>
         </>
       )}
-    </div>
+    </FlightPath>
   );
 }
 
@@ -79,17 +80,22 @@ function ExperienceRow({ exp }: { exp: ExperienceCardData }) {
   const top = exp.recognitions[0];
 
   return (
-    <li className="group/row grid grid-cols-1 gap-5 border-b border-line py-7 md:grid-cols-12 md:gap-8 md:py-9" aria-labelledby={`exp-${exp.id}`} data-luca-scene={exp.id}>
+    <li data-flight-stop className="group/row grid grid-cols-1 gap-6 py-10 first:pt-2 md:py-14 lg:grid-cols-12 lg:gap-8" aria-labelledby={`exp-${exp.id}`} data-luca-scene={exp.id}>
       {/* Ficha */}
-      <div className="flex min-w-0 flex-col md:col-span-4">
-        <div className="mono space-y-0.5 text-muted">
-          <p>
-            <span className="text-accent">{exp.index}</span> · {exp.date}
-          </p>
-          <p>{exp.location}</p>
+      <div className="flex min-w-0 flex-col lg:col-span-4">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
+          <span className="readout">{exp.date}</span>
+          <span className="mono">{exp.location}</span>
         </div>
 
-        <h3 id={`exp-${exp.id}`} className="display mt-4 text-[clamp(1.9rem,3.2vw,2.6rem)] text-ink">
+        {top?.rank && (
+          <p className="display-wide mt-5 text-[clamp(4.5rem,9vw,7.5rem)] text-accent" aria-hidden="true">
+            {top.rank.n}
+            <span className="align-top text-[0.38em]">{top.rank.s}</span>
+          </p>
+        )}
+
+        <h3 id={`exp-${exp.id}`} className="display mt-4 scroll-mt-28 text-[clamp(1.85rem,7.4vw,2.75rem)] text-ink [font-variation-settings:'wdth'_100] [text-wrap:balance] md:text-[2.75rem] lg:text-[clamp(1.85rem,2.9vw,2.75rem)]">
           {exp.hasPage ? (
             <Link
               href={{ pathname: "/experiencias/[slug]", params: { slug: exp.slug } }}
@@ -112,24 +118,18 @@ function ExperienceRow({ exp }: { exp: ExperienceCardData }) {
         {exp.project && (
           <p className="mt-2 text-[15px] text-ink-2">
             {t("project")} <span className="font-medium text-ink">{exp.project}</span>
-            {exp.team && <span className="text-muted"> · {exp.team}</span>}
+            {exp.team && <span className="block text-muted">{exp.team}</span>}
           </p>
         )}
 
         {exp.recognitions.length > 0 && (
-          <ul className="mt-5 space-y-2">
+          <ul className="mt-5 space-y-3 border-l-2 border-accent pl-4">
             {exp.recognitions.map((r) => (
               <li key={r.title} className="flex items-baseline gap-3">
-                {r.rank && (
-                  <span className="display min-w-[2.6rem] text-[1.9rem] leading-none text-accent">
-                    {r.rank.n}
-                    <span className="text-[0.95rem] align-top">{r.rank.s}</span>
-                  </span>
-                )}
                 <span className="leading-tight">
-                  <span className="block text-[14px] text-ink">{r.title}</span>
+                  <span className="block text-[0.95rem] font-medium text-ink">{r.title}</span>
                   {(r.figure || r.detail) && (
-                    <span className="mono mt-0.5 block text-[10px] normal-case tracking-normal text-muted">
+                    <span className="readout mt-1 block text-muted">
                       {r.figure ?? r.detail}
                     </span>
                   )}
@@ -148,7 +148,7 @@ function ExperienceRow({ exp }: { exp: ExperienceCardData }) {
               href={{ pathname: "/experiencias/[slug]", params: { slug: exp.slug } }}
               onPointerEnter={() => play("hover")}
               onClick={() => play("click")}
-              className="group/more mono inline-flex h-8 items-center gap-1.5 bg-ink px-3 text-paper transition-colors hover:bg-accent hover:text-ink"
+              className="group/more inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[0.9rem] font-medium text-paper transition-colors duration-200 hover:bg-accent hover:text-night"
             >
               <span>{t("detail")}</span>
               <ArrowRight className="size-3.5 transition-transform group-hover/more:translate-x-0.5" aria-hidden="true" />
@@ -159,7 +159,7 @@ function ExperienceRow({ exp }: { exp: ExperienceCardData }) {
       </div>
 
       {/* Tira fotográfica */}
-      <div className="min-w-0 md:col-span-8">
+      <div className="min-w-0 lg:col-span-8">
         <PhotoStrip
           exp={exp}
           onOpen={(i) => {
@@ -233,10 +233,10 @@ function PhotoStrip({ exp, onOpen }: { exp: ExperienceCardData; onOpen: (i: numb
       {/* Etiqueta que sigue al cursor (solo mouse). */}
       <motion.span
         aria-hidden="true"
-        className="mono pointer-events-none absolute left-0 top-0 z-10 hidden whitespace-nowrap bg-ink px-2 py-1 text-paper transition-opacity duration-200 md:block"
+        className="mono pointer-events-none absolute left-0 top-0 z-10 hidden whitespace-nowrap rounded-full bg-accent px-3 py-1.5 text-night transition-opacity duration-200 md:block"
         style={{ x: cx, y: cy, opacity: hover === null ? 0 : 1, translateX: 14, translateY: 14 }}
       >
-        {t("cursor")} · {String((hover ?? 0) + 1).padStart(2, "0")}/{String(exp.photos.length).padStart(2, "0")}
+        {t("cursor")}
       </motion.span>
     </div>
   );
@@ -265,7 +265,7 @@ function StripPhoto({
   const x = useTransform(shift, (s) => s * depth);
 
   return (
-    <li className="shrink-0 snap-start md:min-w-0 md:shrink" style={{ flexGrow: ratio, flexBasis: 0 }}>
+    <li className="shrink-0 snap-start md:min-w-0 md:shrink" style={{ flexGrow: Math.max(ratio, 0.95), flexBasis: 0 }}>
       <motion.button
         type="button"
         onClick={() => onOpen(i)}
@@ -278,7 +278,7 @@ function StripPhoto({
         onBlur={() => setHover(null)}
         style={{ x }}
         className={cn(
-          "relative block h-[clamp(12.5rem,58vw,16rem)] overflow-hidden bg-paper-2 transition-[filter,opacity,scale] duration-300 active:scale-[0.98] md:h-[15.5rem] md:w-full md:cursor-zoom-in lg:h-[17rem]",
+          "relative block h-[clamp(14rem,64vw,18rem)] overflow-hidden rounded-[14px] bg-paper-2 transition-[filter,opacity,scale] duration-300 active:scale-[0.98] md:h-[19rem] md:w-full md:cursor-zoom-in lg:h-[23rem]",
           hover !== null && hover !== i && "opacity-60 grayscale",
         )}
         aria-label={i === 0 ? label : undefined}
@@ -293,9 +293,6 @@ function StripPhoto({
             className={cn("object-cover transition-transform duration-700 ease-[var(--ease-out-expo)]", hover === i && "scale-[1.04]")}
             style={{ objectPosition: p.position }}
           />
-        </span>
-        <span className="mono absolute left-1.5 top-1.5 bg-paper px-1 text-[9.5px] text-ink" aria-hidden="true">
-          {String(i + 1).padStart(2, "0")}
         </span>
       </motion.button>
     </li>

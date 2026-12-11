@@ -26,7 +26,7 @@ export function SoundToggle({ className, withLabel = false }: { className?: stri
       aria-label={enabled ? t("soundOff") : t("soundOn")}
       title={enabled ? t("soundOff") : t("soundOn")}
       className={cn(
-        "mono flex h-10 items-center justify-center gap-2 bg-paper-2 px-3 text-ink transition-colors hover:bg-accent md:h-8",
+        "mono flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-paper-2 px-3 text-ink transition-colors hover:bg-accent md:h-9 md:min-w-9",
         className,
       )}
     >

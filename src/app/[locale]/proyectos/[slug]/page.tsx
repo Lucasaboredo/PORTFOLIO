@@ -5,13 +5,17 @@ import { routing } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { experiences } from "@/data/experiences";
 import { profile } from "@/data/profile";
-import { getProjectBySlug, getProjectMedia, publishedProjects } from "@/lib/content";
+import { getExperienceMedia, getProjectBySlug, getProjectMedia, publishedProjects } from "@/lib/content";
 import { absoluteUrl, alternatesFor, JsonLd } from "@/lib/seo";
-import { l, ll, pad, techLabel } from "@/lib/utils";
+import { l, ll, ordinal, techLabel } from "@/lib/utils";
 import type { Locale } from "@/types";
-import { SectionLink } from "@/components/layout/NavLink";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
+import Image from "next/image";
 import { DecodeText } from "@/components/animations/DecodeText";
+import { Reveal } from "@/components/animations/Reveal";
+import { BackLink } from "@/components/case/BackLink";
+import { CaseNav, CaseSection, CaseTransition, Facts, RecognitionBand, TeamList, TechBand, type CaseTone } from "@/components/case/CaseParts";
+import type { ProjectCategory } from "@/types";
 import { GalleryGrid } from "@/components/gallery/GalleryGrid";
 import { SECTION_IDS } from "@/components/layout/nav-items";
 import { ExternalButton } from "@/components/ui/ExternalButton";
@@ -49,6 +53,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
+/** Superficie propia según el tipo de proyecto. */
+function toneFor(categories: ProjectCategory[]): CaseTone {
+  if (categories.includes("ai")) return "signal";
+  if (categories.includes("mobile")) return "sky";
+  if (categories.includes("systems") || categories.includes("research")) return "night";
+  return "paper";
+}
+
 export default async function ProjectPage({ params }: { params: Params }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
@@ -56,14 +68,31 @@ export default async function ProjectPage({ params }: { params: Params }) {
   if (!project) notFound();
 
   const t = await getTranslations("projects");
-  const media = getProjectMedia(project, locale as Locale);
+  const te = await getTranslations("experience");
+  const loc = locale as Locale;
+  const media = getProjectMedia(project, loc);
   const highlights = ll(project.highlights, locale);
   const origin = project.experienceId ? experiences.find((e) => e.id === project.experienceId && e.published) : undefined;
+  // Sin capturas propias: las fotos reales de la experiencia donde nació.
+  const photos = media.images.length > 0 ? media.images : origin ? getExperienceMedia(origin, loc).images : [];
+  const photosFromOrigin = media.images.length === 0 && photos.length > 0 && origin;
+  const lead = photos[0];
   const withPages = publishedProjects().filter((p) => p.hasPage);
   const idx = withPages.findIndex((p) => p.id === project.id);
-  const next = withPages[(idx + 1) % withPages.length];
+  const prev = withPages.length > 1 ? withPages[(idx - 1 + withPages.length) % withPages.length] : undefined;
+  const next = withPages.length > 1 ? withPages[(idx + 1) % withPages.length] : undefined;
   const href = { pathname: "/proyectos/[slug]" as const, params: { slug } };
   const repo = project.links?.find((x) => x.kind === "repo");
+  const tone = toneFor(project.categories);
+  const participation = origin ? l(origin.participation, locale) : "";
+  const members = origin?.team?.members ?? [];
+  const recognitions = (origin?.recognitions ?? []).map((r) => ({
+    title: l(r.title, locale),
+    detail: r.detail ? l(r.detail, locale) : undefined,
+    figure: r.figure ? l(r.figure, locale) : undefined,
+    rank: r.rank ? ordinal(r.rank, locale) : undefined,
+    href: r.href,
+  }));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -76,130 +105,135 @@ export default async function ProjectPage({ params }: { params: Params }) {
     ...(repo ? { codeRepository: repo.href } : {}),
     ...(project.year ? { dateCreated: project.year } : {}),
   };
+
   return (
-    <article className="pb-10">
-      <JsonLd data={jsonLd} />
-      <header className="wrap pt-[calc(5.5rem+env(safe-area-inset-top))] md:pt-32">
-        <nav aria-label={t("breadcrumb")} className="mono flex items-center gap-3 text-muted">
-          <SectionLink id={SECTION_IDS.projects} className="group inline-flex items-center gap-1.5 text-ink">
-            <ArrowLeft className="size-3 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
-            <span className="link-u">{t("back")}</span>
-          </SectionLink>
-          <span aria-hidden="true">/</span>
-          <span>№ {pad(idx + 1)}</span>
-        </nav>
+    <CaseTransition>
+      <article className="space-y-20 pb-20 md:space-y-28">
+        <JsonLd data={jsonLd} />
 
-        <div className="mt-10 grid gap-10 border-t border-line pt-5 md:grid-cols-12">
-          <div className="md:col-span-8">
-            <p className="mono flex flex-wrap items-center gap-3 text-muted">
-              {project.status && (
-                <span className="inline-flex items-center gap-1.5 text-accent">
-                  <span className="size-1.5 bg-accent" aria-hidden="true" />
-                  {t(`status.${project.status}`)}
-                </span>
-              )}
-              {project.year && <span>{project.year}</span>}
-            </p>
-            <DecodeText
-              as="h1"
-              text={project.name}
-              trigger="mount"
-              className="display mt-4 block text-[clamp(3rem,8vw,6.5rem)] text-ink"
-            />
-            <p className="mt-5 max-w-2xl text-[1.2rem] leading-snug tracking-[-0.015em] text-ink-2 md:text-[1.4rem]">
-              {l(project.tagline, locale)}
-            </p>
-          </div>
-          <dl className="self-end md:col-span-4">
-            {[
-              [t("context"), project.context ? l(project.context, locale) : undefined],
-              [t("colYear"), project.year],
-            ]
-              .filter(([, v]) => !!v)
-              .map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[6.5rem_1fr] gap-3 border-b border-line py-2.5 text-[14px]">
-                  <dt className="mono pt-0.5 text-muted">{k}</dt>
-                  <dd className="text-ink">{v}</dd>
+        {/* Portada */}
+        <header className="wrap pt-[calc(5.5rem+env(safe-area-inset-top))] md:pt-28">
+          <BackLink section={SECTION_IDS.projects} label={t("back")} />
+          <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="min-w-0 lg:col-span-8">
+              <p className="flex flex-wrap gap-2">
+                {project.status && (
+                  <span className="rounded-full bg-highlight px-3 py-1 text-[0.85rem] font-medium text-accent-ink">{t(`status.${project.status}`)}</span>
+                )}
+                {project.year && <span className="readout rounded-full bg-paper-2 px-3 py-1 text-ink-2">{project.year}</span>}
+              </p>
+              <DecodeText as="h1" text={project.name} trigger="mount" className="display-wide mt-5 block text-[clamp(2.8rem,8.4vw,7.2rem)] leading-[0.9] text-ink" />
+              <p className="mt-6 max-w-2xl text-[1.25rem] leading-snug tracking-[-0.015em] text-ink-2 [text-wrap:pretty] md:text-[1.5rem]">{l(project.tagline, locale)}</p>
+            </div>
+            <div className="flex min-w-0 flex-col justify-end gap-8 lg:col-span-4">
+              <Facts
+                items={[
+                  [t("context"), project.context ? l(project.context, locale) : undefined],
+                  [t("colYear"), project.year],
+                  [t("colStatus"), project.status ? t(`status.${project.status}`) : undefined],
+                ]}
+              />
+              {project.links && project.links.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {sortLinks(project.links).map((link) => (
+                    <ExternalButton key={link.href} link={{ href: link.href, kind: link.kind ?? "other", label: l(link.label, locale) }} />
+                  ))}
                 </div>
-              ))}
-            {project.links && project.links.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-4">
-                {sortLinks(project.links).map((link) => (
-                  <ExternalButton key={link.href} link={{ href: link.href, kind: link.kind ?? "other", label: l(link.label, locale) }} />
-                ))}
-              </div>
-            )}
-          </dl>
-        </div>
-      </header>
+              )}
+            </div>
+          </div>
+        </header>
 
-      {media.images.length > 0 && (
-        <section aria-label={t("images")} className="wrap mt-14 md:mt-20">
-          <GalleryGrid images={media.images} title={project.name} />
-        </section>
-      )}
+        {/* Foto principal (propia o de la experiencia donde nació). */}
+        {lead && (
+          <Reveal as="section" className="wrap" y={24}>
+            <figure className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-paper-2 sm:aspect-[21/10]">
+              <Image src={lead.src} alt={lead.alt} fill priority sizes="(min-width: 1320px) 1320px, 100vw" quality={85} className="object-cover" style={{ objectPosition: lead.position }} />
+              {photosFromOrigin && (
+                <figcaption className="absolute bottom-4 left-4 rounded-full bg-card/90 px-3 py-1.5 text-[0.85rem] font-medium text-ink backdrop-blur-sm">
+                  {t("photosFrom", { title: l(origin.title, locale) })}
+                </figcaption>
+              )}
+            </figure>
+          </Reveal>
+        )}
 
-      <section className="wrap mt-16 grid gap-12 md:mt-24 md:grid-cols-12">
-        <div className="md:col-span-7">
-          <h2 className="mono mb-5 text-muted">{t("about")}</h2>
-          <p className="text-[1.15rem] leading-relaxed text-ink">{l(project.description, locale)}</p>
-          {project.disclaimer && (
-            <p className="mt-6 border-l-2 border-accent bg-highlight/60 px-4 py-3 text-[15px] text-ink">{l(project.disclaimer, locale)}</p>
-          )}
+        {/* Contexto y problema */}
+        {(project.context || origin) && (
+          <CaseSection title={t("contextTitle")}>
+            {project.context && <p className="display text-[clamp(1.6rem,3vw,2.4rem)] text-ink [text-wrap:balance]">{l(project.context, locale)}</p>}
+            {origin && <p className="mt-4 max-w-2xl text-[1.1rem] leading-relaxed text-ink-2">{l(origin.summary, locale)}</p>}
+          </CaseSection>
+        )}
+
+        {/* La solución */}
+        <CaseSection title={t("solution")}>
+          <Reveal as="p" y={12} className="max-w-3xl text-[1.3rem] leading-relaxed tracking-[-0.01em] text-ink md:text-[1.45rem]">
+            {l(project.description, locale)}
+          </Reveal>
+          {project.disclaimer && <p className="mt-6 max-w-2xl rounded-[18px] bg-highlight px-5 py-4 text-[1rem] text-ink">{l(project.disclaimer, locale)}</p>}
           {highlights.length > 0 && (
-            <ul className="mt-10 border-t border-line">
+            <ul className="mt-10 grid gap-x-10 gap-y-5 sm:grid-cols-2">
               {highlights.map((h, i) => (
-                <li key={h} className="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-line py-3.5 text-ink-2">
-                  <span className="mono pt-1 text-accent">{pad(i + 1)}</span>
+                <Reveal key={h} as="li" y={10} delay={i * 0.05} className="flex gap-3 text-[1.02rem] leading-snug text-ink-2">
+                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-night" aria-hidden="true">
+                    <Check className="size-3.5" strokeWidth={3} />
+                  </span>
                   {h}
-                </li>
+                </Reveal>
               ))}
             </ul>
           )}
-        </div>
-        <aside className="space-y-10 md:col-span-4 md:col-start-9">
-          {project.technologies.length > 0 && (
-            <div>
-              <h3 className="mono mb-3 border-b border-line pb-2 text-ink">{t("colTech")}</h3>
-              <ul className="flex flex-wrap gap-1.5">
-                {project.technologies.map((x) => (
-                  <li key={x} className="mono bg-paper-2 px-2 py-1 text-[10.5px] text-ink-2">
-                    {techLabel(x, locale)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {origin && origin.hasPage && (
-            <div>
-              <h3 className="mono mb-1 border-b border-line pb-2 text-ink">{t("bornAt")}</h3>
-              <Link
-                href={{ pathname: "/experiencias/[slug]", params: { slug: origin.slug } }}
-                className="group flex items-center justify-between gap-3 py-3 text-ink"
-              >
-                <span className="link-u">{l(origin.title, locale)}</span>
-                <ArrowUpRight className="size-4 text-accent" aria-hidden="true" />
-              </Link>
-            </div>
-          )}
-        </aside>
-      </section>
+        </CaseSection>
 
-      {next && next.id !== project.id && (
-        <nav aria-label={t("next")} className="wrap mt-20 md:mt-28">
-          <Link
-            href={{ pathname: "/proyectos/[slug]", params: { slug: next.slug } }}
-            className="group block bg-paper-2 p-6 transition-colors hover:bg-accent"
-          >
-            <p className="mono text-muted">{t("next")}</p>
-            <p className="mt-2 flex items-center justify-between gap-4 text-2xl font-medium tracking-tight text-ink">
-              {next.name}
-              <ArrowRight className="size-5 shrink-0 text-accent transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </p>
-            <p className="mt-1 text-[14.5px] text-muted">{l(next.tagline, locale)}</p>
-          </Link>
-        </nav>
-      )}
-    </article>
+        {/* Tecnologías, con la superficie propia del proyecto. */}
+        <TechBand
+          title={t("builtWith")}
+          tone={tone}
+          items={project.technologies.map((x) => ({ key: techLabel(x, "en"), label: techLabel(x, locale) }))}
+        />
+
+        {/* Mi participación y equipo (de la experiencia donde nació). */}
+        {participation && (
+          <CaseSection title={te("participation")}>
+            <p className="max-w-3xl text-[1.2rem] leading-relaxed text-ink">{participation}</p>
+          </CaseSection>
+        )}
+        {members.length > 0 && (
+          <CaseSection title={origin?.team?.name ? `${te("team")}: ${origin.team.name}` : te("team")}>
+            <TeamList members={members} meLabel={te("me")} />
+          </CaseSection>
+        )}
+
+        <RecognitionBand items={recognitions} />
+
+        {/* Más fotos */}
+        {photos.length > 1 && (
+          <section aria-label={t("images")} className="wrap">
+            <GalleryGrid images={photos.slice(1)} title={project.name} />
+          </section>
+        )}
+
+        {origin && origin.hasPage && (
+          <CaseSection title={t("bornAt")}>
+            <Link
+              href={{ pathname: "/experiencias/[slug]", params: { slug: origin.slug } }}
+              className="group inline-flex items-center gap-3 text-[clamp(1.4rem,2.6vw,2rem)] font-bold tracking-[-0.02em] text-ink [font-variation-settings:'wdth'_108]"
+            >
+              <span className="link-u">{l(origin.title, locale)}</span>
+              <span className="grid size-10 place-items-center rounded-full bg-accent text-night transition-transform duration-300 ease-[var(--ease-pop)] group-hover:rotate-45" aria-hidden="true">
+                <ArrowUpRight className="size-5" />
+              </span>
+            </Link>
+          </CaseSection>
+        )}
+
+        <CaseNav
+          label={t("more")}
+          prev={prev && prev.id !== project.id ? { href: { pathname: "/proyectos/[slug]", params: { slug: prev.slug } }, kicker: t("prev"), title: prev.name, sub: l(prev.tagline, locale) } : undefined}
+          next={next && next.id !== project.id ? { href: { pathname: "/proyectos/[slug]", params: { slug: next.slug } }, kicker: t("next"), title: next.name, sub: l(next.tagline, locale) } : undefined}
+        />
+      </article>
+    </CaseTransition>
   );
 }

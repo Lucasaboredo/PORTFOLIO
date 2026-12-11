@@ -33,6 +33,10 @@ export interface ChatConfig {
   captchaAfterStrikes: number;
   /** Orígenes extra permitidos además del propio host (separados por coma). */
   allowedOrigins: string[];
+  /** Registro de consultas (ask-luca:logs:*). */
+  logEnabled: boolean;
+  logRetentionDays: number;
+  logMaxEntries: number;
 }
 
 export function getChatConfig(env: NodeJS.ProcessEnv = process.env): ChatConfig {
@@ -57,6 +61,9 @@ export function getChatConfig(env: NodeJS.ProcessEnv = process.env): ChatConfig 
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean),
+    logEnabled: (env.CHAT_LOG_ENABLED ?? "true").toLowerCase() !== "false",
+    logRetentionDays: int(env.CHAT_LOG_RETENTION_DAYS, 90, 1, 365),
+    logMaxEntries: int(env.CHAT_LOG_MAX_ENTRIES, 5000, 100, 50_000),
   };
 }
 

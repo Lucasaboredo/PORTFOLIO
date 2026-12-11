@@ -3,9 +3,11 @@ import { education } from "@/data/education";
 import { certifications } from "@/data/certifications";
 import { technologies } from "@/data/technologies";
 import { CertificationList } from "@/components/certifications/CertificationList";
-import { StackTree, type StackFolder } from "@/components/trajectory/StackTree";
+import { StackLedger, type StackFolder } from "@/components/trajectory/StackLedger";
+import { EducationRail } from "@/components/trajectory/EducationRail";
+import { readImage } from "@/lib/media";
 import { linkedinPostDate } from "@/lib/links";
-import { formatDate, l, pad, techLabel } from "@/lib/utils";
+import { formatDate, l, techLabel } from "@/lib/utils";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { SECTION_IDS } from "@/components/layout/nav-items";
 import type { Locale } from "@/types";
@@ -54,14 +56,32 @@ function fileName(name: string, folder: string) {
   return base + ext;
 }
 
+/** Insignia real del certificado, si está cargada en /public/images/certifications/<id>.(webp|png|jpg). */
+function badgeFor(id: string) {
+  for (const ext of ["webp", "png", "jpg"]) {
+    const img = readImage(`/images/certifications/${id}.${ext}`, "");
+    if (img) return img.src;
+  }
+  return undefined;
+}
+
+/** Título de bloque: sin numeración ni línea; el espacio hace de separador. */
+function BlockLabel({ children }: { children: string }) {
+  return <h3 className="mb-6 text-[1.05rem] font-semibold tracking-[-0.015em] text-muted">{children}</h3>;
+}
+
 /**
- * 04 — Trayectoria: formación y cursos a la izquierda; las herramientas,
- * como un repositorio navegable, a la derecha.
+ * Trayectoria. Formación a la izquierda, como un riel de la carrera con su hito
+ * intermedio; certificaciones a la derecha, cada una como una credencial con su
+ * insignia; y el stack abajo, como un índice compacto que no compite.
  */
 export async function Trajectory() {
   const t = await getTranslations("trajectory");
   const locale = (await getLocale()) as Locale;
   const certs = certifications.filter((c) => c.published);
+  const start = Number(education.period.match(/\d{4}/)?.[0] ?? 0);
+  const end = Number(education.expectedEnd);
+  const mid = Number(education.intermediate.year);
 
   const folders: StackFolder[] = technologies.map((g) => ({
     id: g.id,
@@ -73,73 +93,75 @@ export async function Trajectory() {
   }));
 
   return (
-    <section id={SECTION_IDS.journey} aria-labelledby="journey-title" className="wrap scroll-mt-16 py-12 md:py-16">
-      <SectionHead index="04" title={t("title")} titleId="journey-title" lead={t("lead")} />
+    <section id={SECTION_IDS.journey} aria-labelledby="journey-title" className="wrap scroll-mt-16 py-16 md:py-24">
+      <SectionHead title={t("title")} titleId="journey-title" lead={t("lead")} />
 
-      <div className="grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-10 lg:gap-14">
-        <div className="min-w-0">
-          <h3 className="mono flex justify-between border-b border-line pb-2 text-ink">
-            {t("education")}
-            <span className="text-muted">02</span>
-          </h3>
-          <ol>
-            <li className="grid grid-cols-[4.75rem_minmax(0,1fr)] gap-3 border-b border-line py-5 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-4">
-              <p className="mono pt-1 text-muted">
-                {education.period.replace(/\s*—\s*$/, "")}
-                <br />
-                {t("present")}
-              </p>
-              <div>
-                <h4 className="text-[clamp(1.15rem,4.6vw,1.3rem)] font-medium leading-tight tracking-[-0.025em] text-ink [text-wrap:balance]">{l(education.degree, locale)}</h4>
-                <p className="mono mt-1.5 text-muted">{t("expected", { year: education.expectedEnd })}</p>
-              </div>
-            </li>
-            <li className="grid grid-cols-[4.75rem_minmax(0,1fr)] gap-3 border-b border-line py-5 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-4">
-              <p className="mono pt-1 text-muted">{education.intermediate.year}</p>
-              <div>
-                <h4 className="text-[clamp(1.15rem,4.6vw,1.3rem)] font-medium leading-tight tracking-[-0.025em] text-ink [text-wrap:balance]">
-                  {l(education.intermediate.title, locale)}
-                </h4>
-                <p className="mt-1 text-[14.5px] text-ink-2">
-                  {t("intermediate")}
-                </p>
-              </div>
-            </li>
-          </ol>
+      <div className="grid grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-12">
+        {/* Formación */}
+        <div className="min-w-0 lg:col-span-5">
+          <BlockLabel>{t("education")}</BlockLabel>
 
-          {certs.length > 0 && (
-            <>
-              <h3 className="mono mt-10 flex justify-between border-b border-line pb-2 text-ink">
-                {t("certifications")}
-                <span className="text-muted">{pad(certs.length)}</span>
-              </h3>
-              <CertificationList
-                initial={4}
-                items={certs.map((c) => ({
-                  id: c.id,
-                  name: l(c.name, locale),
-                  issuer: c.issuer,
-                  partner: c.partner,
-                  category: c.category,
-                  date: formatDate(c.date, locale),
-                  credentialUrl: c.credentialUrl,
-                  credentialId: c.credentialId,
-                  post: c.linkedinPost ? { url: c.linkedinPost.url, date: linkedinPostDate(c.linkedinPost.url) } : undefined,
-                  includes: (c.includes ?? []).map((x) => l(x, locale)),
-                  logo: c.logo,
-                }))}
-              />
-            </>
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="readout text-ink">
+              {start} — {t("present")}
+            </span>
+            <span className="mono rounded-full bg-paper-2 px-2.5 py-0.5 text-ink-2">{t("expected", { year: education.expectedEnd })}</span>
+          </p>
+          <h4 className="display mt-4 text-[clamp(1.9rem,4.4vw,2.9rem)] text-ink [font-variation-settings:'wdth'_108] [text-wrap:balance]">
+            {l(education.degree, locale)}
+          </h4>
+
+          {start > 0 && end >= start && (
+            <div className="mt-8">
+              <EducationRail start={start} end={end} milestone={mid} todayLabel={t("today")} />
+            </div>
           )}
+
+          <div className="mt-8 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 rounded-[20px] bg-paper-2 p-5">
+            <span className="mt-1 grid size-9 place-items-center rounded-full bg-accent" aria-hidden="true">
+              <span className="size-2.5 rounded-full bg-paper" />
+            </span>
+            <div>
+              <p className="flex flex-wrap items-center gap-2">
+                <span className="readout font-medium text-accent-ink">{education.intermediate.year}</span>
+                <span className="mono text-muted">{t("intermediate")}</span>
+              </p>
+              <h4 className="mt-1 text-[1.45rem] font-bold leading-tight tracking-[-0.025em] text-ink [font-variation-settings:'wdth'_108]">
+                {l(education.intermediate.title, locale)}
+              </h4>
+            </div>
+          </div>
         </div>
 
-        <div className="min-w-0">
-          <h3 className="mono mb-3 flex justify-between border-b border-line pb-2 text-ink">
-            {t("stack")}
-            <span className="text-muted">{pad(folders.length)}</span>
-          </h3>
-          <StackTree folders={folders} initialOpen={2} />
-        </div>
+        {/* Certificaciones */}
+        {certs.length > 0 && (
+          <div className="min-w-0 lg:col-span-7">
+            <BlockLabel>{t("certifications")}</BlockLabel>
+            <CertificationList
+              initial={4}
+              items={certs.map((c) => ({
+                id: c.id,
+                name: l(c.name, locale),
+                issuer: c.issuer,
+                partner: c.partner,
+                category: c.category,
+                date: formatDate(c.date, locale),
+                credentialUrl: c.credentialUrl,
+                credentialId: c.credentialId,
+                post: c.linkedinPost ? { url: c.linkedinPost.url, date: linkedinPostDate(c.linkedinPost.url) } : undefined,
+                includes: (c.includes ?? []).map((x) => l(x, locale)),
+                logo: c.logo,
+                badge: badgeFor(c.id),
+              }))}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Stack: compacto, en segundo plano. */}
+      <div className="mt-20">
+        <BlockLabel>{t("stack")}</BlockLabel>
+        <StackLedger folders={folders} />
       </div>
     </section>
   );

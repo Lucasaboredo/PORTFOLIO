@@ -57,7 +57,9 @@
     "name": "soy Luca.",
     "description": "Analista en Sistemas y estudiante de Licenciatura en Sistemas de Información. Desarrollo software, construyo productos y disfruto explorar nuevas tecnologías.",
     "study": "Sistemas de Información",
-    "askLuca": "Ask Luca"
+    "askLuca": "Ask Luca",
+    "record": "Palmarés",
+    "flip": "Dar vuelta la foto"
   },
   "experiences": {
     "label": "Experiencias",
@@ -106,7 +108,8 @@
     "next": "Siguiente experiencia",
     "posts": "Publicaciones en LinkedIn",
     "sources": "Fuentes",
-    "verified": "Datos verificados con fuentes oficiales"
+    "verified": "Datos verificados con fuentes oficiales",
+    "prev": "Experiencia anterior"
   },
   "projects": {
     "label": "Proyectos",
@@ -138,7 +141,13 @@
     "moreTitle": "Todos mis proyectos en GitHub",
     "moreLead": "El resto de mis proyectos, prácticas y experimentos está en GitHub.",
     "preview": "vista previa",
-    "leadTouch": "Una selección corta. Tocá una fila para ver la vista previa y el detalle."
+    "leadTouch": "Una selección corta. Tocá una fila para ver la vista previa y el detalle.",
+    "prev": "Proyecto anterior",
+    "contextTitle": "Contexto",
+    "solution": "La solución",
+    "builtWith": "Hecho con",
+    "photosFrom": "Fotos de {title}",
+    "more": "Más proyectos"
   },
   "about": {
     "label": "Sobre mí",
@@ -171,8 +180,9 @@
     "stack": "Stack",
     "showAll": "Ver todas ({n})",
     "showLess": "Ver menos",
-    "stackHint": "Abrí las carpetas. Cada archivo es una herramienta que uso.",
-    "stackFiles": "{n} archivos"
+    "stackHint": "Pasá por una herramienta para ver su archivo.",
+    "stackFiles": "{n} archivos",
+    "today": "hoy"
   },
   "tech": {
     "label": "Tecnologías",
@@ -202,7 +212,7 @@
     "end": "Llegaste al final del recorrido. Gracias.",
     "endSub": "Fin del archivo — por ahora",
     "backToTop": "Volver arriba",
-    "playHint": "Tocá el logo: cada bloque es una nota.",
+    "playHint": "Tocá el logo: se arma de nuevo y suena.",
     "navLabel": "Secciones del sitio",
     "sections": "Secciones",
     "elsewhere": "En otros lados",
@@ -248,7 +258,11 @@
     },
     "credentialId": "ID de credencial",
     "more": "Ver todas ({n})",
-    "less": "Ver menos"
+    "less": "Ver menos",
+    "badgeAlt": "Insignia de {name}",
+    "copyId": "Copiar el ID de la credencial",
+    "copied": "ID copiado",
+    "includes": "{n, plural, one {# curso incluido} other {# cursos incluidos}}"
   },
   "sound": {
     "label": "Sonido",
@@ -260,7 +274,9 @@
   "work": {
     "title": "Trabajo profesional",
     "lead": "Sitios y tiendas para marcas reales, en producción.",
-    "other": "Otros trabajos"
+    "other": "Otros trabajos",
+    "moreLead": "¿Querés ver más trabajos? Están todos en mi estudio:",
+    "moreSr": "(se abre en una pestaña nueva)"
   },
   "chat": {
     "launcher": "Ask Luca",
@@ -307,6 +323,30 @@
       "upstream": "La respuesta se cortó por un error.",
       "blocked": "La respuesta se bloqueó por seguridad.",
       "network": "Se cortó la conexión."
-    }
+    },
+    "launcherSub": "Preguntame lo que quieras",
+    "scenes": {
+      "rally-2026": "Acá volaban los drones",
+      "platanus-hack-2026": "¿Te cuento de esta hackathon?",
+      "trama-2026": "¿Te cuento de Trama?",
+      "desafio-ciudadania": "¿Te cuento del Desafío?",
+      "proyectos": "Preguntame por cualquiera",
+      "sobre-mi": "Ese soy yo",
+      "trayectoria": "¿Querés saber qué estudio?",
+      "trabajo": "¿Te cuento de estos sitios?",
+      "contacto": "¡Escribime!"
+    },
+    "sceneQuestions": {
+      "rally-2026": "¿Qué hicieron con el enjambre de drones en el Rally?",
+      "platanus-hack-2026": "¿Qué construiste en Platanus Hack?",
+      "trama-2026": "¿Qué hiciste en Trama?",
+      "desafio-ciudadania": "¿Qué hicieron en el Desafío CiudadanIA?",
+      "proyectos": "¿Cuál es el proyecto del que estás más orgulloso?",
+      "sobre-mi": "Contame un poco sobre vos",
+      "trayectoria": "¿Qué estudiás y qué certificaciones tenés?",
+      "trabajo": "¿Qué sitios hiciste para clientes?",
+      "contacto": "¿Cómo te puedo contactar?"
+    },
+    "logNotice": "Las consultas pueden registrarse de forma anónima para mejorar el asistente."
   }
 }

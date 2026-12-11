@@ -99,9 +99,6 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
                   className="flex items-baseline justify-between py-3.5 active:bg-paper-2"
                 >
                   <span className="flex items-baseline gap-3">
-                    <span className="mono text-accent" aria-hidden="true">
-                      {"n" in item ? item.n : "→"}
-                    </span>
                     <span className={cn("display text-[clamp(2rem,10vw,2.6rem)]", active === item.id ? "text-accent" : "text-ink")}>
                       {t(item.key)}
                     </span>

@@ -1,8 +1,9 @@
 import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { primaryPost, sortLinks } from "@/lib/links";
 import { getClientsWithMedia } from "@/lib/content";
-import { l, ll, pad } from "@/lib/utils";
+import { l, ll } from "@/lib/utils";
 import { ExternalButton } from "@/components/ui/ExternalButton";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { SECTION_IDS } from "@/components/layout/nav-items";
@@ -26,8 +27,8 @@ export async function ProfessionalWork() {
   const others = clients.filter((c) => !featured.includes(c));
 
   return (
-    <section id={SECTION_IDS.work} aria-labelledby="work-title" className="wrap scroll-mt-16 py-12 md:py-16">
-      <SectionHead index="05" title={t("title")} titleId="work-title" lead={t("lead")} />
+    <section id={SECTION_IDS.work} aria-labelledby="work-title" className="wrap scroll-mt-16 py-16 md:py-24">
+      <SectionHead title={t("title")} titleId="work-title" lead={t("lead")} />
 
       <div className="space-y-6">
         {featured.map((c) => (
@@ -56,75 +57,77 @@ export async function ProfessionalWork() {
 
       {others.length > 0 && (
         <>
-          <h3 className="mono mt-14 flex justify-between border-b border-line pb-2 text-ink">
-            {t("other")}
-            <span className="text-muted">{pad(others.length)}</span>
-          </h3>
-          <ul>
-            {others.map((c, i) => {
+          <h3 className="mb-6 mt-20 text-[1.05rem] font-semibold tracking-[-0.015em] text-muted">{t("other")}</h3>
+          <ul className="grid gap-x-8 gap-y-14 md:grid-cols-2">
+            {others.map((c) => {
               const shot = c.images[0];
               const site = c.links.find((x) => x.kind !== "repo");
               return (
-                <li key={c.id} className="group grid items-center gap-5 border-b border-line py-6 md:grid-cols-12 md:gap-8">
-                  <div className="md:col-span-5 md:order-2">
-                    {shot && (
-                      <a
-                        href={site?.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        tabIndex={-1}
-                        aria-hidden="true"
-                        className="block overflow-hidden bg-paper-2 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-1 group-hover:rotate-[-0.6deg]"
-                      >
-                        <span className="mono flex items-center justify-between border-b border-line bg-card px-2.5 py-1.5 text-[10px] text-ink-2">
-                          <span className="truncate">{site?.label ?? c.name}</span>
-                          <span className="size-2 bg-ink" />
-                        </span>
-                        <span className="relative block aspect-[16/9] overflow-hidden">
-                          <Image
-                            src={shot.src}
-                            alt=""
-                            fill
-                            sizes="(min-width: 768px) 440px, 92vw"
-                            quality={72}
-                            className="object-cover object-top transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
-                          />
-                        </span>
-                      </a>
-                    )}
-                  </div>
-                  <div className="md:col-span-7 md:order-1">
-                    <p className="mono text-muted">
-                      <span className="text-accent">{pad(i + 2)}</span> · {l(c.sector, locale)}
+                <li key={c.id} className="group min-w-0">
+                  {shot && (
+                    <a
+                      href={site?.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="block overflow-hidden rounded-[18px] bg-paper-2 shadow-[var(--shadow-photo)] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-1"
+                    >
+                      <span className="relative block aspect-[16/10] overflow-hidden">
+                        <Image
+                          src={shot.src}
+                          alt=""
+                          fill
+                          sizes="(min-width: 768px) 600px, 92vw"
+                          quality={72}
+                          className="object-cover object-top transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
+                        />
+                      </span>
+                    </a>
+                  )}
+                  <p className="mono mt-5 text-accent-ink">{l(c.sector, locale)}</p>
+                  <h4 className="display mt-2 text-[clamp(1.8rem,3.2vw,2.5rem)] text-ink">{c.name}</h4>
+                  <p className="mt-2 max-w-lg text-[1rem] leading-relaxed text-ink-2">{l(c.description, locale)}</p>
+                  {c.stack && c.stack.length > 0 && (
+                    <p className="mono mt-3 text-muted" aria-label={tt("stack")}>
+                      {c.stack.slice(0, 5).join(", ")}
                     </p>
-                    <h4 className="display mt-2 text-[clamp(1.8rem,3.4vw,2.6rem)] text-ink">{c.name}</h4>
-                    <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-ink-2">{l(c.description, locale)}</p>
-                    {c.stack && c.stack.length > 0 && (
-                      <p className="mono mt-3 normal-case tracking-normal text-muted" aria-label={tt("stack")}>
-                        {c.stack.slice(0, 5).join(" · ")}
-                      </p>
+                  )}
+                  <ul className="mt-5 flex flex-wrap gap-1.5">
+                    {primaryPost(c.linkedinPosts) && (
+                      <li>
+                        <ExternalButton link={{ href: primaryPost(c.linkedinPosts)!.url, kind: "linkedin" }} />
+                      </li>
                     )}
-                    <ul className="mt-4 flex flex-wrap gap-1.5">
-                      {primaryPost(c.linkedinPosts) && (
-                        <li>
-                          <ExternalButton link={{ href: primaryPost(c.linkedinPosts)!.url, kind: "linkedin" }} />
-                        </li>
-                      )}
-                      {sortLinks(c.links).map((link) => (
-                        <li key={link.href}>
-                          <ExternalButton
-                            link={{ href: link.href, kind: link.kind ?? "site", label: link.kind === "repo" ? undefined : link.label }}
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                    {sortLinks(c.links).map((link) => (
+                      <li key={link.href}>
+                        <ExternalButton link={{ href: link.href, kind: link.kind ?? "site", label: link.kind === "repo" ? undefined : link.label }} />
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               );
             })}
           </ul>
         </>
       )}
+
+      {/* Más trabajos: el portfolio del estudio. */}
+      <a
+        href="https://www.lufinhastudio.dev/"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group mt-20 flex flex-col gap-5 rounded-[28px] bg-ink p-6 text-paper transition-colors duration-300 hover:bg-accent hover:text-night sm:flex-row sm:items-center sm:justify-between sm:p-8"
+      >
+        <span>
+          <span className="block text-[1rem] text-paper/70 transition-colors group-hover:text-night/70">{t("moreLead")}</span>
+          <span className="display mt-1 block text-[clamp(1.8rem,4.4vw,3.2rem)]">lufinhastudio.dev</span>
+        </span>
+        <span className="grid size-14 shrink-0 place-items-center rounded-full bg-paper text-ink transition-transform duration-300 ease-[var(--ease-pop)] group-hover:rotate-45" aria-hidden="true">
+          <ArrowUpRight className="size-6" />
+        </span>
+        <span className="sr-only">{t("moreSr")}</span>
+      </a>
     </section>
   );
 }

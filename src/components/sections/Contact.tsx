@@ -7,7 +7,7 @@ import { DecodeText } from "@/components/animations/DecodeText";
 import { SECTION_IDS } from "@/components/layout/nav-items";
 import { CopyEmail, ContactRow } from "./ContactClient";
 
-/** 08 — Contacto: un cierre simple y con personalidad. */
+/** Contacto: el cierre es un plano naranja; la pregunta, enorme. */
 export async function Contact() {
   const t = await getTranslations("contact");
   const locale = await getLocale();
@@ -20,28 +20,32 @@ export async function Contact() {
   ];
 
   return (
-    <section id={SECTION_IDS.contact} aria-labelledby="contact-title" className="wrap scroll-mt-16 pb-16 pt-16 md:pb-24 md:pt-24">
-      <p className="mono mb-4 text-accent">→ {t("label")}</p>
-      <h2 id="contact-title" className="display text-[clamp(2.5rem,12.5vw,9.5rem)] text-ink">
+    <section id={SECTION_IDS.contact} aria-labelledby="contact-title" className="theme-signal scroll-mt-16">
+      <div className="wrap pb-16 pt-16 md:pb-24 md:pt-24">
+      <p className="mb-6 flex items-center gap-3">
+        <span className="mono text-ink">{t("label")}</span>
+      </p>
+      <h2 id="contact-title" className="display-wide text-[clamp(2.2rem,9.4vw,9rem)] text-ink">
         <span className="sr-only">{`${t("line1")} ${t("line2")}`}</span>
         <span aria-hidden="true">
           <DecodeText text={t("line1")} className="block" />
           <DecodeText text={t("line2")} delay={150} className="block" />
         </span>
       </h2>
-      <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink-2">{t("lead")}</p>
+      <p className="mt-8 max-w-lg text-[1.2rem] leading-relaxed text-ink-2">{t("lead")}</p>
 
-      <ul className="mt-10 border-t border-line">
+      <ul className="mt-12 border-t border-ink">
         {rows.map((r) => (
           <ContactRow key={r.label} {...r} />
         ))}
         {socialLinks.email && (
-          <li className="border-b border-line">
+          <li className="border-b border-ink">
             <CopyEmail email={socialLinks.email.handle} href={socialLinks.email.href} copied={t("copied")} copy={t("copy")} />
           </li>
         )}
       </ul>
-      <p className="mono mt-6 text-muted">{l(profile.location, locale)}</p>
+      <p className="mono mt-6 text-ink-2">{l(profile.location, locale)}</p>
+      </div>
     </section>
   );
 }

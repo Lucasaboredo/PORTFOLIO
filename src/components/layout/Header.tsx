@@ -16,9 +16,9 @@ import { MobileMenu } from "./MobileMenu";
 import { SectionLink } from "./NavLink";
 import { NAV_ITEMS, SECTION_IDS, type NavId } from "./nav-items";
 
-/** Botón negro; al pasar, se eleva apenas con una sombra suave. */
+/** Enlace externo del header: píldora con borde que se llena de tinta al pasar. */
 const BOX =
-  "mono flex h-8 items-center bg-ink px-3 text-paper transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_-10px_rgb(0_0_0/0.6)] active:translate-y-0 active:shadow-none";
+  "flex h-9 items-center rounded-full border border-line-strong px-4 text-[0.875rem] font-medium tracking-[-0.01em] text-ink transition-[background-color,color,border-color] duration-200 hover:border-ink hover:bg-ink hover:text-paper";
 
 /**
  * Header simple: monograma a la izquierda, navegación centrada en mono,
@@ -62,7 +62,7 @@ export function Header() {
           scrolled || menuOpen ? "border-b border-line bg-paper/90 backdrop-blur-md" : "border-b border-transparent bg-paper/0",
         )}
       >
-        <div className="mx-auto grid h-14 max-w-[1400px] grid-cols-[1fr_auto] items-center gap-3 pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] md:gap-4 md:px-8 lg:grid-cols-[1fr_auto_1fr]">
+        <div className="wrap grid h-16 grid-cols-[1fr_auto] items-center gap-3 md:gap-4 lg:grid-cols-[1fr_auto_1fr]">
           <div>
             <LogoButton
               onActivate={() => {
@@ -73,7 +73,7 @@ export function Header() {
           </div>
 
           <nav aria-label={t("main")} className="hidden lg:block">
-            <ul className="flex items-center gap-1">
+            <ul className="flex items-center gap-0.5 rounded-full border border-line bg-card/70 p-1 backdrop-blur-md">
               {NAV_ITEMS.map((item) => {
                 const on = active === item.id;
                 return (
@@ -84,8 +84,8 @@ export function Header() {
                       onPointerEnter={() => play("hover", { pitch: 0.9 + NAV_ITEMS.indexOf(item) * 0.08 })}
                       onNavigate={() => play("click")}
                       className={cn(
-                        "mono relative flex h-8 items-center whitespace-nowrap px-3 font-medium text-ink transition-colors",
-                        on ? "bg-accent text-ink" : "hover:bg-paper-2",
+                        "relative flex h-8 items-center whitespace-nowrap rounded-full px-3.5 text-[0.875rem] font-medium tracking-[-0.01em] transition-colors duration-200",
+                        on ? "bg-ink text-paper" : "text-ink-2 hover:bg-paper-2 hover:text-ink",
                       )}
                     >
                       <Scramble text={t(item.key)} />
@@ -120,19 +120,19 @@ export function Header() {
               }}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              className="relative grid h-10 w-11 place-items-center bg-paper-2 md:h-8 md:w-10 lg:hidden"
+              className="relative grid size-11 place-items-center rounded-full bg-ink text-paper md:size-9 lg:hidden"
               aria-label={menuOpen ? t("close") : t("menu")}
             >
               <span className="relative block h-2.5 w-4" aria-hidden="true">
                 <span
                   className={cn(
-                    "absolute left-0 h-[1.5px] w-full bg-ink transition-transform duration-300",
+                    "absolute left-0 h-[1.5px] w-full bg-paper transition-transform duration-300",
                     menuOpen ? "top-1 rotate-45" : "top-0",
                   )}
                 />
                 <span
                   className={cn(
-                    "absolute left-0 h-[1.5px] w-full bg-ink transition-transform duration-300",
+                    "absolute left-0 h-[1.5px] w-full bg-paper transition-transform duration-300",
                     menuOpen ? "top-1 -rotate-45" : "top-2",
                   )}
                 />

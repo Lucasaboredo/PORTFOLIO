@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { profile } from "@/data/profile";
-import { MONO_ACCENT, MONO_PIXELS } from "@/components/layout/monogram";
+import { L_PATH, LS_VIEWBOX, S_PATH } from "@/components/layout/lsmark";
 
 export const alt = "Luca Saboredo — Software Developer";
 export const size = { width: 1200, height: 630 };
@@ -27,22 +27,10 @@ export default async function OpengraphImage({ params }: { params: Promise<{ loc
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 20, color: "#6F6F6C", letterSpacing: 2 }}>
-          <div style={{ display: "flex", position: "relative", width: 96, height: 96, border: "3px solid #DEDEDA", borderRadius: 14, background: "#fff" }}>
-            {[...MONO_PIXELS, MONO_ACCENT].map(([x, y], i) => (
-              <div
-                key={i}
-                style={{
-                  position: "absolute",
-                  left: 13 + x * 7.6,
-                  top: 19 + y * 7.6,
-                  width: 6.4,
-                  height: 6.4,
-                  borderRadius: 1,
-                  background: i === MONO_PIXELS.length ? "#FF5A1F" : "#171717",
-                }}
-              />
-            ))}
-          </div>
+          <svg width="140" height="96" viewBox={LS_VIEWBOX}>
+            <path d={L_PATH} fill="#111214" />
+            <path d={S_PATH} fill="#111214" />
+          </svg>
           <div style={{ display: "flex" }}>ARGENTINA</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>

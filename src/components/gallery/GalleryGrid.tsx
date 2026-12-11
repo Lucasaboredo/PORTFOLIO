@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useSound } from "@/components/audio/AudioProvider";
-import { cn, pad } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Lightbox, type LightboxImage } from "./Lightbox";
 
 /** Mosaico de fotos de una experiencia o proyecto. Cada foto abre el visor. */
@@ -54,9 +54,6 @@ export function GalleryGrid({ images, title }: { images: LightboxImage[]; title:
                     className="object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
                     style={{ objectPosition: img.position }}
                   />
-                  <span aria-hidden="true" className="mono absolute left-2 top-2 bg-card/90 px-1.5 py-0.5 text-ink opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                    {pad(i + 1)}
-                  </span>
                 </span>
               </button>
             </li>

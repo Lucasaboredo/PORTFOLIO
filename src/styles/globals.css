@@ -1,39 +1,106 @@
+/* Hallmark · redesign: full · theme: custom · idea: "una bitácora de misiones: los hackathons, sus puestos y sus fotos son la portada; una ruta se dibuja al scrollear por las misiones" · vibe: "técnico, deportivo, con pulso de competencia" · paper: light cool #f2f2ee · night band #111214 · accent: naranja señal #ff5a1f (marca) · faces: Archivo (eje wdth: expandida 800 para titulares, normal para texto) + IBM Plex Mono solo para cifras · hero: titular expandido + palmarés con los puestos reales · posture: light/grotesk-expanded/warm */
+/* Crítica: antes era papel crema + etiquetas mono en mayúsculas espaciadas + cajas negras: la plantilla "portfolio de dev". Ahora: tipografía expandida, banda nocturna para las misiones, el naranja ocupa superficies enteras y no viñetas. */
+/* Hallmark · answered 18: la banda se pausa al pasar, al enfocar y al tocar (data-paused, Ribbon.tsx) · answered 41: accent-ink es para texto sobre papel (4.6:1), nunca sobre el acento */
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/* Design tokens — archivo editorial claro                              */
+/* Design tokens — bitácora de misiones                                 */
 /* ------------------------------------------------------------------ */
 @theme {
-  /* Blanco cálido + tinta casi negra. Un único acento: naranja señal. */
-  --color-paper: #faf9f6;
-  --color-paper-2: #f0eee8;
-  --color-card: #ffffff;
-  --color-ink: #0e0e0d;
-  --color-ink-2: #34332f;
-  --color-muted: #6c6a64;
-  --color-faint: #a6a39b;
-  --color-line: #e6e3dc;
-  --color-line-strong: #d2cec4;
+  /* Gris claro neutro (no crema) + tinta azulada. Un único acento, usado en superficies: naranja señal. */
+  --color-paper: #f2f2ee;
+  --color-paper-2: #e6e6e0;
+  --color-card: #fbfbf9;
+  --color-ink: #111214;
+  --color-ink-2: #2d2f34;
+  --color-muted: #62656c;
+  --color-faint: #9b9ea5;
+  --color-line: #dadad3;
+  --color-line-strong: #c3c3ba;
   --color-accent: #ff5a1f;
-  --color-accent-ink: #d9410a;
-  --color-accent-soft: #ff5a1f1a;
-  --color-highlight: #ffe9df;
+  --color-accent-ink: #c4380a;
+  --color-accent-soft: #ff5a1f1f;
+  --color-highlight: #ffe4d8;
+  --color-ok: #1f9d55;
+  --color-sky: #38bdf8;
+  /* Colores de marca de las instituciones emisoras (solo en sus marcas). */
+  --color-cisco: #049fd9;
+  --color-santander: #ec0000;
+  /* Marco de celular: canto de titanio y vidrio negro. */
+  --color-phone-rim: #8d8a84;
+  --color-phone-rim-hi: #d9d6cf;
+  --color-phone-rim-lo: #5b5853;
+  --color-phone-glass: #0b0b0c;
+  --color-night: #111214;
+  --color-night-2: #1b1d21;
+  --color-night-3: #1f2125;
+  --color-night-ink: #efefea;
+  --color-night-ink-2: #cfd0cc;
+  --color-night-muted: #9a9da4;
+  --color-night-faint: #6c6f76;
+  --color-night-line: #2a2d32;
+  --color-night-line-strong: #3b3e45;
+  --color-signal: #ff5a1f;
+  --color-signal-2: #f04d12;
+  --color-signal-ink-2: #2b1308;
+  --color-signal-muted: #5a2009;
+  --color-signal-line: #e0480f;
+  --color-signal-line-strong: #c93d0a;
 
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  --shadow-photo: 0 1px 2px rgb(23 23 23 / 0.06), 0 8px 24px -12px rgb(23 23 23 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(23 23 23 / 0.06), 0 22px 40px -18px rgb(23 23 23 / 0.28);
+  --shadow-photo: 0 1px 2px rgb(17 18 20 / 0.06), 0 8px 24px -12px rgb(17 18 20 / 0.2);
+  --shadow-lift: 0 2px 4px rgb(17 18 20 / 0.06), 0 22px 40px -18px rgb(17 18 20 / 0.3);
+}
+
+/*
+ * Banda nocturna: redefine los mismos tokens, así cualquier componente
+ * (text-ink, bg-paper-2, border-line…) se invierte solo dentro de ella.
+ */
+.theme-night {
+  --color-paper: var(--color-night);
+  --color-paper-2: var(--color-night-3);
+  --color-card: var(--color-night-2);
+  --color-ink: var(--color-night-ink);
+  --color-ink-2: var(--color-night-ink-2);
+  --color-muted: var(--color-night-muted);
+  --color-faint: var(--color-night-faint);
+  --color-line: var(--color-night-line);
+  --color-line-strong: var(--color-night-line-strong);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Superficie naranja: el acento como plano, con tinta encima. */
+.theme-signal {
+  --color-paper: var(--color-signal);
+  --color-paper-2: var(--color-signal-2);
+  --color-ink: var(--color-night);
+  --color-ink-2: var(--color-signal-ink-2);
+  --color-muted: var(--color-signal-muted);
+  --color-line: var(--color-signal-line);
+  --color-line-strong: var(--color-signal-line-strong);
+  --color-accent: var(--color-night);
+  --color-accent-ink: var(--color-night);
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 
 /* ------------------------------------------------------------------ */
 /* Base                                                                */
 /* ------------------------------------------------------------------ */
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
   html {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -44,11 +111,11 @@
   }
   body {
     font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv11";
+    font-variation-settings: "wdth" 100;
   }
   ::selection {
     background: var(--color-accent);
-    color: #fff;
+    color: var(--color-card);
   }
   :focus-visible {
     outline: 2px solid var(--color-accent);
@@ -65,7 +132,7 @@
 /* ------------------------------------------------------------------ */
 @utility wrap {
   width: 100%;
-  max-width: 1180px;
+  max-width: 1320px;
   margin-inline: auto;
   /* En horizontal, el contenido no queda debajo del notch. */
   padding-left: max(1.25rem, env(safe-area-inset-left));
@@ -78,18 +145,28 @@
 
 /* Etiqueta técnica en monoespaciada: fechas, numeraciones, ubicaciones. */
 @utility mono {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cifras y fechas: monoespaciada, solo para números que se comparan. */
+@utility readout {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.4;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Frase editorial en serif. */
 @utility serif {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.005em;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 /* Enlace: un resaltado de color se "pinta" detrás del texto al pasar (sin líneas). */
@@ -131,10 +208,24 @@
 
 /* Titular contundente: grande, apretado, con peso. */
 @utility display {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.055em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variation-settings: "wdth" 118;
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* Titular expandido al máximo, para cifras y palabras sueltas enormes. */
+@utility display-wide {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-variation-settings: "wdth" 125;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 /* Etiqueta técnica con borde fino (ubicación, estado, stack). */
@@ -142,12 +233,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.3rem 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   background: var(--color-paper-2);
   color: var(--color-ink);
 }
@@ -171,7 +262,7 @@
 
 /* Puntos de cuadrícula muy sutiles (papel milimetrado). */
 @utility dot-grid {
-  background-image: radial-gradient(rgb(23 23 23 / 0.09) 1px, transparent 1px);
+  background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 9%, transparent) 1px, transparent 1px);
   background-size: 14px 14px;
 }
 
@@ -442,4 +533,66 @@ html[data-overlay] .ask-launcher {
 .deco-launch { animation: deco-launch 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .drone-fly, .drone-prop, .drone-led, .deco-float, .deco-pulse, .deco-launch { animation: none; }
+}
+
+/* Marca LS del pie: destello del corte y salto de la S por la diagonal. */
+@keyframes ls-flash {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0.0; }
+}
+@keyframes ls-kick {
+  0% { translate: 0 0; }
+  35% { translate: 46px -42px; }
+  100% { translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-seen] path, [data-seen] g { animation: none !important; transition: none !important; }
+}
+
+
+
+/* Transiciones de las páginas de detalle (View Transitions de React). */
+::view-transition-old(.case-out) {
+  animation: 160ms ease-in both vt-fade reverse;
+}
+::view-transition-new(.case-in) {
+  animation:
+    260ms ease-out 120ms both vt-fade,
+    520ms var(--ease-out-expo) both vt-rise;
+}
+::view-transition-old(.nav-forward) {
+  --vt-offset: -60px;
+  animation: 160ms ease-in both vt-fade reverse, 420ms ease-in-out both vt-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --vt-offset: 60px;
+  animation: 240ms ease-out 140ms both vt-fade, 420ms ease-in-out both vt-slide;
+}
+::view-transition-old(.nav-back) {
+  --vt-offset: 60px;
+  animation: 160ms ease-in both vt-fade reverse, 420ms ease-in-out both vt-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --vt-offset: -60px;
+  animation: 240ms ease-out 140ms both vt-fade, 420ms ease-in-out both vt-slide;
+}
+@keyframes vt-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes vt-rise {
+  from { translate: 0 24px; }
+  to { translate: 0 0; }
+}
+@keyframes vt-slide {
+  from { translate: var(--vt-offset); }
+  to { translate: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
 }

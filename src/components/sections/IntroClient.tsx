@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, type AnchorHTMLAttributes, type ReactNode } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { useState, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { useSound } from "@/components/audio/AudioProvider";
 import { useEggs } from "@/components/eggs/EggsProvider";
 import type { ImageAsset } from "@/types";
+import { RotateCw } from "lucide-react";
+import { CHAT_OPEN_EVENT } from "@/lib/chat/shared";
 
 /** Enlace externo con sonido de hover/click. */
 export function SoundLink({
@@ -51,99 +52,77 @@ export function LocationPing({ label, message }: { label: string; message: strin
   );
 }
 
-const EASE = "duration-500 ease-[var(--ease-out-expo)] motion-reduce:transition-none";
-
-/** Esquina de visor (como el encuadre de una cámara) que aparece al interactuar con la foto. */
-const CORNERS = [
-  "-left-3 -top-3 border-l-2 border-t-2 group-hover:-translate-x-1.5 group-hover:-translate-y-1.5",
-  "-right-3 -top-3 border-r-2 border-t-2 group-hover:translate-x-1.5 group-hover:-translate-y-1.5",
-  "-bottom-3 -left-3 border-b-2 border-l-2 group-hover:-translate-x-1.5 group-hover:translate-y-1.5",
-  "-bottom-3 -right-3 border-b-2 border-r-2 group-hover:translate-x-1.5 group-hover:translate-y-1.5",
-];
-
 /**
- * Fotografía de la presentación, apilada sobre dos «copias» como un mazo de fotos.
- * Al pasar el cursor (o tocarla) el mazo se abre en abanico, la foto se inclina
- * hacia el puntero con un brillo que lo sigue, aparece un encuadre de visor y
- * una mano saluda desde la esquina.
+ * Foto de la presentación como una carta: al tocarla (o hacer clic, o Enter) se da
+ * vuelta y del otro lado aparece Luca ilustrado, el de Ask Luca, saludando, con un
+ * acceso al chat. Al tocarla otra vez vuelve a la foto. Sin efectos al pasar el cursor.
  */
-export function IntroPhoto({ photo }: { photo: ImageAsset }) {
-  const ref = useRef<HTMLDivElement>(null);
+export function IntroPhoto({ photo, flipLabel, askLabel }: { photo: ImageAsset; flipLabel: string; askLabel: string }) {
   const { play } = useSound();
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const rx = useSpring(useTransform(my, [-0.5, 0.5], [7, -7]), { stiffness: 140, damping: 16 });
-  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-9, 9]), { stiffness: 140, damping: 16 });
-  const glare = useTransform(
-    [mx, my],
-    ([x, y]: number[]) => `radial-gradient(circle at ${(x + 0.5) * 100}% ${(y + 0.5) * 100}%, rgb(255 255 255 / 0.35), transparent 55%)`,
-  );
+  const [flipped, setFlipped] = useState(false);
+  // Una vez vista, la animación queda montada (para que el giro de vuelta no la corte).
+  const [seen, setSeen] = useState(false);
+  const flip = () => {
+    play(flipped ? "click" : "open");
+    setSeen(true);
+    setFlipped((v) => !v);
+  };
 
   return (
-    <figure
-      className="group relative mx-auto max-w-[22rem] md:mr-0"
-      onPointerEnter={(e) => {
-        if (e.pointerType === "mouse") play("hover");
-      }}
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse" || !ref.current) return;
-        const r = ref.current.getBoundingClientRect();
-        mx.set((e.clientX - r.left) / r.width - 0.5);
-        my.set((e.clientY - r.top) / r.height - 0.5);
-      }}
-      onPointerLeave={() => {
-        mx.set(0);
-        my.set(0);
-      }}
-      style={{ perspective: 900 }}
-    >
-      <div className="anim-develop relative">
-        {/* Mazo: dos copias detrás que se abren en abanico. */}
-        <span
-          aria-hidden="true"
-          className={`absolute inset-0 rotate-[-2.5deg] border border-line-strong bg-paper-2 transition-[rotate,translate] ${EASE} group-hover:-translate-x-5 group-hover:translate-y-2 group-hover:rotate-[-9deg] group-active:-translate-x-5 group-active:rotate-[-9deg]`}
-        />
-        <span
-          aria-hidden="true"
-          className={`absolute inset-0 rotate-[1.5deg] border border-line-strong bg-paper transition-[rotate,translate] delay-75 ${EASE} group-hover:translate-x-5 group-hover:-translate-y-1 group-hover:rotate-[7deg] group-active:translate-x-5 group-active:rotate-[7deg]`}
-        />
-
-        <motion.div ref={ref} style={{ rotateX: rx, rotateY: ry }} className="window relative">
-          <div className="relative aspect-[4/5] overflow-hidden bg-paper-2">
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              fill
-              priority
-              sizes="(min-width: 768px) 352px, 90vw"
-              quality={85}
-              className="object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.05] group-active:scale-[1.05] motion-reduce:transition-none"
-              style={{ objectPosition: photo.position }}
-            />
-            <motion.span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-0 mix-blend-soft-light transition-opacity duration-300 group-hover:opacity-100"
-              style={{ background: glare }}
-            />
-          </div>
-        </motion.div>
-
-        {/* Encuadre de visor. */}
-        {CORNERS.map((c) => (
-          <span
-            key={c}
-            aria-hidden="true"
-            className={`pointer-events-none absolute size-6 border-ink opacity-0 transition-[opacity,translate] ${EASE} group-hover:opacity-100 group-active:opacity-100 ${c}`}
-          />
-        ))}
-
-        {/* Saludo. */}
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute -bottom-5 -left-5 grid size-12 translate-y-3 scale-75 place-items-center bg-ink text-2xl opacity-0 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)] transition-[opacity,translate,scale] delay-100 ${EASE} group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-active:translate-y-0 group-active:scale-100 group-active:opacity-100`}
+    <figure className="anim-develop relative mx-auto w-full max-w-[24rem] md:mr-0 [perspective:1200px]">
+      <div
+        className={`relative aspect-[4/5] transition-transform duration-700 ease-[var(--ease-pop)] [transform-style:preserve-3d] motion-reduce:transition-none ${flipped ? "[transform:rotateY(180deg)]" : ""}`}
+      >
+        {/* Frente: la foto. */}
+        <button
+          type="button"
+          onClick={flip}
+          aria-pressed={flipped}
+          aria-label={flipLabel}
+          className="absolute inset-0 overflow-hidden rounded-[24px] bg-paper-2 shadow-[var(--shadow-lift)] [backface-visibility:hidden] active:scale-[0.985]"
         >
-          <span className="hand-wave inline-block">👋</span>
-        </span>
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            fill
+            priority
+            sizes="(min-width: 768px) 384px, 90vw"
+            quality={85}
+            className="object-cover"
+            style={{ objectPosition: photo.position }}
+          />
+          <span aria-hidden="true" className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full bg-card/90 text-ink shadow-[var(--shadow-photo)] backdrop-blur-sm">
+            <RotateCw className="size-4" />
+          </span>
+        </button>
+
+        {/* Dorso: Luca ilustrado saluda. */}
+        <div
+          className="absolute inset-0 overflow-hidden rounded-[24px] bg-accent shadow-[var(--shadow-lift)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+          aria-hidden={!flipped}
+        >
+          <button type="button" onClick={flip} tabIndex={flipped ? 0 : -1} aria-label={flipLabel} className="absolute inset-0" />
+          {/* Luca ilustrado saludando (animación en bucle). Se carga recién al dar vuelta la foto. */}
+          <span
+            className={`pointer-events-none absolute -bottom-[2%] left-1/2 block aspect-[427/434] w-[94%] -translate-x-1/2 transition-transform delay-300 duration-700 ease-[var(--ease-pop)] ${flipped ? "translate-y-0" : "translate-y-[14%]"}`}
+          >
+            {(flipped || seen) && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src="/images/ask-luca/greeting-wave.webp" alt="" className="absolute inset-0 size-full" />
+            )}
+          </span>
+          <button
+            type="button"
+            tabIndex={flipped ? 0 : -1}
+            onClick={() => {
+              play("open");
+              window.dispatchEvent(new Event(CHAT_OPEN_EVENT));
+            }}
+            className="absolute left-4 top-4 flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-[0.9rem] font-medium text-paper transition-colors hover:bg-card hover:text-ink"
+          >
+            {askLabel}
+          </button>
+        </div>
       </div>
     </figure>
   );

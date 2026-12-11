@@ -31,23 +31,23 @@ export function Ribbon({ label }: { label: string }) {
           <span
             className={
               i < profile.intro.interests.length
-                ? "px-5 text-[1.05rem] font-medium tracking-[-0.02em] text-paper"
-                : "mono px-5 text-paper/70 transition-colors hover:text-paper"
+                ? "display px-5 text-[1.35rem] text-ink md:text-[1.6rem]"
+                : "px-5 text-[1rem] font-medium text-ink/70 transition-colors hover:text-ink"
             }
             onPointerEnter={() => play("tick", { pitch: 0.8 + (i % 6) * 0.08 })}
           >
             {w}
           </span>
-          <span className="mono text-accent" aria-hidden="true">/</span>
+          <span className="size-1.5 rotate-45 bg-ink" aria-hidden="true" />
         </li>
       ))}
     </ul>
   );
 
   return (
-    <section aria-label={label} className="bg-ink">
+    <section aria-label={label} className="theme-signal">
       <div
-        className="marquee relative overflow-hidden py-2.5"
+        className="marquee relative overflow-hidden py-4"
         data-paused={paused}
         onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}

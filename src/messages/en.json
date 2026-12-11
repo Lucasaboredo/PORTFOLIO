@@ -57,7 +57,9 @@
     "name": "I'm Luca.",
     "description": "Systems Analyst and Information Systems student. I develop software, build products and enjoy exploring new technologies.",
     "study": "Information Systems",
-    "askLuca": "Ask Luca"
+    "askLuca": "Ask Luca",
+    "record": "Track record",
+    "flip": "Flip the photo"
   },
   "experiences": {
     "label": "Experiences",
@@ -106,7 +108,8 @@
     "next": "Next experience",
     "posts": "LinkedIn posts",
     "sources": "Sources",
-    "verified": "Details verified against official sources"
+    "verified": "Details verified against official sources",
+    "prev": "Previous experience"
   },
   "projects": {
     "label": "Projects",
@@ -138,7 +141,13 @@
     "moreTitle": "All my projects on GitHub",
     "moreLead": "The rest of my projects, practice work and experiments live on GitHub.",
     "preview": "preview",
-    "leadTouch": "A short selection. Tap a row to see its preview and details."
+    "leadTouch": "A short selection. Tap a row to see its preview and details.",
+    "prev": "Previous project",
+    "contextTitle": "Context",
+    "solution": "The solution",
+    "builtWith": "Built with",
+    "photosFrom": "Photos from {title}",
+    "more": "More projects"
   },
   "about": {
     "label": "About",
@@ -171,8 +180,9 @@
     "stack": "Stack",
     "showAll": "Show all ({n})",
     "showLess": "Show less",
-    "stackHint": "Open the folders. Every file is a tool I use.",
-    "stackFiles": "{n} files"
+    "stackHint": "Hover a tool to see its file.",
+    "stackFiles": "{n} files",
+    "today": "today"
   },
   "tech": {
     "label": "Technologies",
@@ -202,7 +212,7 @@
     "end": "You reached the end of the journey. Thanks.",
     "endSub": "End of the archive — for now",
     "backToTop": "Back to top",
-    "playHint": "Play the logo: every block is a note.",
+    "playHint": "Tap the logo: it snaps together again, with sound.",
     "navLabel": "Site sections",
     "sections": "Sections",
     "elsewhere": "Elsewhere",
@@ -248,7 +258,11 @@
     },
     "credentialId": "Credential ID",
     "more": "Show all ({n})",
-    "less": "Show less"
+    "less": "Show less",
+    "badgeAlt": "{name} badge",
+    "copyId": "Copy the credential ID",
+    "copied": "ID copied",
+    "includes": "{n, plural, one {# included course} other {# included courses}}"
   },
   "sound": {
     "label": "Sound",
@@ -260,7 +274,9 @@
   "work": {
     "title": "Professional work",
     "lead": "Sites and stores for real brands, in production.",
-    "other": "Other work"
+    "other": "Other work",
+    "moreLead": "Want to see more work? It's all on my studio site:",
+    "moreSr": "(opens in a new tab)"
   },
   "chat": {
     "launcher": "Ask Luca",
@@ -307,6 +323,30 @@
       "upstream": "The answer was cut short by an error.",
       "blocked": "This answer was blocked for safety.",
       "network": "The connection dropped."
-    }
+    },
+    "launcherSub": "Ask me anything",
+    "scenes": {
+      "rally-2026": "This is where the drones flew",
+      "platanus-hack-2026": "Want to hear about this hackathon?",
+      "trama-2026": "Want to hear about Trama?",
+      "desafio-ciudadania": "Want to hear about the challenge?",
+      "proyectos": "Ask me about any of them",
+      "sobre-mi": "That's me",
+      "trayectoria": "Curious about what I study?",
+      "trabajo": "Want to hear about these sites?",
+      "contacto": "Write to me!"
+    },
+    "sceneQuestions": {
+      "rally-2026": "What did you build with the drone swarm at the Rally?",
+      "platanus-hack-2026": "What did you build at Platanus Hack?",
+      "trama-2026": "What did you do at Trama?",
+      "desafio-ciudadania": "What did you build for the CiudadanIA challenge?",
+      "proyectos": "Which project are you proudest of?",
+      "sobre-mi": "Tell me a bit about yourself",
+      "trayectoria": "What do you study and which certifications do you have?",
+      "trabajo": "Which sites did you build for clients?",
+      "contacto": "How can I get in touch?"
+    },
+    "logNotice": "Questions may be stored anonymously to improve the assistant."
   }
 }

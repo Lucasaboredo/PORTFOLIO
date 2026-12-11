@@ -56,7 +56,7 @@ export function DevNotes({ open, onClose }: { open: boolean; onClose: () => void
 
   const rows: [string, string][] = [
     [t("stackLabel"), "Next.js · React · TypeScript · Tailwind CSS · Motion · GSAP · Lenis"],
-    [t("typeLabel"), "Geist · Instrument Serif · IBM Plex Mono"],
+    [t("typeLabel"), "Archivo (wdth 100–125) · IBM Plex Mono"],
     [t("soundLabel"), t("soundValue")],
     [t("photosLabel"), t("photosValue")],
     [t("dataLabel"), "src/data/*.ts"],

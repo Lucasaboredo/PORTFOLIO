@@ -10,7 +10,7 @@ import { CHAT_OPEN_EVENT, type ChatLocale } from "@/lib/chat/shared";
 import { starterSuggestions } from "@/lib/chat/suggestions";
 import { ChatWindow } from "./ChatWindow";
 import { LucaAvatar } from "./LucaCharacter";
-import { SceneDeco, sceneMood, useLucaScene } from "./LucaScenes";
+import { SceneBubble, SceneDeco, sceneMood, useLucaScene } from "./LucaScenes";
 
 /**
  * Ask Luca: botón flotante + ventana del asistente.
@@ -115,18 +115,32 @@ export function ChatWidget() {
     <>
       <AnimatePresence>
         {!open && (
-          <motion.button
+          <motion.div
             key="launcher"
-            ref={launcherRef}
-            type="button"
-            onClick={show}
+            className="ask-launcher fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[70] flex flex-col items-end gap-2.5 sm:bottom-5 sm:right-5"
             // Entrada con un leve rebote.
             initial={reduce ? false : { opacity: 0, y: 28, scale: 0.85 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 420, damping: 14, mass: 0.8 } }}
             exit={reduce ? undefined : { opacity: 0, y: 12, transition: { duration: 0.2 } }}
+          >
+            {/* Reacción a la escena: al tocarla abre el chat con la pregunta. */}
+            <SceneBubble
+              key={scene ?? "none"}
+              scene={scene}
+              text={scene ? t(`scenes.${scene}`) : ""}
+              question={scene ? t(`sceneQuestions.${scene}`) : ""}
+              onAsk={(q) => {
+                show();
+                void chat.send(q);
+              }}
+            />
+          <motion.button
+            ref={launcherRef}
+            type="button"
+            onClick={show}
             aria-label={t("launcherLabel")}
             aria-haspopup="dialog"
-            className="ask-launcher group mono fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[70] flex size-14 items-center justify-center gap-2.5 rounded-full bg-ink text-paper shadow-[0_12px_28px_-14px_rgb(0_0_0/0.55)] transition-[translate,box-shadow,opacity] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-14px_rgb(0_0_0/0.6)] active:translate-y-0 sm:bottom-5 sm:right-5 sm:h-12 sm:w-auto sm:justify-start sm:pl-1.5 sm:pr-5"
+            className="group relative flex size-[3.75rem] items-center justify-center gap-3 rounded-full bg-ink text-paper shadow-[0_14px_30px_-14px_rgb(17_18_20/0.6)] ring-1 ring-paper/10 transition-[translate,box-shadow,opacity] duration-200 hover:-translate-y-0.5 hover:shadow-[0_20px_38px_-14px_rgb(17_18_20/0.65)] active:translate-y-0 active:scale-[0.97] sm:h-14 sm:w-auto sm:justify-start sm:pl-1.5 sm:pr-5"
           >
             <span className="relative shrink-0">
               <motion.span
@@ -135,15 +149,23 @@ export function ChatWidget() {
                 initial={reduce || !scene ? false : { y: 0 }}
                 animate={reduce || !scene ? undefined : { y: [0, -5, 0], transition: { duration: 0.4, ease: "easeOut" } }}
               >
-                <LucaAvatar mood={chat.pending ? "thinking" : (sceneMood(scene) ?? "neutral")} hoverHappy className="size-11 rounded-full sm:size-9" />
+                <LucaAvatar
+                  mood={chat.pending ? "thinking" : (sceneMood(scene) ?? "neutral")}
+                  hoverHappy
+                  className="size-12 rounded-full ring-2 ring-accent ring-offset-2 ring-offset-ink transition-transform duration-300 ease-[var(--ease-pop)] group-hover:-rotate-6 group-hover:scale-105 sm:size-11"
+                />
               </motion.span>
               {/* «En línea». */}
-              <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-ink bg-emerald-400" aria-hidden="true" />
+              <span className="absolute -bottom-0.5 -right-0.5 size-3.5 rounded-full border-[3px] border-ink bg-ok" aria-hidden="true" />
               <SceneDeco scene={scene} />
             </span>
             {/* En celulares el botón es solo el ícono, para no tapar contenido. */}
-            <span className="hidden sm:inline">{t("launcher")}</span>
+            <span className="hidden text-left leading-tight sm:block">
+              <span className="block text-[0.95rem] font-semibold tracking-[-0.01em]">{t("launcher")}</span>
+              <span className="block text-[0.75rem] text-paper/60">{t("launcherSub")}</span>
+            </span>
           </motion.button>
+          </motion.div>
         )}
       </AnimatePresence>
 

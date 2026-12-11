@@ -3,18 +3,17 @@ import { DecodeText } from "@/components/animations/DecodeText";
 import { cn } from "@/lib/utils";
 
 /**
- * Cabecera de sección: número de índice en mono, título grande y apretado
- * que se decodifica al entrar en pantalla, y una línea negra que la cierra.
+ * Cabecera de sección: título expandido y enorme a la izquierda (se decodifica
+ * al entrar en pantalla), y la bajada a la derecha,
+ * apoyada sobre la misma línea de base.
  */
 export function SectionHead({
-  index,
   title,
   lead,
   aside,
   className,
   titleId,
 }: {
-  index?: string;
   title: string;
   lead?: React.ReactNode;
   aside?: ReactNode;
@@ -22,24 +21,16 @@ export function SectionHead({
   titleId?: string;
 }) {
   return (
-    <header className={cn("mb-8 border-b border-line pb-4 md:mb-10", className)}>
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-        <div className="flex items-start gap-3 md:gap-5">
-          {index && (
-            <span className="mono mt-1.5 shrink-0 whitespace-nowrap text-accent md:mt-3" aria-hidden="true">
-              {index}&nbsp;—
-            </span>
-          )}
-          <DecodeText
-            as="h2"
-            text={title}
-            id={titleId}
-            className="display block text-[clamp(2.5rem,6.4vw,5.25rem)] text-ink"
-          />
-        </div>
-        {aside && <div className="pb-1.5 md:text-right">{aside}</div>}
+    <header className={cn("mb-10 grid grid-cols-1 gap-x-8 gap-y-4 md:mb-14 md:grid-cols-12 md:items-end", className)}>
+      <div className="flex min-w-0 flex-col items-start gap-3 md:col-span-8 md:flex-row md:gap-4">
+        <DecodeText as="h2" text={title} id={titleId} className="display block min-w-0 text-[clamp(2.3rem,9.8vw,6.25rem)] md:text-[clamp(2.6rem,7.2vw,6.25rem)] text-ink" />
       </div>
-      {lead && <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted md:ml-[4.6rem]">{lead}</p>}
+      {(lead || aside) && (
+        <div className="space-y-2 md:col-span-4 md:pb-2">
+          {lead && <p className="max-w-md text-[1rem] leading-relaxed text-muted [text-wrap:pretty] md:ml-auto md:text-right">{lead}</p>}
+          {aside && <div className="md:text-right">{aside}</div>}
+        </div>
+      )}
     </header>
   );
 }

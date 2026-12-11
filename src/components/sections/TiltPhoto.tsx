@@ -55,7 +55,7 @@ export function TiltPhoto({
           style={{ objectPosition: photo.position }}
         />
       </div>
-      {caption && <figcaption className="mono border-t border-line px-2.5 py-1.5 text-ink">{caption}</figcaption>}
+      {caption && <figcaption className="mono px-2.5 py-1.5 text-ink">{caption}</figcaption>}
     </motion.figure>
   );
 }

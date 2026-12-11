@@ -343,3 +343,80 @@ describe("POST /api/chat — límites y seguridad", () => {
     expect(JSON.stringify([...store.metrics])).not.toContain("ENJAMBRE");
   });
 });
+
+/* ------------------------------------------------------------------ */
+/* Registro de consultas (ask-luca:logs:*)                             */
+/* ------------------------------------------------------------------ */
+
+describe("POST /api/chat — registro de consultas", () => {
+  const SID = "123e4567-e89b-42d3-a456-426614174000";
+
+  it("guarda pregunta, respuesta, idioma, tiempos y tokens, sin IP ni la cookie", async () => {
+    const model = fakeModel();
+    await events(await run(request("¿Qué es ENJAMBRE?", { sid: SID, ip: "203.0.113.9" }), { stream: model.stream }));
+    expect(store.logs).toHaveLength(1);
+    const log = store.logs[0];
+    expect(log).toMatchObject({
+      status: "answered",
+      question: "¿Qué es ENJAMBRE?",
+      answer: "Respuesta de prueba.",
+      lang: "es",
+      pageLocale: "es",
+      turn: 1,
+      tokens: { prompt: 900, completion: 40, total: 940 },
+    });
+    expect(log.latencyMs).toBeGreaterThanOrEqual(0);
+    expect(log.firstTokenMs).toBeGreaterThanOrEqual(0);
+    expect(log.ts).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(log.session).toMatch(/^[0-9a-f]{16}$/);
+    const raw = JSON.stringify(log);
+    expect(raw).not.toContain("203.0.113.9");
+    expect(raw).not.toContain(SID);
+  });
+
+  it("agrupa por sesión anónima: la misma cookie da el mismo identificador", async () => {
+    const model = fakeModel();
+    await events(await run(request("¿Qué es ENJAMBRE?", { sid: SID }), { stream: model.stream }));
+    await events(await run(request("Hola", { sid: SID }), { stream: model.stream }));
+    expect(store.logs[0].session).toBe(store.logs[1].session);
+  });
+
+  it("registra también las consultas rechazadas por estar fuera de contexto", async () => {
+    await events(await run(request("¿Cuál es la capital de Francia?")));
+    expect(store.logs[0]).toMatchObject({ status: "rejected", question: "¿Cuál es la capital de Francia?" });
+    expect(store.logs[0].answer).toContain("Estoy diseñado para responder");
+  });
+
+  it("enmascara emails y teléfonos que escriba el visitante", async () => {
+    await events(await run(request("Soy ana@example.com, mi cel es +54 9 11 5555 1234. ¿Cuál es la capital de Francia?")));
+    const q = store.logs[0].question;
+    expect(q).toContain("[email]");
+    expect(q).toContain("[número]");
+    expect(q).not.toContain("ana@example.com");
+    expect(q).not.toContain("5555");
+  });
+
+  it("un error al guardar el registro no interrumpe el chat", async () => {
+    const model = fakeModel();
+    const broken = Object.assign(new MemoryStore(), { log: () => Promise.reject(new Error("redis down")) });
+    const ev = await events(await handleChat(request("¿Qué es ENJAMBRE?"), { config: config(), store: broken, stream: model.stream }));
+    expect(textOf(ev)).toBe("Respuesta de prueba.");
+    expect(ev.at(-1)).toEqual({ type: "done" });
+  });
+
+  it("registra los errores del modelo con su código", async () => {
+    const model = fakeModel([], { error: new Error("boom") });
+    await run(request("¿Qué es ENJAMBRE?"), { stream: model.stream });
+    expect(store.logs[0]).toMatchObject({ status: "error", error: "upstream" });
+  });
+
+  it("se puede apagar con CHAT_LOG_ENABLED=false y respeta el máximo de registros", async () => {
+    const model = fakeModel();
+    await events(await run(request("¿Qué es ENJAMBRE?"), { stream: model.stream, config: config({ CHAT_LOG_ENABLED: "false" }) }));
+    expect(store.logs).toHaveLength(0);
+    const cfg = config({ CHAT_LOG_RETENTION_DAYS: "30", CHAT_LOG_MAX_ENTRIES: "100" });
+    expect(cfg.logRetentionDays).toBe(30);
+    expect(cfg.logMaxEntries).toBe(100);
+    expect(config().logRetentionDays).toBe(90);
+  });
+});

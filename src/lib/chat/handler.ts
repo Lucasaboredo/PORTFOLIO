@@ -11,6 +11,7 @@ import { buildSystemPrompt, PROMPT_CANARY } from "./system-prompt";
 import { getChatStore, today, type ChatStore } from "./rate-limit";
 import { chatRequestSchema, MAX_BODY_BYTES, trimHistory } from "./validation";
 import { nextSuggestions } from "./suggestions";
+import { cleanText, type ChatLogEntry, type ChatLogStatus } from "./chat-log";
 import {
   CHAT_HEADER,
   type ChatHttpError,
@@ -160,9 +161,31 @@ function cannedResponse(intent: ChatIntent, text: string, links: ChatLink[], sug
 
 const secondsUntil = (ms: number, now: number) => Math.max(1, Math.ceil((ms - now) / 1000));
 
+/** Sesión anónima para el registro: un hash propio, distinto del usado en el rate limiting. */
+const logSession = (sid: string) => createHash("sha256").update(`ask-luca:log:${sid}`).digest("hex").slice(0, 16);
+
+/** Espera el registro como mucho 1,5 s: nunca demora ni rompe el chat. */
+async function safeLog(store: ChatStore, entry: ChatLogEntry, config: ChatConfig) {
+  if (!config.logEnabled) return;
+  try {
+    await Promise.race([
+      store.log(entry, {
+        retentionDays: config.logRetentionDays,
+        maxEntries: config.logMaxEntries,
+        maxPerDay: 1000,
+        maxPerSession: 100,
+      }),
+      new Promise((resolve) => setTimeout(resolve, 1500)),
+    ]);
+  } catch {
+    /* el registro es opcional */
+  }
+}
+
 export async function handleChat(req: Request, deps: ChatDeps = {}): Promise<Response> {
   const config = deps.config ?? getChatConfig();
   const now = deps.now ?? (() => new Date());
+  const startedAt = Date.now();
 
   if (!config.enabled) return json(503, { error: "disabled" });
   if (!config.groqApiKey) return json(503, { error: "not_configured" });
@@ -240,11 +263,27 @@ export async function handleChat(req: Request, deps: ChatDeps = {}): Promise<Res
     const first = retrieve(question, records);
     const guard = classify({ message: question, history, retrievalScore: first.topScore, entities: getEntityTerms() });
 
+    // Registro de la consulta (sin IP ni datos personales).
+    const at = now();
+    const logBase = {
+      id: randomUUID(),
+      ts: at.toISOString(),
+      day: today(at),
+      session: logSession(sid),
+      lang,
+      pageLocale: body.locale,
+      turn: asked.length,
+      question: cleanText(question, "question"),
+    };
+    const record = (status: ChatLogStatus, intent: string, answer: string, extra: Partial<ChatLogEntry> = {}) =>
+      safeLog(store!, { ...logBase, status, intent, answer: cleanText(answer, "answer"), latencyMs: Date.now() - startedAt, ...extra }, config);
+
     if (!guard.allowed) {
       await store.metric(day, { [`canned_${guard.intent}`]: 1 });
       const intent = guard.intent as Exclude<ChatIntent, "related" | "follow_up">;
       const text = intent === "greeting" && isThanks(question) ? CANNED.thanks[lang] : CANNED[intent][lang];
       const links = intent === "private" || intent === "injection" ? contactLinks() : [];
+      await record(intent === "greeting" ? "answered" : "rejected", intent, text);
       return cannedResponse(guard.intent, text, links, nextSuggestions(lang, [], asked), headers);
     }
 
@@ -252,6 +291,7 @@ export async function handleChat(req: Request, deps: ChatDeps = {}): Promise<Res
     const retrieval = guard.intent === "follow_up" && previousUser ? retrieve(question, records, { context: previousUser }) : first;
     if (retrieval.results.length === 0) {
       await store.metric(day, { canned_unknown: 1 });
+      await record("no_context", guard.intent, CANNED.unknown[lang]);
       return cannedResponse(guard.intent, CANNED.unknown[lang], contactLinks(), nextSuggestions(lang, [], asked), headers);
     }
 
@@ -287,6 +327,8 @@ export async function handleChat(req: Request, deps: ChatDeps = {}): Promise<Res
       clearTimeout(timer);
       req.signal?.removeEventListener("abort", onClientAbort);
       await store.metric(day, { model_errors: 1 });
+      const code = err instanceof Groq.RateLimitError ? "busy" : timedOut || err instanceof Groq.APIConnectionTimeoutError ? "timeout" : "upstream";
+      await record("error", guard.intent, "", { error: code, model: config.model });
       if (err instanceof Groq.RateLimitError) {
         const ra = Number(err.headers?.get("retry-after")) || 30;
         return json(429, { error: "busy", retryAfter: ra }, { "retry-after": String(ra) });
@@ -309,6 +351,8 @@ export async function handleChat(req: Request, deps: ChatDeps = {}): Promise<Res
     async function* events(): AsyncGenerator<ChatStreamEvent> {
       yield { type: "meta", intent: guard.intent, links, suggestions };
       let emitted = 0;
+      let answer = "";
+      let firstTokenMs: number | undefined;
       let usage: { prompt: number; completion: number } | undefined;
       let failure: ChatStreamErrorCode | undefined;
       try {
@@ -317,16 +361,22 @@ export async function handleChat(req: Request, deps: ChatDeps = {}): Promise<Res
           if (!chunk.text) continue;
           const text = sanitizer.push(chunk.text);
           if (text) {
+            firstTokenMs ??= Date.now() - startedAt;
             emitted += text.length;
+            answer += text;
             yield { type: "delta", text };
           }
         }
         const rest = sanitizer.flush();
         if (rest) {
           emitted += rest.length;
+          answer += rest;
           yield { type: "delta", text: rest };
         }
-        if (emitted === 0) yield { type: "delta", text: CANNED.unknown[lang] };
+        if (emitted === 0) {
+          answer = CANNED.unknown[lang];
+          yield { type: "delta", text: answer };
+        }
       } catch (err) {
         if (err instanceof LeakDetectedError) failure = "blocked";
         else if (timedOut) failure = "timeout";
@@ -339,8 +389,17 @@ export async function handleChat(req: Request, deps: ChatDeps = {}): Promise<Res
           completion_tokens: usage?.completion ?? 0,
           ...(failure ? { [`stream_${failure}`]: 1 } : {}),
         });
+        // Si el visitante cortó la respuesta, el stream ya no sigue: se registra acá.
+        if (failure === "interrupted") await record("error", guard.intent, answer, { error: failure, model: config.model, firstTokenMs });
       }
       yield failure ? { type: "error", code: failure } : { type: "done" };
+      // Se registra después de avisar el final: no demora la respuesta.
+      if (failure !== "interrupted") await record(failure ? "error" : "answered", guard.intent, answer, {
+        model: config.model,
+        firstTokenMs,
+        ...(failure ? { error: failure } : {}),
+        ...(usage ? { tokens: { prompt: usage.prompt, completion: usage.completion, total: usage.prompt + usage.completion } } : {}),
+      });
     }
 
     return new Response(ndjson(events(), () => controller.abort()), { status: 200, headers: streamHeaders(headers) });
