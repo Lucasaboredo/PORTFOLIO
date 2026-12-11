@@ -51,9 +51,11 @@ export const experiences: Experience[] = [
       ],
     },
     participation: {
-      es: "Mi participación se centra en el equipo de Drones y Telemetría.",
-      en: "My work is focused on the Drones & Telemetry team.",
+      es: "En Drones y Telemetría, con Feli y Colo pusimos en marcha el primer dron simulado. Además, presenté la propuesta. Lo que salió de esas 28 horas, incluido el primer puesto, fue trabajo de todo LOISIS.",
+      en: "On Drones & Telemetry, Feli, Colo and I got the first simulated drone up and running. I also pitched the proposal. What came out of those 28 hours, first place included, was the whole LOISIS team's work.",
     },
+    // La foto del pitch acompaña la participación en el detalle (y sale de la galería).
+    participationPhoto: "02-presentacion.jpg",
     technologies: ["PX4", "Gazebo", "MAVSDK", "MAVLink", "Python"],
     recognitions: [
       {
@@ -115,7 +117,11 @@ export const experiences: Experience[] = [
           es: "Luca presenta ENJAMBRE con un micrófono junto a su equipo y una diapositiva sobre coordinación ante emergencias",
           en: "Luca pitches ENJAMBRE with a microphone next to his team and a slide about emergency coordination",
         },
-        caption: { es: "Presentando ENJAMBRE.", en: "Pitching ENJAMBRE." },
+        // Lo que dice la diapositiva (n.º 11): el impacto económico y organizacional.
+        caption: {
+          es: "Explicando el impacto: menos inspecciones repetidas y la información de rescate en un solo lugar.",
+          en: "Walking through the impact: fewer repeated inspections and rescue information in one place.",
+        },
         // Luca, con el micrófono, está a la derecha: en los encuadres angostos se prioriza su cara.
         position: "90% 38%",
       },
@@ -180,8 +186,8 @@ export const experiences: Experience[] = [
       ],
     },
     participation: {
-      es: "Trabajé principalmente en el backend, la integración de servicios, la base de datos y las funcionalidades de inteligencia artificial.",
-      en: "I worked mainly on the backend, service integration, the database and the AI features.",
+      es: "Entre los cinco armamos Know A Human en 36 horas. Mi parte fue el backend: la base de datos, la integración de servicios y las funciones de inteligencia artificial.",
+      en: "The five of us built Know A Human in 36 hours. My part was the backend: the database, service integration and the AI features.",
     },
     technologies: ["TypeScript", "Node.js", "Express", "Supabase", "PostgreSQL", "React", "Agentes de IA"],
     links: [
@@ -334,6 +340,10 @@ export const experiences: Experience[] = [
       },
       "08-pizarra.jpg": {
         alt: { es: "El equipo de Electrolive definiendo los datos de la app en la pizarra durante el bootcamp", en: "The Electrolive team mapping the app's data on the whiteboard during the bootcamp" },
+        caption: {
+          es: "Con el equipo de Electrolive, definiendo en la pizarra los datos de la app.",
+          en: "With the Electrolive team, mapping the app's data on the whiteboard.",
+        },
       },
       "01-trama.jpg": {
         alt: {

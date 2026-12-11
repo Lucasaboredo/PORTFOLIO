@@ -172,6 +172,8 @@ export interface Experience {
   summary: Localized;
   story: LocalizedList;
   participation: Localized;
+  /** Foto (nombre de archivo) que acompaña la participación en el detalle; sale de la galería. */
+  participationPhoto?: string;
   technologies?: string[];
   recognitions?: Recognition[];
   /** Repositorio, demo, sitio oficial, prensa… (uno por tipo, salvo prensa). */

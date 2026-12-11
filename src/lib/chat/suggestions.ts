@@ -17,6 +17,7 @@ export const STARTER_SUGGESTIONS: Suggestion[] = [
   { id: "awards", es: "¿Qué competencias ganó?", en: "What competitions has he won?" },
   { id: "current", es: "¿En qué está trabajando actualmente?", en: "What is he currently working on?" },
   { id: "enjambre", es: "¿Qué es ENJAMBRE?", en: "What is ENJAMBRE?" },
+  { id: "enjambre-role", es: "¿Qué hiciste vos en ENJAMBRE?", en: "What did you do on ENJAMBRE?" },
   { id: "platanus", es: "¿Qué hizo en Platanus Hack?", en: "What did he do at Platanus Hack?" },
   { id: "tech", es: "¿Qué tecnologías utiliza?", en: "What technologies does he use?" },
   { id: "ai", es: "¿Tiene experiencia con inteligencia artificial?", en: "Does he have experience with AI?" },
@@ -30,11 +31,11 @@ export const STARTER_SUGGESTIONS: Suggestion[] = [
 
 /** Sugerencias que siguen a cada tema (por id de registro o categoría). */
 const FOLLOW_UPS: Record<string, string[]> = {
-  "experience:rally-2026": ["enjambre-tech", "awards", "current"],
+  "experience:rally-2026": ["enjambre-role", "enjambre-tech", "awards"],
   "experience:platanus-hack-2026": ["kah-tech", "awards", "ai"],
   "experience:desafio-ciudadania": ["stugo", "mobile", "awards"],
   "experience:trama-2026": ["electrolive", "awards", "work"],
-  "project:enjambre": ["enjambre-tech", "rally", "current"],
+  "project:enjambre": ["enjambre-role", "enjambre-tech", "rally"],
   "project:know-a-human": ["platanus", "kah-tech", "ai"],
   "project:stugo": ["desafio", "mobile", "ai"],
   "project:satellite-tracker": ["mobile", "tech", "github"],
@@ -74,12 +75,12 @@ const norm = (s: string) =>
     .replace(/[̀-ͯ¿?¡!]/g, "")
     .trim();
 
-/** Sugerencias iniciales: 4, con algo de variedad entre visitas. */
+/** Sugerencias iniciales: 4 (tres fijas y una que varía entre visitas). */
 export function starterSuggestions(locale: ChatLocale, seed = Math.random()): string[] {
-  const fixed = ["who", "awards"];
+  const fixed = ["who", "enjambre-role", "awards"];
   const pool = STARTER_SUGGESTIONS.filter((s) => !fixed.includes(s.id));
   const start = Math.floor(seed * pool.length);
-  const picks = [...fixed.map((id) => ALL.get(id)!), pool[start % pool.length], pool[(start + 3) % pool.length]];
+  const picks = [...fixed.map((id) => ALL.get(id)!), pool[start % pool.length]];
   return picks.map((s) => s[locale]);
 }
 

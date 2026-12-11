@@ -42,18 +42,21 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;
 }
 
-/** Scroll suave a un id (usa Lenis si está activo). */
+/**
+ * Scroll suave a un id (usa Lenis si está activo). Con `instant` salta sin
+ * animar: lo usa el menú mobile, que tapa la página mientras se cierra.
+ */
 export function useScrollTo() {
   const lenis = useLenis();
-  return (id: string) => {
+  return (id: string, { instant = false }: { instant?: boolean } = {}) => {
     const el = id === "top" ? document.body : document.getElementById(id);
     if (!el) return false;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (lenis) {
-      lenis.scrollTo(id === "top" ? 0 : el, { offset: -72, duration: 1.4 });
+      lenis.scrollTo(id === "top" ? 0 : el, { offset: -72, duration: 1.4, immediate: instant });
     } else {
       const top = id === "top" ? 0 : el.getBoundingClientRect().top + window.scrollY - 72;
-      window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+      window.scrollTo({ top, behavior: reduce || instant ? "instant" : "smooth" });
     }
     return true;
   };

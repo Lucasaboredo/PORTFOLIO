@@ -219,7 +219,7 @@ function experienceRecords(locale: ChatLocale): KnowledgeRecord[] {
           line(es ? "Integrantes" : "Members", members),
           l(e.summary, locale),
           ...ll(e.story, locale),
-          line(es ? "Participación de Luca" : "Luca's role", l(e.participation, locale)),
+          line(es ? "Participación de Luca, en sus palabras" : "Luca's role, in his own words", l(e.participation, locale)),
           line(es ? "Tecnologías" : "Technologies", techs(e.technologies, locale)),
           line(es ? "Reconocimientos" : "Recognitions", recognitions),
           line(es ? "Estado" : "Status", e.statusNote ? l(e.statusNote, locale) : e.status === "ongoing" ? (es ? "en curso" : "ongoing") : ""),

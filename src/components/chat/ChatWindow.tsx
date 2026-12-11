@@ -61,8 +61,22 @@ export function ChatWindow(p: Props) {
     if (el && stickRef.current) el.scrollTop = el.scrollHeight;
   }, [p.messages, p.failure]);
 
+  // Con mouse y teclado físico el campo queda listo para escribir. En pantallas
+  // táctiles no: el chat se abre entero y el teclado aparece recién al tocar el campo.
   useEffect(() => {
-    if (!p.minimized) inputRef.current?.focus({ preventScroll: true });
+    if (p.minimized || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    inputRef.current?.focus({ preventScroll: true });
+  }, [p.minimized]);
+
+  // Cuando el teclado achica el chat, el último mensaje sigue a la vista.
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      if (stickRef.current) el.scrollTop = el.scrollHeight;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
   }, [p.minimized]);
 
   // Textarea que crece hasta 4 líneas.

@@ -16,12 +16,15 @@ export function SectionLink({
   children,
   className,
   onNavigate,
+  instant = false,
   ...rest
 }: {
   id: string;
   children: ReactNode;
   className?: string;
   onNavigate?: () => void;
+  /** Salta a la sección sin animar el desplazamiento (menú mobile). */
+  instant?: boolean;
 } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "onClick">) {
   const locale = useLocale();
   const pathname = usePathname();
@@ -40,7 +43,7 @@ export function SectionLink({
           e.preventDefault();
           history.replaceState(null, "", id === "inicio" ? home : `#${id}`);
           // Un cuadro después, para que el menú (si lo hay) ya haya liberado el scroll.
-          requestAnimationFrame(() => scrollTo(id === "inicio" ? "top" : id));
+          requestAnimationFrame(() => scrollTo(id === "inicio" ? "top" : id, { instant }));
         }
       }}
       {...rest}

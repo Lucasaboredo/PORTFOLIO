@@ -89,6 +89,9 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
               >
                 <SectionLink
                   id={item.id}
+                  // Salta directo mientras la hoja todavía tapa la página: al retirarse
+                  // ya se ve la sección, sin recorrer todas las fotos con scroll suave.
+                  instant
                   onNavigate={() => {
                     play("click");
                     // El menú tarda 0,6 s en cerrarse: la página se desbloquea ya,

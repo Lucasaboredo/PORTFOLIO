@@ -59,7 +59,10 @@ export async function ExperienceDetail({
     .filter((p) => !!p);
 
   const tone: CaseTone = exp.categories.includes("hackathon") ? "night" : exp.categories.includes("entrepreneurship") ? "sky" : "paper";
-  const [lead, ...rest] = images;
+  const [lead, ...others] = images;
+  // La foto que acompaña la participación no se repite en la galería.
+  const roleShot = exp.participationPhoto ? others.find((img) => img.fileName === exp.participationPhoto) : undefined;
+  const rest = others.filter((img) => img !== roleShot);
   const recognitions = (exp.recognitions ?? []).map((r) => ({
     title: l(r.title, locale),
     detail: r.detail ? l(r.detail, locale) : undefined,
@@ -151,7 +154,17 @@ export async function ExperienceDetail({
 
         {participation && (
           <CaseSection title={t("participation")}>
-            <p className="max-w-3xl rounded-[24px] bg-card p-6 text-[1.2rem] leading-relaxed text-ink shadow-[var(--shadow-photo)] sm:p-8">{participation}</p>
+            <div className={roleShot ? "grid items-start gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" : undefined}>
+              <p className="max-w-3xl rounded-[24px] bg-card p-6 text-[1.2rem] leading-relaxed text-ink shadow-[var(--shadow-photo)] sm:p-8">{participation}</p>
+              {roleShot && (
+                <figure>
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-paper-2">
+                    <Image src={roleShot.src} alt={roleShot.alt} fill sizes="(min-width: 768px) 30vw, 100vw" quality={85} className="object-cover" style={{ objectPosition: "50% 45%" }} />
+                  </div>
+                  {roleShot.caption && <figcaption className="mt-3 text-[0.95rem] leading-snug text-ink-2">{roleShot.caption}</figcaption>}
+                </figure>
+              )}
+            </div>
           </CaseSection>
         )}
 
