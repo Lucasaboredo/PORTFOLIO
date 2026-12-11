@@ -83,7 +83,10 @@ export function DecodeText({
       timeout = setTimeout(run, 0);
       return () => {
         clearTimeout(timeout);
-        cancelAnimationFrame(raf);
+        if (raf) {
+          cancelAnimationFrame(raf);
+          setOut(text);
+        }
       };
     }
     const io = new IntersectionObserver(
@@ -98,7 +101,11 @@ export function DecodeText({
     io.observe(el);
     return () => {
       io.disconnect();
-      cancelAnimationFrame(raf);
+      // Si se interrumpe a mitad de la animación, el texto no queda desordenado.
+      if (raf) {
+        cancelAnimationFrame(raf);
+        setOut(text);
+      }
     };
   }, [text, trigger, duration, delay]);
 

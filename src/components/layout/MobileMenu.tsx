@@ -21,6 +21,8 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
   const lenis = useLenis();
   const { play } = useSound();
   const ref = useRef<HTMLDivElement>(null);
+  /** Libera el bloqueo de scroll (también lo hace al desmontarse; es idempotente). */
+  const unlockRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     lenis?.stop();
@@ -28,6 +30,15 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
     document.body.style.overflow = "hidden";
     // Retira los elementos flotantes (Ask Luca) mientras el menú está abierto.
     document.documentElement.dataset.overlay = "menu";
+    let locked = true;
+    const unlock = () => {
+      if (!locked) return;
+      locked = false;
+      lenis?.start();
+      document.body.style.overflow = prev;
+      delete document.documentElement.dataset.overlay;
+    };
+    unlockRef.current = unlock;
     ref.current?.querySelector<HTMLElement>("a,button")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -46,9 +57,7 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      lenis?.start();
-      document.body.style.overflow = prev;
-      delete document.documentElement.dataset.overlay;
+      unlock();
       window.removeEventListener("keydown", onKey);
     };
   }, [lenis, onClose]);
@@ -82,6 +91,9 @@ export function MobileMenu({ onClose, active }: { onClose: () => void; active: N
                   id={item.id}
                   onNavigate={() => {
                     play("click");
+                    // El menú tarda 0,6 s en cerrarse: la página se desbloquea ya,
+                    // así el desplazamiento a la sección no choca con el bloqueo (iOS/Android).
+                    unlockRef.current();
                     onClose();
                   }}
                   className="flex items-baseline justify-between py-3.5 active:bg-paper-2"

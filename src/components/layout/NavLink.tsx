@@ -38,8 +38,9 @@ export function SectionLink({
         onNavigate?.();
         if (pathname === "/") {
           e.preventDefault();
-          scrollTo(id === "inicio" ? "top" : id);
           history.replaceState(null, "", id === "inicio" ? home : `#${id}`);
+          // Un cuadro después, para que el menú (si lo hay) ya haya liberado el scroll.
+          requestAnimationFrame(() => scrollTo(id === "inicio" ? "top" : id));
         }
       }}
       {...rest}
