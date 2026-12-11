@@ -98,15 +98,15 @@ export function IntroPhoto({ photo, flipLabel, askLabel }: { photo: ImageAsset; 
 
         {/* Dorso: Luca ilustrado saluda. */}
         <div
-          className="absolute inset-0 overflow-hidden rounded-[24px] bg-wave-bg shadow-[var(--shadow-lift)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+          className="absolute inset-0 overflow-hidden rounded-[24px] bg-accent shadow-[var(--shadow-lift)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
           aria-hidden={!flipped}
         >
           <button type="button" onClick={flip} tabIndex={flipped ? 0 : -1} aria-label={flipLabel} className="absolute inset-0" />
-          {/* El GIF de Luca saludando, tal cual. Se carga al dar vuelta la foto. */}
+          {/* Luca ilustrado saludando, tal cual. Se carga al dar vuelta la foto. */}
           {(flipped || seen) && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src="/images/ask-luca/greeting-wave.gif"
+              src="/images/ask-luca/greeting-wave.webp"
               alt=""
               className="pointer-events-none absolute inset-x-0 bottom-0 aspect-square w-full"
             />
