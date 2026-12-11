@@ -35,7 +35,7 @@ export function ChatAnchor({
   href,
   children,
   onInternal,
-  className = "link-u font-medium text-ink",
+  className = "font-medium text-ink underline decoration-accent decoration-[1.5px] underline-offset-[3px] transition-colors hover:text-accent-ink",
 }: {
   href: string;
   children: ReactNode;
@@ -58,56 +58,56 @@ export function ChatAnchor({
   );
 }
 
-export function Markdown({ text, onInternal }: { text: string; onInternal?: () => void }) {
-  const blocks: ReactNode[] = [];
-  const lines = text.replace(/\r/g, "").split("\n");
-  let list: { ordered: boolean; items: string[] } | null = null;
-  let para: string[] = [];
+/** Línea que es solo un enlace markdown (el modelo a veces lo pone debajo de un ítem). */
+const LINK_ONLY = /^\[[^\]\n]+\]\([^)\s]+\)[.;,]?$/;
 
-  const flushPara = () => {
-    if (para.length) {
-      blocks.push(<p key={`p${blocks.length}`}>{inline(para.join(" "), onInternal)}</p>);
-      para = [];
-    }
-  };
-  const flushList = () => {
-    if (list) {
-      const Tag = list.ordered ? "ol" : "ul";
-      blocks.push(
-        <Tag key={`l${blocks.length}`} className={list.ordered ? "list-decimal space-y-1 pl-5" : "space-y-1"}>
-          {list.items.map((item, idx) => (
-            <li key={idx} className={list!.ordered ? "" : "relative pl-4 before:absolute before:left-0 before:top-[0.6em] before:size-1.5 before:bg-accent"}>
-              {inline(item, onInternal)}
-            </li>
-          ))}
-        </Tag>,
-      );
-      list = null;
-    }
-  };
+type Block = { type: "p"; lines: string[] } | { type: "list"; ordered: boolean; items: string[] };
+
+export function Markdown({ text, onInternal }: { text: string; onInternal?: () => void }) {
+  const blocks: Block[] = [];
+  const lines = text.replace(/\r/g, "").split("\n");
+  const last = () => blocks.at(-1);
 
   for (const rawLine of lines) {
     const line = rawLine.trim();
     const bullet = line.match(/^[-*•]\s+(.*)$/);
     const numbered = line.match(/^\d+[.)]\s+(.*)$/);
+    const prev = last();
     if (!line) {
-      flushPara();
-      flushList();
+      // Una línea en blanco cierra el párrafo; las listas siguen abiertas por si continúan.
+      if (prev?.type === "p" && prev.lines.length) blocks.push({ type: "p", lines: [] });
     } else if (bullet || numbered) {
-      flushPara();
       const ordered = !!numbered;
-      if (list && list.ordered !== ordered) flushList();
-      list ??= { ordered, items: [] };
-      list.items.push((bullet ?? numbered)![1]);
+      const item = (bullet ?? numbered)![1];
+      if (prev?.type === "list" && prev.ordered === ordered) prev.items.push(item);
+      else blocks.push({ type: "list", ordered, items: [item] });
+    } else if (LINK_ONLY.test(line) && prev?.type === "list") {
+      // Enlace suelto debajo de un ítem: se suma al ítem para no partir la lista.
+      prev.items[prev.items.length - 1] += ` — ${line.replace(/[.;,]$/, "")}`;
     } else {
-      flushList();
       // Los títulos markdown se muestran como texto en negrita.
       const heading = line.match(/^#{1,6}\s+(.*)$/);
-      para.push(heading ? `**${heading[1]}**` : line);
+      const text = heading ? `**${heading[1]}**` : line;
+      if (prev?.type === "p") prev.lines.push(text);
+      else blocks.push({ type: "p", lines: [text] });
     }
   }
-  flushPara();
-  flushList();
 
-  return <Fragment>{blocks}</Fragment>;
+  return (
+    <Fragment>
+      {blocks.map((b, i) => {
+        if (b.type === "p") return b.lines.length ? <p key={i}>{inline(b.lines.join(" "), onInternal)}</p> : null;
+        const Tag = b.ordered ? "ol" : "ul";
+        return (
+          <Tag key={i} className={b.ordered ? "list-decimal space-y-1 pl-5" : "space-y-1"}>
+            {b.items.map((item, idx) => (
+              <li key={idx} className={b.ordered ? "" : "relative pl-4 before:absolute before:left-0 before:top-[0.6em] before:size-1.5 before:rounded-full before:bg-accent"}>
+                {inline(item, onInternal)}
+              </li>
+            ))}
+          </Tag>
+        );
+      })}
+    </Fragment>
+  );
 }

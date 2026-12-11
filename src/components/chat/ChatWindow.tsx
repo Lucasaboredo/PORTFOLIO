@@ -30,7 +30,7 @@ interface Props {
 }
 
 const ICON_BTN =
-  "grid size-10 place-items-center text-ink transition-colors hover:bg-paper-2 focus-visible:bg-paper-2 active:bg-paper-2 disabled:opacity-30 disabled:hover:bg-transparent sm:size-8";
+  "grid size-10 place-items-center rounded-full text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink focus-visible:bg-paper-2 active:bg-paper-2 disabled:opacity-30 disabled:hover:bg-transparent sm:size-8";
 
 export function ChatWindow(p: Props) {
   const t = useTranslations("chat");
@@ -113,14 +113,17 @@ export function ChatWindow(p: Props) {
   return (
     <div className="flex h-full flex-col bg-card">
       {/* Barra de título */}
-      <div className="flex items-center gap-3 border-b border-line px-3 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:pt-2.5">
-        <LucaAvatar mood={mood} className="size-10 shrink-0" />
+      <div className="flex items-center gap-3 border-b border-line/70 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
+        <span className="relative shrink-0">
+          <LucaAvatar mood={mood} className="size-11 rounded-full ring-1 ring-line" />
+          <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-card bg-emerald-400" aria-hidden="true" />
+        </span>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-[15px] font-semibold leading-none tracking-[-0.01em] text-ink">
             {t("title")}
-            <span className="mono bg-accent px-1.5 py-0.5 text-[10px] leading-none text-ink">{t("badge")}</span>
+            <span className="mono rounded-full bg-ink px-2 py-[3px] text-[10px] leading-none text-paper">{t("badge")}</span>
           </p>
-          <p className="mono mt-1 truncate text-muted">{t("subtitle")}</p>
+          <p className="mt-1 truncate text-[12.5px] leading-none text-muted">{t("subtitle")}</p>
         </div>
         <div className="flex shrink-0 items-center">
           <button type="button" onClick={p.onReset} disabled={p.messages.length === 0} className={ICON_BTN} title={t("reset")} aria-label={t("reset")}>
@@ -152,13 +155,13 @@ export function ChatWindow(p: Props) {
               const el = e.currentTarget;
               stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
             }}
-            className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4"
+            className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-5"
           >
             {p.messages.length === 0 ? (
               // Bienvenida: Luca saluda junto al mensaje inicial.
               <div className="flex items-end gap-3">
                 <LucaPose pose="greeting" className="h-32 shrink-0 sm:h-28" />
-                <p className="relative mb-3 bg-paper-2 px-3 py-2.5 text-[14.5px] leading-relaxed text-ink before:absolute before:-left-1.5 before:bottom-3 before:size-3 before:rotate-45 before:bg-paper-2">
+                <p className="mb-4 rounded-[1.25rem] rounded-bl-md bg-paper-2 px-4 py-3 text-[14.5px] leading-relaxed text-ink">
                   {t("intro")}
                 </p>
               </div>
@@ -175,7 +178,7 @@ export function ChatWindow(p: Props) {
             )}
 
             {failureText && (
-              <p className="mono bg-highlight px-3 py-2 text-accent-ink" role="alert">
+              <p className="rounded-2xl bg-highlight px-4 py-2.5 text-[13.5px] text-accent-ink" role="alert">
                 {failureText}
               </p>
             )}
@@ -204,7 +207,7 @@ export function ChatWindow(p: Props) {
           </div>
 
           {/* Entrada */}
-          <form onSubmit={submit} className="border-t border-line px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 sm:pb-3">
+          <form onSubmit={submit} className="px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 sm:pb-3">
             {/* Campo trampa para bots: invisible y fuera del orden de tabulación. */}
             <input
               type="text"
@@ -215,7 +218,7 @@ export function ChatWindow(p: Props) {
               className="absolute -left-[9999px] size-px opacity-0"
               onChange={(e) => p.onHoneypot(e.target.value)}
             />
-            <div className="flex items-end gap-2 bg-paper-2 p-1.5 focus-within:bg-highlight">
+            <div className="flex items-end gap-2 rounded-[1.6rem] border border-line bg-paper-2/70 p-1.5 pl-2 transition-[border-color,box-shadow,background-color] focus-within:border-line-strong focus-within:bg-card focus-within:shadow-[0_6px_20px_-12px_rgb(0_0_0/0.35)]">
               <label htmlFor="ask-luca-input" className="sr-only">
                 {t("placeholder")}
               </label>
@@ -228,17 +231,17 @@ export function ChatWindow(p: Props) {
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={onKey}
                 placeholder={t("placeholder")}
-                className="max-h-28 min-h-9 flex-1 resize-none bg-transparent px-2 py-2 text-base leading-snug text-ink outline-none placeholder:text-muted sm:text-[14.5px]"
+                className="max-h-28 min-h-9 flex-1 resize-none bg-transparent px-2 py-[0.45rem] text-base leading-snug text-ink outline-none placeholder:text-muted sm:text-[14.5px]"
               />
               {busy ? (
-                <button type="button" onClick={p.onStop} className="grid size-10 shrink-0 place-items-center bg-ink text-paper sm:size-9" aria-label={t("stop")} title={t("stop")}>
+                <button type="button" onClick={p.onStop} className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-paper sm:size-9" aria-label={t("stop")} title={t("stop")}>
                   <Square className="size-3.5" fill="currentColor" />
                 </button>
               ) : (
                 <button
                   type="submit"
                   disabled={!draft.trim()}
-                  className="grid size-10 shrink-0 place-items-center bg-ink text-paper transition-colors hover:bg-accent hover:text-ink disabled:bg-line-strong disabled:text-paper sm:size-9"
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-paper transition-[background-color,scale] hover:scale-105 hover:bg-accent disabled:scale-100 disabled:bg-line-strong disabled:text-paper sm:size-9"
                   aria-label={t("send")}
                   title={t("send")}
                 >
@@ -246,7 +249,7 @@ export function ChatWindow(p: Props) {
                 </button>
               )}
             </div>
-            <div className="mt-1.5 flex justify-end">
+            <div className="mt-1.5 flex justify-end px-3">
               <span className={cn("mono shrink-0", remaining < 50 ? "text-accent-ink" : "text-muted")} aria-hidden="true">
                 {draft.length}/{CHAT_MAX_MESSAGE_CHARS}
               </span>

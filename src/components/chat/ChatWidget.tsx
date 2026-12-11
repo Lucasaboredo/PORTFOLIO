@@ -126,7 +126,7 @@ export function ChatWidget() {
             exit={reduce ? undefined : { opacity: 0, y: 12, transition: { duration: 0.2 } }}
             aria-label={t("launcherLabel")}
             aria-haspopup="dialog"
-            className="ask-launcher group mono fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[70] flex size-12 items-center justify-center gap-2.5 bg-ink text-paper shadow-[0_12px_28px_-14px_rgb(0_0_0/0.55)] transition-[translate,box-shadow,opacity] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-14px_rgb(0_0_0/0.6)] active:translate-y-0 sm:bottom-5 sm:right-5 sm:h-11 sm:w-auto sm:justify-start sm:pl-1.5 sm:pr-4"
+            className="ask-launcher group mono fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[70] flex size-14 items-center justify-center gap-2.5 rounded-full bg-ink text-paper shadow-[0_12px_28px_-14px_rgb(0_0_0/0.55)] transition-[translate,box-shadow,opacity] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-14px_rgb(0_0_0/0.6)] active:translate-y-0 sm:bottom-5 sm:right-5 sm:h-12 sm:w-auto sm:justify-start sm:pl-1.5 sm:pr-5"
           >
             <span className="relative shrink-0">
               <motion.span
@@ -135,10 +135,10 @@ export function ChatWidget() {
                 initial={reduce || !scene ? false : { y: 0 }}
                 animate={reduce || !scene ? undefined : { y: [0, -5, 0], transition: { duration: 0.4, ease: "easeOut" } }}
               >
-                <LucaAvatar mood={chat.pending ? "thinking" : (sceneMood(scene) ?? "neutral")} hoverHappy className="size-10 sm:size-8" />
+                <LucaAvatar mood={chat.pending ? "thinking" : (sceneMood(scene) ?? "neutral")} hoverHappy className="size-11 rounded-full sm:size-9" />
               </motion.span>
               {/* «En línea». */}
-              <span className="absolute -bottom-0.5 -right-0.5 size-2.5 border-2 border-ink bg-emerald-400" aria-hidden="true" />
+              <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-ink bg-emerald-400" aria-hidden="true" />
               <SceneDeco scene={scene} />
             </span>
             {/* En celulares el botón es solo el ícono, para no tapar contenido. */}
@@ -163,8 +163,8 @@ export function ChatWidget() {
             }}
             className={
               minimized
-                ? "window fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[75] w-[min(24rem,calc(100vw-2rem))] overflow-hidden sm:bottom-5 sm:right-5"
-                : "window fixed inset-0 z-[75] flex h-[100dvh] flex-col overflow-hidden sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(40rem,calc(100dvh-6.5rem))] sm:w-[25rem]"
+                ? "window fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[75] w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-[1.5rem] border border-line sm:bottom-5 sm:right-5"
+                : "window fixed inset-0 z-[75] flex h-[100dvh] flex-col overflow-hidden sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(40rem,calc(100dvh-6.5rem))] sm:w-[25rem] sm:rounded-[1.75rem] sm:border sm:border-line sm:shadow-[0_30px_70px_-30px_rgb(0_0_0/0.45)]"
             }
           >
             <ChatWindow

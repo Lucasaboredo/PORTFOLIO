@@ -128,7 +128,7 @@ export function SceneDeco({ scene }: { scene: string | null }) {
             animate={{ opacity: 1, scale: 1, rotate: 0, y: 0, transition: { type: "spring", stiffness: 380, damping: 14 } }}
             exit={reduce ? undefined : { opacity: 0, scale: 0.5, y: -10, transition: { duration: 0.2 } }}
           >
-            <span className={`deco-${s.motion ?? "float"} grid size-8 place-items-center border border-line-strong bg-paper text-ink shadow-[0_8px_18px_-10px_rgb(0_0_0/0.45)]`}>
+            <span className={`deco-${s.motion ?? "float"} grid size-9 place-items-center rounded-full border border-line-strong bg-paper text-ink shadow-[0_8px_18px_-10px_rgb(0_0_0/0.45)]`}>
               <Icon className="size-4" strokeWidth={1.75} />
             </span>
           </motion.span>

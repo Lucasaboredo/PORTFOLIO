@@ -18,7 +18,7 @@ export function SuggestedQuestions({
   if (!items.length) return null;
   return (
     <div>
-      <p className="mono mb-2 text-muted">{label}</p>
+      <p className="mono mb-2 pl-1 text-muted">{label}</p>
       <ul className="flex flex-wrap gap-1.5">
         {items.map((q, i) => (
           <motion.li
@@ -31,7 +31,7 @@ export function SuggestedQuestions({
               type="button"
               disabled={disabled}
               onClick={() => onPick(q)}
-              className="bg-paper-2 px-2.5 py-1.5 text-left text-[13px] leading-snug text-ink transition-colors hover:bg-accent disabled:opacity-40 disabled:hover:bg-paper-2"
+              className="rounded-full border border-line bg-card px-3.5 py-2 text-left text-[13px] leading-snug text-ink transition-[background-color,border-color,color,translate] hover:-translate-y-px hover:border-ink hover:bg-ink hover:text-paper active:translate-y-0 disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-card disabled:hover:text-ink"
             >
               {q}
             </button>
