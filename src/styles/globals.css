@@ -26,6 +26,8 @@
   /* Colores de marca de las instituciones emisoras (solo en sus marcas). */
   --color-cisco: #049fd9;
   --color-santander: #ec0000;
+  /* Fondo del GIF de Luca saludando (dorso de la foto de la intro). */
+  --color-wave-bg: #f9f5f0;
   /* Marco de celular: canto de titanio y vidrio negro. */
   --color-phone-rim: #8d8a84;
   --color-phone-rim-hi: #d9d6cf;

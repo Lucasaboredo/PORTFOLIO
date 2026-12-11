@@ -98,19 +98,19 @@ export function IntroPhoto({ photo, flipLabel, askLabel }: { photo: ImageAsset; 
 
         {/* Dorso: Luca ilustrado saluda. */}
         <div
-          className="absolute inset-0 overflow-hidden rounded-[24px] bg-accent shadow-[var(--shadow-lift)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+          className="absolute inset-0 overflow-hidden rounded-[24px] bg-wave-bg shadow-[var(--shadow-lift)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
           aria-hidden={!flipped}
         >
           <button type="button" onClick={flip} tabIndex={flipped ? 0 : -1} aria-label={flipLabel} className="absolute inset-0" />
-          {/* Luca ilustrado saludando, tal cual (sin recortes ni capas). Se carga al dar vuelta la foto. */}
-          <span
-            className={`pointer-events-none absolute bottom-0 left-1/2 block aspect-[451/458] w-[94%] -translate-x-1/2 transition-transform delay-300 duration-700 ease-[var(--ease-pop)] ${flipped ? "translate-y-0" : "translate-y-[14%]"}`}
-          >
-            {(flipped || seen) && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src="/images/ask-luca/greeting-wave.webp" alt="" className="absolute inset-0 size-full" />
-            )}
-          </span>
+          {/* El GIF de Luca saludando, tal cual. Se carga al dar vuelta la foto. */}
+          {(flipped || seen) && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src="/images/ask-luca/greeting-wave.gif"
+              alt=""
+              className="pointer-events-none absolute inset-x-0 bottom-0 aspect-square w-full"
+            />
+          )}
           <button
             type="button"
             tabIndex={flipped ? 0 : -1}
