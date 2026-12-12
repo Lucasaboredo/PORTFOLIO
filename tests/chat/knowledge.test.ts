@@ -4,10 +4,19 @@ import { experiences } from "@/data/experiences";
 import { projects } from "@/data/projects";
 import { certifications } from "@/data/certifications";
 import { socialLinks } from "@/data/social-links";
+import { profileTopics } from "@/data/chat/topics";
 
 const byId = (locale: "es" | "en", id: string) => getKnowledge(locale).find((r) => r.id === id);
 
 describe("base de conocimiento", () => {
+  it("cada área apunta a evidencia publicada en ambos idiomas", () => {
+    for (const locale of ["es", "en"] as const) {
+      const ids = new Set(getKnowledge(locale).map((r) => r.id));
+      for (const topic of profileTopics) {
+        for (const id of topic.evidence) expect(ids.has(id), id).toBe(true);
+      }
+    }
+  });
   it("se arma desde los datos publicados del portfolio, en ambos idiomas", () => {
     for (const locale of ["es", "en"] as const) {
       const records = getKnowledge(locale);

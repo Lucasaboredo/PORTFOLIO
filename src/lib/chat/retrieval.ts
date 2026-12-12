@@ -1,4 +1,6 @@
 import type { KnowledgeCategory, KnowledgeRecord } from "./knowledge";
+import { profileTopics } from "@/data/chat/topics";
+import type { ChatTurn } from "./shared";
 
 /**
  * Recuperación local de contexto (sin base vectorial).
@@ -27,6 +29,53 @@ export function normalize(text: string): string {
     .replace(/\b(node|next|three|satellite)\.js\b/g, "$1js")
     .replace(/[^a-z0-9ñ]+/g, " ")
     .trim();
+}
+
+const shorthand: Record<string, string> = {
+  q: "que", ke: "que", k: "que", exp: "experiencia", xp: "experiencia",
+  labura: "trabaja", laburo: "trabajo", bd: "bases de datos", bbdd: "bases de datos",
+  js: "javascript", ts: "typescript", lucas: "luca", luka: "luca", lukas: "luca",
+  save: "sabe", aser: "hacer", acer: "hacer",
+};
+
+// Correct only unique, one-edit matches in the profile vocabulary. Short tokens
+// (AI, SQL, etc.) are never guessed. Includes adjacent transpositions.
+const vocabulary = new Set([
+  ...profileTopics.flatMap((t) => t.phrases.flatMap((p) => p.split(" "))),
+  ..."experiencia experiencias experience estudio estudios proyecto proyectos project projects tecnologia tecnologias technology technologies habilidad habilidades certificacion certificaciones certification certifications saboredo postgresql python typescript".split(" "),
+].filter((word) => word.length >= 5));
+const variants = new Map<string, string | null>();
+function addVariant(form: string, word: string) {
+  variants.set(form, variants.has(form) && variants.get(form) !== word ? null : word);
+}
+for (const word of vocabulary) {
+  for (let i = 0; i < word.length; i++) {
+    addVariant(word.slice(0, i) + word.slice(i + 1), word);
+    addVariant(word.slice(0, i) + "*" + word.slice(i + 1), word);
+    if (i + 1 < word.length) addVariant(word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2), word);
+  }
+}
+
+function correctWord(word: string) {
+  if (Object.hasOwn(shorthand, word)) return shorthand[word];
+  if (word.length < 5 || vocabulary.has(word)) return word;
+  const candidates = new Set<string>();
+  const direct = variants.get(word);
+  if (direct) candidates.add(direct);
+  for (let i = 0; i < word.length; i++) {
+    const left = word.slice(0, i), right = word.slice(i + 1);
+    if (vocabulary.has(left + right)) candidates.add(left + right);
+    const replaced = variants.get(left + "*" + right);
+    if (replaced) candidates.add(replaced);
+  }
+  return candidates.size === 1 ? [...candidates][0] : word;
+}
+
+export const normalizeQuery = (text: string) => normalize(text).split(" ").map(correctWord).join(" ");
+
+export function topicEvidence(query: string) {
+  const padded = ` ${query} `;
+  return profileTopics.filter((t) => t.phrases.some((p) => padded.includes(` ${p} `))).flatMap((t) => t.evidence);
 }
 
 /** Stemming mínimo para plurales y variantes frecuentes. */
@@ -190,6 +239,8 @@ export interface RetrievalResult {
   results: { record: KnowledgeRecord; score: number }[];
   /** Puntaje léxico del mejor registro (sin impulsos de categoría). */
   topScore: number;
+  /** Multiple distinctive words from the current question occur in one source. */
+  grounded: boolean;
   /** Categorías pedidas explícitamente en la pregunta. */
   categories: KnowledgeCategory[];
 }
@@ -199,7 +250,7 @@ export function expandQuery(query: string): { term: string; weight: number }[] {
   const out = new Map<string, number>();
   for (const t of base) out.set(t, Math.max(out.get(t) ?? 0, 1));
   for (const t of base) {
-    for (const syn of SYNONYMS[t] ?? []) {
+    for (const syn of Object.hasOwn(SYNONYMS, t) ? SYNONYMS[t] : []) {
       const s = stem(syn);
       if (!out.has(s)) out.set(s, 0.45);
     }
@@ -221,7 +272,9 @@ export function retrieve(
   records: KnowledgeRecord[],
   opts: { k?: number; context?: string; minScore?: number } = {},
 ): RetrievalResult {
-  const { k = 5, context, minScore = 0.6 } = opts;
+  const { k = 5, minScore = 0.6 } = opts;
+  const context = opts.context && !namedRecords(query, records).length ? opts.context : undefined;
+  query = normalizeQuery(query);
   const index = buildIndex(records);
   const terms = expandQuery(query);
   if (context) {
@@ -234,6 +287,9 @@ export function retrieve(
   const k1 = 1.2;
   const b = 0.75;
   const triggers = requestedCategories(query);
+  const topicIds = triggers.some((t) => t.category === "assistant") ? [] : topicEvidence(query);
+  const focusIds = context ? namedRecords(context, records) : [];
+  const focusedProjects = new Set(focusIds.flatMap((r) => r.relatedProjects));
 
   const q = ` ${normalize(query)} `;
   const ctx = context ? ` ${normalize(context)} ` : "";
@@ -243,16 +299,20 @@ export function retrieve(
   });
 
   let topScore = 0;
+  let grounded = false;
   const scored = index.docs.map((doc) => {
     let score = 0;
+    let distinctMatches = 0;
     for (const { term, weight } of terms) {
       const f = doc.tf.get(term);
       if (!f) continue;
       const n = index.df.get(term) ?? 0;
+      if (weight === 1 && n <= N / 6 && term.length > 3) distinctMatches++;
       const idf = Math.log(1 + (N - n + 0.5) / (n + 0.5));
       score += weight * idf * ((f * (k1 + 1)) / (f + k1 * (1 - b + (b * doc.length) / index.avgLength)));
     }
     topScore = Math.max(topScore, score);
+    if (distinctMatches >= 2) grounded = true;
     let boost = 0;
     for (const trig of triggers) {
       if (trig.ids ? trig.ids.includes(doc.record.id) : doc.record.category === trig.category) boost += 2.5;
@@ -265,6 +325,14 @@ export function retrieve(
     if (inQuery.title) boost += 4;
     else if (inContext.title) boost += 3;
     if (inQuery.alias || inContext.alias) boost += 1.5;
+    // A named project outranks a general skill. Include its event for team
+    // contributions, and its project record for the technical implementation.
+    if (doc.record.id.includes(":") && inQuery.title) boost += 12;
+    if (focusIds.includes(doc.record) || doc.record.relatedProjects.some((p) => focusedProjects.has(p))) {
+      if (["experience", "project", "professional"].includes(doc.record.category) && doc.record.id.includes(":")) boost += 20;
+    }
+    const evidenceRank = topicIds.indexOf(doc.record.id);
+    if (evidenceRank >= 0) boost += 12 / (1 + evidenceRank * 0.15);
     return { record: doc.record, score: score + boost };
   });
 
@@ -273,23 +341,65 @@ export function retrieve(
     .sort((a, b2) => b2.score - a.score)
     .slice(0, k);
 
-  return { results, topScore, categories: [...new Set(triggers.map((t) => t.category))] };
+  return { results, topScore, grounded, categories: [...new Set(triggers.map((t) => t.category))] };
+}
+
+// Use only published entity names from assistant turns as search anchors.
+// An answer may introduce a project the visitor never named themselves.
+function namedRecords(text: string, records: KnowledgeRecord[]) {
+  const padded = ` ${normalize(text)} `;
+  return records.filter((r) => {
+    if (!r.id.includes(":") || !["project", "experience", "professional"].includes(r.category)) return false;
+    const aliases = [r.title, r.id.split(":")[1]];
+    if (r.category === "experience") aliases.push(r.keywords[0]);
+    return aliases.some((a) => padded.includes(` ${normalize(a)} `));
+  });
+}
+
+export function conversationContext(history: ChatTurn[], records: KnowledgeRecord[]) {
+  for (let i = history.length - 1; i >= 0; i--) {
+    const turn = history[i];
+    const named = namedRecords(turn.content, records);
+    if (named.length) return named.map((r) => r.title).join(" ");
+    if (turn.role === "user" && !isContextQuestion(turn.content)) return normalizeQuery(turn.content);
+  }
+  return "";
+}
+
+export function isContextQuestion(text: string) {
+  const q = normalize(text);
+  return /\b(responsabil\w*|responsib\w*|su participacion|su rol|his role|su aporte|his contribution|part did he|equipo|the team|usaron|utilizo|utilizaron|uso|did (he|they|it) use|built with|se hizo|esa experiencia|ese proyecto|that project|that one|about it|about them)\b/.test(q)
+    || /^(y |and |what about |how about )?(cuando fue|when was (it|that)|con quien|con que( tecnologias)?|how so|como asi|por que|why|algo mas|tell me more( about that)?|more details|mas detalles|un ejemplo|an example|any examples|what else|eso|que mas|cuales|which ones|(el |the |his )?(tech )?stack|(las )?tecnologias|technologies|el equipo)$/.test(q);
 }
 
 /** Arma el bloque de contexto para el modelo, con un presupuesto de caracteres. */
 export function formatContext(records: KnowledgeRecord[], maxChars = 7000): string {
   const parts: string[] = [];
-  let used = 0;
-  for (const r of records) {
-    const links = r.links.map((k) => `${k.label}: ${k.href}`).join(" | ");
-    const block = `### [${r.id}] ${r.title}\n${r.content}${links ? `\nEnlaces verificados: ${links}` : ""}`;
-    if (used + block.length > maxChars) {
-      const room = maxChars - used;
-      if (room > 400) parts.push(`${block.slice(0, room)}…`);
-      break;
+  let remaining = maxChars;
+  const reserve = Math.min(650, Math.floor(maxChars / (2 * records.length)));
+  for (const [i, r] of records.entries()) {
+    // Leave room for complementary evidence and never split a fact or URL.
+    const budget = remaining - reserve * (records.length - i - 1);
+    const header = `### [${r.id}] ${r.title}`;
+    const links = r.links.map((k) => `${k.label}: ${k.href}`);
+    const linkPrefix = "\nEnlaces verificados: ";
+    const firstLink = links[0] ? linkPrefix + links[0] : "";
+    let block = header;
+    const facts = r.content.split("\n");
+    if (header.length + r.content.length + firstLink.length >= budget) {
+      const isRole = (s: string) => /^(Participación de Luca|Luca's role)/.test(s);
+      facts.sort((a, b) => Number(isRole(b)) - Number(isRole(a)));
+    }
+    for (const fact of facts) {
+      if (block.length + fact.length + 1 + firstLink.length <= budget) block += `\n${fact}`;
+    }
+    if (block === header) continue;
+    for (const [index, link] of links.entries()) {
+      const line = (index ? " | " : linkPrefix) + link;
+      if (block.length + line.length <= budget) block += line;
     }
     parts.push(block);
-    used += block.length;
+    remaining -= block.length + 2;
   }
   return parts.join("\n\n");
 }

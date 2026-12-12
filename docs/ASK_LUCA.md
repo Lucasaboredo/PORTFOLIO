@@ -23,7 +23,8 @@ Visitante ──► ChatWidget (cliente) ──POST /api/chat──► handler.t
 | `src/lib/chat/handler.ts` | Orquesta todos los controles y el stream NDJSON. |
 | `src/lib/chat/knowledge.ts` | Arma la base de conocimiento desde `src/data/*`. |
 | `src/data/chat/knowledge.ts` | Conocimiento complementario, solo para el asistente. |
-| `src/lib/chat/retrieval.ts` | Búsqueda local con BM25, sinónimos y categorías. |
+| `src/data/chat/topics.ts` | Relaciona capacidades técnicas y personales con las fichas públicas que las demuestran. |
+| `src/lib/chat/retrieval.ts` | Combina BM25, variantes de escritura, áreas de conocimiento y nombres de proyectos del historial reciente. |
 | `src/lib/chat/scope-guard.ts` | Clasifica la consulta y define las respuestas fijas. |
 | `src/lib/chat/system-prompt.ts` | System prompt y marca canario. |
 | `src/lib/chat/sanitize.ts` | Quita enlaces no autorizados, HTML, correos y filtraciones. |
@@ -49,7 +50,8 @@ Usá la variable `GROQ_MODEL`. El valor por defecto es `openai/gpt-oss-20b`, y c
 
 - **Automático:** al editar `src/data/experiences.ts`, `projects.ts`, `clients.ts`, `certifications.ts`, `education.ts`, `profile.ts` o `technologies.ts`, el asistente lo incorpora en el próximo deploy. No hay que duplicar nada.
 - **Solo se usa lo publicado:** los registros con `published: false` no entran.
-- **Información que no está en el portfolio:** se agrega en `src/data/chat/knowledge.ts` (por ejemplo, un enlace a una publicación de LinkedIn). Tiene que ser pública y estar autorizada. Después, actualizá `KNOWLEDGE_REVISION`.
+- **Información complementaria:** se agrega en `src/data/chat/knowledge.ts`. La ficha de Data reúne trabajo para clientes, práctica y formación. Usa los datos académicos aportados por Luca y ejemplos verificables en los repositorios públicos de AgroPulse, Satellite Tracker y Airports-NSQL. La ficha de iBank se basa en el README de BankSupabase. Actualizá `KNOWLEDGE_REVISION` al editar estas fichas.
+- **Seguimientos:** la guardia comprueba primero la consulta actual. Para identificar el proyecto en referencias como «¿y qué tecnologías utilizó?», la búsqueda puede usar nombres publicados mencionados por el visitante o en la respuesta anterior. El historial orienta la búsqueda. Solo las fichas autorizadas sustentan las afirmaciones del modelo.
 - **Enlaces:** el asistente solo puede mostrar URLs que aparezcan en la base. Cualquier otra se elimina de la respuesta.
 - **Nunca agregar:** DNI, domicilio, teléfono, contraseñas, datos de clientes, presupuestos, repositorios privados ni información médica.
 
@@ -75,7 +77,7 @@ Los saludos y las preguntas fuera de alcance, privadas o de manipulación se res
 - consultas bloqueadas por rate limit y por límite diario;
 - errores.
 
-No se guarda el contenido de las conversaciones. Las IP se usan solo como hash en las claves de rate limit, que expiran.
+Con `CHAT_LOG_ENABLED` activo, el registro de consultas en Upstash guarda pregunta, respuesta, intención y métricas con una sesión anónima. Se enmascaran correos, números largos y claves reconocibles. La retención se configura con `CHAT_LOG_RETENTION_DAYS`. Las IP se usan como hash en las claves temporales de rate limit.
 
 ## 5. Desplegar en Vercel
 

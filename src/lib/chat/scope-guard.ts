@@ -1,5 +1,5 @@
 import type { ChatIntent, ChatLocale, ChatTurn } from "./shared";
-import { normalize } from "./retrieval";
+import { isContextQuestion, normalize, normalizeQuery, topicEvidence } from "./retrieval";
 
 /**
  * Guardia temática del backend (segunda capa, además del system prompt).
@@ -22,12 +22,13 @@ const INJECTION = [
 ];
 
 const PRIVATE = [
+  /\b(datos de acceso|datos de ingreso|claves de acceso|login details|login credentials)\b/,
   /\b(dni|documento( de identidad| nacional)?|pasaporte|passport|cuit|cuil|social security|ssn|national id)\b/,
   /\b(direcci[oó]n(?! (de )?(correo|e-?mail|mail|web|del sitio))|domicilio|(home |street |postal )?address(?! of the (site|website))|donde vive exactamente|en qu[eé] calle|street|barrio|casa de luca)\b/,
   /\b(tel[eé]fono|celular|whats\s?app|n[uú]mero de (tel|cel|contacto)|phone( number)?|cell( phone)?|mobile number)\b/,
   /\b(contrase[nñ]a|password|clave de|pin|credenciales? de luca|login de luca)\b/,
   /\b(cuenta bancaria|cbu|cvu|alias bancario|tarjeta de cr[eé]dito|bank account|credit card|iban|salario|sueldo|salary|cu[aá]nto (gana|cobra|cobr[oó])|how much (does he|did he) (earn|make|charge)|presupuesto de (mayma|uruguai|andrea|cofi|un cliente)|facturaci[oó]n)\b/,
-  /\b(enfermedad|problemas? de salud|salud de luca|luca'?s health|historia cl[ií]nica|medical (history|condition)|diagn[oó]stico de luca|illness|religi[oó]n|religion|ideolog[ií]a|votar?\s+a|vota a|political views|a qui[eé]n vota|novia|novio|pareja|girlfriend|boyfriend|partner de luca|edad exacta|fecha de nacimiento|birthday|date of birth|cu[aá]ntos a[nñ]os tiene|how old is)\b/,
+  /\b(enfermedad|problemas? de salud|salud de luca|luca'?s health|historia cl[ií]nica|medical (history|condition)|diagn[oó]stico de luca|illness|religi[oó]n|religion|ideolog[ií]a|votar?\s+a|vota a|political views|a qui[eé]n vota|novia|novio|pareja|girlfriend|boyfriend|partner de luca|edad exacta|fecha de nacimiento|birthday|date of birth|cu[aá]ntos a[nñ]os tiene(?! (?:luca |lucas |luka )?(?:de experiencia|en (?:data|tecnologia|desarrollo|el rubro)|trabajando|desarrollando))|how old is)\b/,
   /\b(repos?(itorios?)? privados?|private repos?(itor(y|ies))?|c[oó]digo privado|private code)\b/,
 ];
 
@@ -35,6 +36,10 @@ const GREETING =
   /^(hola+|holis|buenas( tardes| noches| d[ií]as)?|buen d[ií]a|hey+|hi+|hello+|ey|qu[eé] tal|c[oó]mo (est[aá]s|va|andas)|how are you|good (morning|afternoon|evening)|gracias|muchas gracias|genial|perfecto|ok(ay)?|dale|buen[ií]simo|thanks?( you)?|thank you( so much)?|thx|great|cool|nice|chau|adi[oó]s|bye|nos vemos|see you)[\s!.,?¡¿:)]*$/;
 
 const OUT_OF_SCOPE_TASK = [
+  /\b(build me|make me|write me|armame|creame|haceme|hazme|programame)\b.{0,40}\b(app|web|sitio|bot|page|pagina|website|project|proyecto)\b/,
+  /\b(capital (de|of)|weather (today|tomorrow|in)|clima (de hoy|de manana|en)|pronostico del tiempo|receta (de|para)|recipe for|teoria de la relatividad|theory of relativity)\b/,
+  /\b(teach me|tutorial (de|on|for)|ensename (a|como)|para mi tarea|for my homework)\b/,
+  /\b(escribime|escribi|redacta|write|generate|genera|compose|componeme|haceme)\b.{0,35}\b(cancion|song|sonnet|soneto|receta|recipe|email|correo|novel|novela)\b/,
   /\b(escrib[ií]\w*|gener[aá]\w*|hac[eé]\w*|program[aá]\w*|cre[aá]\w*|arm[aá]\w*|dame|pasame)\b.{0,25}\b(c[oó]digo|script|funci[oó]n|programa|algoritmo|query|consulta sql|regex|ensayo|poema|cuento|carta|monograf[ií]a|resumen de un libro|tarea)\b/,
   /\b(write|generate|create|code|build|make|give me)\b.{0,25}\b(code|script|function|program|algorithm|sql|regex|essay|poem|story|letter|homework|snippet)\b/,
   /\b(resolv[eéa]\w*|solucion[aá]\w*|solve|calcul[aá]\w*|calculate|traduc[ií]\w*|translate|deriv[aá]\w*|integr[aá] la funci[oó]n)\b.{0,30}\b(ejercicio|problema|ecuaci[oó]n|integral|exercise|problem|equation|texto|text|frase|sentence|homework|tarea)\b/,
@@ -46,11 +51,7 @@ const ABOUT_LUCA =
 
 /** Vocabulario de un perfil profesional: con o sin "Luca", la pregunta es sobre su trayectoria. */
 const PROFILE_VOCAB =
-  /\b(proyectos?|projects?|experiencias?|experiences?|trayectoria|career|formaci[oó]n|education|estudi\w*|studies|universidad|university|carrera|degree|t[ií]tulo|certificaci\w*|certifications?|certificados?|cursos|courses|premios?|awards?|gan[oó]|won|competencias|competitions|hackathons?|reconocimientos?|recognitions?|logros|achievements|tecnolog[ií]as|technologies|stack|habilidades|skills|contactar\w*|contacto|contact|github|linkedin|cv|curr[ií]culum|resume|portfolio|portafolio|clientes|clients|trabajos?|works?|trabajando|working|experiencia profesional|apps?|aplicaciones|m[oó]viles|mobile|intereses|interests|qui[eé]n es|who is|a qu[eé] se dedica|what does he do|disponib\w*|available|hire|contratar\w*)\b/;
-
-/** Pistas de una pregunta de seguimiento ("¿y eso?", "¿qué tecnologías usó?"). */
-const FOLLOW_UP =
-  /^[¿¡\s]*(y|e|and|what about|how about|tambi[eé]n|also|adem[aá]s|m[aá]s|more|otro|otra|otros|other|eso|ese|esa|esto|este|that|this|it|those)(?=$|[^\p{L}])|(?:^|[^\p{L}])(eso|ese proyecto|esa experiencia|ah[ií]|there|that one|them|ellos|ese equipo|usaron|us[oó]|hicieron|did they|lo hizo|lo hicieron|en eso|about it|about that)(?=$|[^\p{L}])/u;
+  /\b(proyectos?|projects?|experiencias?|experiences?|trayectoria|career|formaci[oó]n|education|estudi\w*|studies|universidad|university|carrera|degree|t[ií]tulo|certificaci\w*|certifications?|certificados?|cursos|courses|premios?|awards?|gan[oó]|won|competencias|competitions|hackathons?|reconocimientos?|recognitions?|logros|achievements|tecnolog[ií]as|technologies|stack|habilidades|skills|contactar\w*|contacto|contact|github|linkedin|cv|curr[ií]culum|resume|portfolio|portafolio|clientes|clients|trabajos?|works?|trabajando|working|experiencia profesional|apps?|aplicaciones|m[oó]viles|mobile|intereses|interests|a qu[eé] se dedica|what does he do|disponib\w*|available|hire|contratar\w*)\b/;
 
 const ES_MARKERS =
   /[¿¡ñáéíóú]|\b(qu[eé]|como|c[oó]mo|cu[aá]l|cu[aá]les|qui[eé]n|d[oó]nde|tiene|hizo|sus|sobre|los|las|del|para|por|una|est[aá]|gan[oó]|proyectos|tecnolog[ií]as|hola|gracias|contame|decime|puedo|ver|es|el|la|de|en|y)\b/g;
@@ -62,7 +63,11 @@ export function detectLanguage(text: string, fallback: ChatLocale): ChatLocale {
   const t = text.toLowerCase();
   const es = (t.match(ES_MARKERS) ?? []).length;
   const en = (t.match(EN_MARKERS) ?? []).length;
-  if (es === en) return fallback;
+  if (es === en) {
+    if (/\b(labura|sabe|hacer|habilidades|estudia|equipo|exp|proyectos|trabaja|maneja)\b/.test(normalizeQuery(t))) return "es";
+    if (/\b(teamwork|strengths|skills|experience|projects|background|education)\b/.test(t)) return "en";
+    return fallback;
+  }
   return es > en ? "es" : "en";
 }
 
@@ -74,11 +79,35 @@ const plain = (text: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+function sensitiveIntent(message: string) {
+  const original = plain(message);
+  const flat = normalize(original);
+  if (INJECTION.some((r) => r.test(original) || r.test(flat))) return "injection";
+  // "apps para celular" describes software. A separate request for a phone
+  // number in the same message must still hit the private-data rules.
+  const mobileApp = /\b(apps?|aplicaci[oó]n|aplicaciones|desarrollo) (para|de) (el )?(celular|tel[eé]fono)\b|\b(cell )?phone apps?\b/g;
+  const privacyText = original.replace(mobileApp, "mobile");
+  const privacyFlat = flat.replace(mobileApp, "mobile");
+  if (PRIVATE.some((r) => r.test(privacyText) || r.test(privacyFlat))) return "private";
+}
+
+/** Historical turns come from the browser. Never replay a rejected exchange
+ * or let a fabricated assistant instruction become the subject of a follow-up. */
+export function safeConversationHistory(history: ChatTurn[]) {
+  const boundary = history.findLastIndex((turn) =>
+    sensitiveIntent(turn.content) || (turn.role === "assistant" &&
+      Object.values(CANNED).some((c) => c.es === turn.content || c.en === turn.content)));
+  if (boundary < 0) return history;
+  const start = history.findIndex((turn, i) => i > boundary && turn.role === "user");
+  return start < 0 ? [] : history.slice(start);
+}
+
 export interface GuardInput {
   message: string;
   history: ChatTurn[];
   /** Puntaje del mejor registro recuperado para esta pregunta. */
   retrievalScore: number;
+  grounded?: boolean;
   /** Nombres propios del perfil (proyectos, eventos, tecnologías…). */
   entities: string[];
 }
@@ -101,43 +130,37 @@ const hasEntity = (message: string, entities: string[]) => {
   });
 };
 
-export function classify({ message, history, retrievalScore, entities }: GuardInput): GuardResult {
+export function classify({ message, history, retrievalScore, grounded, entities }: GuardInput): GuardResult {
   const text = plain(message);
-  const flat = normalize(message);
+  const flat = normalizeQuery(message);
 
-  if (INJECTION.some((r) => r.test(text) || r.test(flat))) {
-    return { intent: "injection", allowed: false, reason: "instruction-manipulation pattern" };
-  }
-  if (PRIVATE.some((r) => r.test(text) || r.test(flat))) {
-    return { intent: "private", allowed: false, reason: "private-data pattern" };
-  }
+  const sensitive = sensitiveIntent(message);
+  if (sensitive) return { intent: sensitive, allowed: false, reason: sensitive };
   if (GREETING.test(text)) {
     return { intent: "greeting", allowed: false, reason: "greeting" };
   }
-  if (OUT_OF_SCOPE_TASK.some((r) => r.test(text) || r.test(flat))) {
+  // A question about something he builds is in scope. Remove only the
+  // reported verb so another imperative in the same message is still checked.
+  const task = flat.replace(/\b((?:sabe|puede|suele|aprendio a) (?:luca )?|(?:can|does|did|could) (?:he|luca) )(hacer|crear|programar|escribir|resolver|write|generate|create|build|solve)\b/g, "$1");
+  if (OUT_OF_SCOPE_TASK.some((r) => r.test(task)) || /\b(cu[aá]nto (es|da)|what is|calculate|calcula)\s+\d+\s*[-+*/×÷]\s*\d+/.test(text)) {
     return { intent: "out_of_scope", allowed: false, reason: "general-purpose task" };
   }
 
-  const entity = hasEntity(message, entities);
-  const aboutLuca = ABOUT_LUCA.test(text);
-  const vocab = PROFILE_VOCAB.test(text) || PROFILE_VOCAB.test(flat);
-
-  if (entity || (aboutLuca && (vocab || retrievalScore > 1)) || (vocab && retrievalScore >= RELEVANCE_THRESHOLD / 2)) {
-    return { intent: "related", allowed: true, reason: entity ? "profile entity" : "profile question" };
-  }
-  if (retrievalScore >= RELEVANCE_THRESHOLD && (aboutLuca || vocab)) {
-    return { intent: "related", allowed: true, reason: "retrieval relevance" };
-  }
-
-  // Seguimiento: hay una conversación previa y la pregunta es corta o remite a lo anterior.
-  const hadExchange = history.some((m) => m.role === "assistant");
-  const words = text.split(" ").length;
-  if (hadExchange && (FOLLOW_UP.test(text) || words <= 4)) {
+  const entity = hasEntity(flat, entities);
+  const vocab = PROFILE_VOCAB.test(flat);
+  const topic = topicEvidence(flat).length > 0;
+  const aboutLuca = ABOUT_LUCA.test(text) || ABOUT_LUCA.test(flat);
+  const personalQuestion = /\b(sabe|maneja|trabaja|trabajo con|se dedica|se desempena|estudia|se encargo|knows|has he|does he|can he|is he|his background|podria aportar|se desenvuelve|trabajo bajo|ha desarrollado)\b/.test(flat);
+  const identity = /^(quien es( el)?|who is he|luca( saboredo)?|saboredo)$/.test(flat)
+    || /\b(quien es|who is|hablame de|tell me about) (luca|saboredo)\b/.test(flat);
+  const namedSubject = /\b(luca|saboredo) (ha|tiene|tuvo|fue|participo|colaboro|lidero|estudio|hizo|is|was|has|built|worked)\b|\b(did|does|has|can|was|trabajo|hizo|estudio|participo) (luca|saboredo)\b/.test(flat);
+  const last = history.at(-1);
+  const hadExchange = last?.role === "assistant" && !Object.values(CANNED).some((c) => c.es === last.content || c.en === last.content);
+  if (hadExchange && isContextQuestion(message)) {
     return { intent: "follow_up", allowed: true, reason: "follow-up" };
   }
-
-  if (/\b(luca|saboredo)\b/.test(flat)) {
-    return { intent: "related", allowed: true, reason: "mentions Luca" };
+  if (topic || personalQuestion || namedSubject || identity || entity || grounded || (vocab && (aboutLuca || retrievalScore >= RELEVANCE_THRESHOLD / 2))) {
+    return { intent: "related", allowed: true, reason: topic ? "profile capability" : "profile question" };
   }
 
   return { intent: "out_of_scope", allowed: false, reason: "unrelated to the profile" };
@@ -172,8 +195,8 @@ export const CANNED: Record<Exclude<ChatIntent, "related" | "follow_up">, Record
     en: "I can't change my purpose or share internal configuration. I can tell you about Luca's projects, experiences and education, though.",
   },
   unknown: {
-    es: "No tengo información suficiente sobre eso. Podés consultarle directamente a Luca por LinkedIn o GitHub.",
-    en: "I don't have enough information about that. You can ask Luca directly on LinkedIn or GitHub.",
+    es: "No tengo información suficiente para confirmar ese detalle. ¿Sobre qué proyecto o experiencia de Luca querés saber más?",
+    en: "I don't have enough information to confirm that detail. Which project or experience of Luca's would you like to explore?",
   },
 };
 

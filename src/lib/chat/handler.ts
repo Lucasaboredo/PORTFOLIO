@@ -4,8 +4,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { Groq, streamCompletion, type ModelChunk } from "./groq";
 import { getChatConfig, type ChatConfig } from "./config";
 import { getAllowedUrls, getEntityTerms, getKnowledge, type KnowledgeRecord } from "./knowledge";
-import { formatContext, retrieve } from "./retrieval";
-import { CANNED, classify, detectLanguage, isThanks } from "./scope-guard";
+import { conversationContext, formatContext, retrieve } from "./retrieval";
+import { CANNED, classify, detectLanguage, isThanks, safeConversationHistory } from "./scope-guard";
 import { createStreamSanitizer, LeakDetectedError } from "./sanitize";
 import { buildSystemPrompt, PROMPT_CANARY } from "./system-prompt";
 import { getChatStore, today, type ChatStore } from "./rate-limit";
@@ -256,12 +256,14 @@ export async function handleChat(req: Request, deps: ChatDeps = {}): Promise<Res
     }
 
     /* ---------------- Guardia temática ---------------- */
-    const { history, question } = trimHistory(body.messages as ChatTurn[], config.maxHistory);
-    const lang: ChatLocale = detectLanguage(question, body.locale);
+    const { history: previous, question } = trimHistory(body.messages as ChatTurn[], config.maxHistory);
+    const history = safeConversationHistory(previous);
+    const previousUser = history.findLast((m) => m.role === "user");
+    const lang: ChatLocale = detectLanguage(question, previousUser ? detectLanguage(previousUser.content, body.locale) : body.locale);
     const records = getKnowledge(lang);
     const asked = body.messages.filter((m) => m.role === "user").map((m) => m.content);
     const first = retrieve(question, records);
-    const guard = classify({ message: question, history, retrievalScore: first.topScore, entities: getEntityTerms() });
+    const guard = classify({ message: question, history, retrievalScore: first.topScore, grounded: first.grounded, entities: getEntityTerms() });
 
     // Registro de la consulta (sin IP ni datos personales).
     const at = now();
@@ -287,17 +289,12 @@ export async function handleChat(req: Request, deps: ChatDeps = {}): Promise<Res
       return cannedResponse(guard.intent, text, links, nextSuggestions(lang, [], asked), headers);
     }
 
-    const previousUser = [...history].reverse().find((m) => m.role === "user")?.content;
-    const retrieval = guard.intent === "follow_up" && previousUser ? retrieve(question, records, { context: previousUser }) : first;
-    if (retrieval.results.length === 0) {
-      await store.metric(day, { canned_unknown: 1 });
-      await record("no_context", guard.intent, CANNED.unknown[lang]);
-      return cannedResponse(guard.intent, CANNED.unknown[lang], contactLinks(), nextSuggestions(lang, [], asked), headers);
-    }
-
+    const focus = guard.intent === "follow_up" ? conversationContext(history, records) : "";
+    const retrieval = focus ? retrieve(question, records, { context: focus }) : first;
     const used = retrieval.results.map((r) => r.record);
-    const base = ["profile", "contact"].map((id) => records.find((r) => r.id === id)).filter((r): r is KnowledgeRecord => !!r);
-    const contextRecords = [...used, ...base.filter((b) => !used.includes(b))];
+    // A plausible but unfamiliar question still gets grounded evidence, even
+    // when its phrasing shares no search terms with a published record.
+    if (!used.length) used.push(...records.filter((r) => ["profile", "professional", "education", "technologies"].includes(r.id)));
 
     /* ---------------- Límite diario global ---------------- */
     const count = await store.incrDaily(day);
@@ -318,7 +315,7 @@ export async function handleChat(req: Request, deps: ChatDeps = {}): Promise<Res
     const onClientAbort = () => controller.abort();
     req.signal?.addEventListener("abort", onClientAbort);
 
-    const system = buildSystemPrompt({ language: lang, context: formatContext(contextRecords), today: day });
+    const system = buildSystemPrompt({ language: lang, context: formatContext(used), today: day });
 
     let iterator: AsyncIterable<ModelChunk>;
     try {

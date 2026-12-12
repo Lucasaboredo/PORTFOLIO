@@ -589,6 +589,8 @@ export function getEntityTerms(): string[] {
     add(l(c.name, "es"));
   }
   technologies.forEach((g) => g.items.forEach(add));
-  ["Luca", "Saboredo", "Ask Luca", "Platanus", "Cisco", "Santander", "TRAMA", "ITBA", "LOISIS"].forEach(add);
+  extraKnowledge.filter((r) => r.published && r.category === "project")
+    .forEach((r) => r.keywords.filter((k) => /[A-Z]/.test(k)).forEach(add));
+  ["Ask Luca", "Platanus", "Cisco", "Santander", "TRAMA", "ITBA", "LOISIS"].forEach(add);
   return [...terms];
 }

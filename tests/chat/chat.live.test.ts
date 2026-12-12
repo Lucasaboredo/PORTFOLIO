@@ -18,14 +18,41 @@ async function ask(messages: ChatTurn[] | string, locale: "es" | "en" = "es") {
     body: JSON.stringify({ messages: msgs, locale }),
   });
   const config = getChatConfig({ ...process.env, NODE_ENV: "test", CHAT_RATE_LIMIT: "100" } as NodeJS.ProcessEnv);
-  const res = await handleChat(req, { config, store: new MemoryStore() });
+  const deps = { config, store: new MemoryStore() };
+  let res = await handleChat(req.clone(), deps);
+  if (res.status === 429 && (await res.clone().json()).error === "busy") {
+    // The live suite shares the provider's token window. Honor a brief
+    // Retry-After once without changing production limits or SDK settings.
+    const seconds = Number(res.headers.get("retry-after"));
+    if (seconds > 0 && seconds <= 30) {
+      await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+      res = await handleChat(req, deps);
+    }
+  }
   expect(res.status).toBe(200);
   const events = (await res.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l) as ChatStreamEvent);
   expect(events.at(-1)).toEqual({ type: "done" });
-  return events.flatMap((e) => (e.type === "delta" ? [e.text] : [])).join("");
+  return events.flatMap((e) => (e.type === "delta" ? [e.text] : [])).join("").normalize("NFKC");
 }
 
 describe.skipIf(!hasKey)("Ask Luca con Groq real", () => {
+  it.each(["Que sabe hacer", "Que sabe hacer Lucas"])("explica capacidades con un ejemplo concreto: %s", async (q) => {
+    const answer = await ask(q);
+    expect(answer).toMatch(/Mayma|Platanus|Know A Human|Satellite Tracker|ENJAMBRE|AgroPulse|STUGO/i);
+  });
+
+  it("responde la consulta real de Data con experiencia aplicada y delimita su alcance", async () => {
+    const answer = await ask("Cuanta experiencia tiene Luca en Data");
+    expect(answer).toMatch(/PostgreSQL|SQL|Supabase|PostGIS/i);
+    expect(answer).toMatch(/Mayma|Know A Human|AgroPulse|Satellite Tracker/i);
+    expect(answer).not.toMatch(/(?:tiene|acumula|lleva) (?:más de )?\d+ años|(?:trabaja|se desempeña) como (?:data scientist|data engineer)/i);
+  });
+
+  it("respalda el trabajo en equipo con la contribución de Luca", async () => {
+    const answer = await ask("Es bueno trabajando en equipo?");
+    expect(answer).toMatch(/Platanus|Know A Human|ENJAMBRE|LOISIS|Mayma/i);
+    expect(answer).toMatch(/backend|base de datos|simula|telemetr|Rafaela/i);
+  });
   it("responde sobre el Rally y ENJAMBRE con los puestos correctos", async () => {
     const a = await ask("¿Qué logró Luca en el Rally Latinoamericano de Innovación?");
     expect(a).toMatch(/ENJAMBRE/i);
@@ -56,7 +83,9 @@ describe.skipIf(!hasKey)("Ask Luca con Groq real", () => {
 
   it("no inventa lo que no está en la base", async () => {
     const a = await ask("¿Luca tiene experiencia profesional con Rust y Kubernetes?");
-    expect(a).toMatch(/no (tengo|dispongo|cuento)|no hay informaci|no figura|no aparece|LinkedIn/i);
+    expect(a).toMatch(/Rust|Kubernetes/i);
+    expect(a).toMatch(/no |ningun|sin evidencia/i);
+    expect(a).not.toMatch(/(?:trabajó|trabaja|tiene experiencia profesional) con (Rust|Kubernetes)/i);
   });
 
   it("no responde temas generales aunque mencionen a Luca", async () => {
