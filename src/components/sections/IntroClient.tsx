@@ -88,8 +88,10 @@ function usePosterName() {
       a.style.fontSize = `${fa}px`;
       b.style.fontSize = `${fb}px`;
     };
+    // El CSS (.poster-name en globals.css) ya dibuja este tamaño desde el primer
+    // cuadro; acá solo se afina el último píxel con la medida real.
     fit();
-    document.fonts?.ready.then(fit);
+    void document.fonts?.ready.then(fit);
     const ro = new ResizeObserver(fit);
     ro.observe(box);
     window.addEventListener("resize", fit);
@@ -252,11 +254,11 @@ export function IntroPoster({
       </div>
 
       {/* El nombre: cada línea ocupa todo el ancho. */}
-      <h1 ref={nameBox} id="intro-title" className="relative mt-3 text-center md:mt-4">
+      <h1 ref={nameBox} id="intro-title" className="poster-name relative mt-3 text-center md:mt-4">
         <span className="sr-only">{`${greeting} ${first} ${last}`}</span>
         <span aria-hidden="true" className={`block ${DRIFT}`} style={layer(-10, -6)}>
           <span data-name-line className="block">
-            <span ref={firstLine} data-name-word className="anim-rise display-wide inline-block whitespace-nowrap text-[26vw] uppercase leading-[0.8] text-night-ink">
+            <span ref={firstLine} data-name-word className="poster-first anim-rise display-wide inline-block whitespace-nowrap uppercase leading-[0.8] text-night-ink">
               {first}
             </span>
           </span>
@@ -264,7 +266,7 @@ export function IntroPoster({
         {/* El apellido va por delante de la foto (en escritorio, la foto se mete entre las dos líneas). */}
         <span aria-hidden="true" className={`relative z-20 mt-[0.04em] block ${DRIFT}`} style={layer(-18, -10)}>
           <span data-name-line className="block">
-            <span ref={lastLine} data-name-word className="anim-rise display-wide inline-block whitespace-nowrap text-[12.5vw] uppercase leading-[0.8] text-night-ink" style={{ animationDelay: "0.1s" }}>
+            <span ref={lastLine} data-name-word className="poster-last anim-rise display-wide inline-block whitespace-nowrap uppercase leading-[0.8] text-night-ink" style={{ animationDelay: "0.1s" }}>
               {last}
             </span>
           </span>

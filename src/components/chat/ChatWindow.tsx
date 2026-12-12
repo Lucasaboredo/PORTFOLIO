@@ -127,7 +127,7 @@ export function ChatWindow(p: Props) {
   return (
     <div className="flex h-full flex-col bg-card">
       {/* Barra de título */}
-      <div className="flex items-center gap-3 border-b border-line/70 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
+      <div data-chat-bar className="flex items-center gap-3 border-b border-line/70 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
         <span className="relative shrink-0">
           <LucaAvatar mood={mood} className="size-11 rounded-full ring-1 ring-line" />
           <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-card bg-emerald-400" aria-hidden="true" />
