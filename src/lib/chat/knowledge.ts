@@ -8,6 +8,7 @@ import { education } from "@/data/education";
 import { profile } from "@/data/profile";
 import { socialLinks } from "@/data/social-links";
 import { technologies } from "@/data/technologies";
+import { currentActivity } from "@/data/chat/current-activity";
 import { extraKnowledge, KNOWLEDGE_REVISION } from "@/data/chat/knowledge";
 import { SECTION_IDS } from "@/components/layout/nav-items";
 import { formatDate, l, ll, techLabel } from "@/lib/utils";
@@ -83,8 +84,8 @@ const T = {
   credential: { es: "Credencial", en: "Credential" },
 } satisfies Record<string, Localized>;
 
-const PROJECT_STATUS: Record<ProjectStatus, Localized> = {
-  "in-development": { es: "en desarrollo", en: "in development" },
+// El desarrollo actual se confirma exclusivamente en current-work.
+const PROJECT_STATUS: Record<Exclude<ProjectStatus, "in-development">, Localized> = {
   prototype: { es: "prototipo", en: "prototype" },
   completed: { es: "completado", en: "completed" },
   concept: { es: "concepto", en: "concept" },
@@ -171,22 +172,18 @@ function educationRecord(locale: ChatLocale): KnowledgeRecord {
     category: "education",
     title: es ? "Formación académica" : "Education",
     content: join(
-      `${l(education.degree, locale)}.`,
+      l(currentActivity.studies, locale),
       line(es ? "Inicio" : "Started", start),
-      line(es ? "Finalización estimada" : "Expected graduation", education.expectedEnd),
       line(
         es ? "Título intermedio" : "Intermediate degree",
         `${l(education.intermediate.title, locale)} (${education.intermediate.year})`,
       ),
-      es
-        ? "Luca ya es Analista en Sistemas y continúa la Licenciatura."
-        : "Luca is already a Systems Analyst and is continuing the degree.",
     ),
     keywords: ["formacion", "educacion", "education", "estudios", "estudia", "study", "studies", "universidad", "university", "carrera", "degree", "licenciatura", "analista", "titulo", "graduate", "academico", "academic", "facultad"],
     relatedProjects: [],
     sources: [],
     links: [{ label: l(T.trajectorySection, locale), href: internalPath.section(SECTION_IDS.journey, locale), internal: true }],
-    updatedAt: KNOWLEDGE_REVISION,
+    updatedAt: currentActivity.updatedAt,
     published: true,
   };
 }
@@ -211,6 +208,7 @@ function experienceRecords(locale: ChatLocale): KnowledgeRecord[] {
         title: l(e.title, locale),
         content: join(
           `${l(e.title, locale)} (${l(e.event, locale)}).`,
+          e.status === "completed" && (es ? "Evento finalizado." : "Past event."),
           line(es ? "Fecha" : "Date", l(e.dateLabel, locale)),
           line(es ? "Lugar" : "Location", [l(e.venue, locale), l(e.location, locale)].filter(Boolean).join(", ")),
           line(es ? "Organiza" : "Organizer", e.organization),
@@ -222,7 +220,6 @@ function experienceRecords(locale: ChatLocale): KnowledgeRecord[] {
           line(es ? "Participación de Luca, en sus palabras" : "Luca's role, in his own words", l(e.participation, locale)),
           line(es ? "Tecnologías" : "Technologies", techs(e.technologies, locale)),
           line(es ? "Reconocimientos" : "Recognitions", recognitions),
-          line(es ? "Estado" : "Status", e.statusNote ? l(e.statusNote, locale) : e.status === "ongoing" ? (es ? "en curso" : "ongoing") : ""),
         ),
         keywords: [
           e.shortTitle,
@@ -292,13 +289,13 @@ function projectRecords(locale: ChatLocale): KnowledgeRecord[] {
       }
       return {
         id: `project:${p.id}`,
-        category: "project",
+        category: p.categories.includes("professional") ? "professional" : "project",
         title: p.name,
         content: join(
           `${p.name}: ${l(p.tagline, locale)}`,
           l(p.description, locale),
           ...ll(p.highlights, locale).map((h) => `- ${h}`),
-          line(es ? "Estado" : "Status", p.status && l(PROJECT_STATUS[p.status], locale)),
+          line(es ? "Etapa documentada" : "Documented stage", p.status && p.status !== "in-development" && l(PROJECT_STATUS[p.status], locale)),
           line(es ? "Año" : "Year", p.year),
           line(es ? "Contexto" : "Context", l(p.context, locale) || (exp && l(exp.title, locale))),
           line(es ? "Tecnologías" : "Technologies", techs(p.technologies, locale)),
@@ -330,8 +327,8 @@ function professionalRecords(locale: ChatLocale): KnowledgeRecord[] {
     title: es ? "Trabajo profesional" : "Professional work",
     content: join(
       es
-        ? "Sitios y tiendas desarrollados por Luca para marcas reales, en producción:"
-        : "Sites and stores Luca built for real brands, in production:",
+        ? "Sitios y tiendas que Luca desarrolló para clientes:"
+        : "Sites and stores Luca built for clients:",
       ...published.map((c) => `- ${c.name} (${l(c.sector, locale)}): ${l(c.description, locale)}`),
     ),
     keywords: ["profesional", "professional", "clientes", "clients", "trabajos", "work", "freelance", "sitios", "sites", "tiendas", "stores", "ecommerce", "web", ...published.map((c) => c.name)],
@@ -431,10 +428,12 @@ function technologyRecords(locale: ChatLocale): KnowledgeRecord[] {
   const es = locale === "es";
   const usage = (tech: string) => {
     const t = tech.toLowerCase();
-    const inProjects = projects.filter((p) => p.published && p.technologies.some((x) => x.toLowerCase() === t)).map((p) => p.name);
+    const inProjects = projects
+      .filter((p) => p.published && p.status !== "concept" && p.status !== "planning" && p.technologies.some((x) => x.toLowerCase() === t))
+      .map((p) => p.name);
     const inExperiences = experiences
       .filter((e) => e.published && e.technologies?.some((x) => x.toLowerCase() === t))
-      .map((e) => e.shortTitle);
+      .map((e) => e.projectName ?? e.shortTitle);
     const inClients = clients.filter((c) => c.published && c.stack?.some((x) => x.toLowerCase().includes(t))).map((c) => c.name);
     return [...new Set([...inProjects, ...inExperiences, ...inClients])];
   };
@@ -486,25 +485,25 @@ function technologyRecords(locale: ChatLocale): KnowledgeRecord[] {
 
 function currentWorkRecord(locale: ChatLocale): KnowledgeRecord {
   const es = locale === "es";
-  const ongoingExp = experiences.filter((e) => e.published && e.status === "ongoing");
-  const activeProjects = projects.filter((p) => p.published && p.status === "in-development");
+  const { studies, mainProject, personal, updatedAt } = currentActivity;
+  const project = projects.find((p) => p.published && p.id === mainProject.id);
   return {
     id: "current-work",
     category: "profile",
     title: es ? "En qué está trabajando actualmente" : "What he's currently working on",
     content: join(
-      es ? "Según el portfolio, actualmente:" : "According to the portfolio, he's currently:",
-      line(es ? "Estudia" : "Studying", `${l(education.degree, locale)}, ${es ? "finalización estimada" : "expected"} ${education.expectedEnd}`),
-      ...ongoingExp.map((e) => `- ${l(e.title, locale)}${e.projectName ? ` — ${e.projectName}` : ""}: ${l(e.statusNote, locale) || l(e.summary, locale)}`),
-      ...activeProjects.map((p) => `- ${p.name} (${es ? "en desarrollo" : "in development"}): ${l(p.tagline, locale)}`),
+      project && (es ? `Su proyecto principal es ${project.name}.` : `His main project is ${project.name}.`),
+      project && l(mainProject.progress, locale),
+      l(studies, locale),
+      l(personal, locale),
     ),
-    keywords: ["actualmente", "ahora", "actual", "hoy", "trabajando", "current", "currently", "now", "working", "today", "nuevo", "latest", "ultimo"],
-    relatedProjects: activeProjects.map((p) => p.id),
+    keywords: ["actividad", "actualmente", "ahora", "actual", "hoy", "trabajando", "activo", "principal", "current", "currently", "now", "working", "today", "active", "main", "focus"],
+    relatedProjects: project ? [project.id] : [],
     sources: [],
-    links: ongoingExp
-      .filter((e) => e.hasPage)
-      .map((e) => ({ label: e.projectName ?? e.shortTitle, href: internalPath.experience(e.slug, locale), internal: true })),
-    updatedAt: KNOWLEDGE_REVISION,
+    links: project?.hasPage
+      ? [{ label: project.name, href: internalPath.project(project.slug, locale), internal: true }]
+      : [],
+    updatedAt,
     published: true,
   };
 }
@@ -591,6 +590,6 @@ export function getEntityTerms(): string[] {
   technologies.forEach((g) => g.items.forEach(add));
   extraKnowledge.filter((r) => r.published && r.category === "project")
     .forEach((r) => r.keywords.filter((k) => /[A-Z]/.test(k)).forEach(add));
-  ["Ask Luca", "Platanus", "Cisco", "Santander", "TRAMA", "ITBA", "LOISIS"].forEach(add);
+  ["Ask Luca", "Rally", "Platanus", "Cisco", "Santander", "TRAMA", "ITBA", "LOISIS"].forEach(add);
   return [...terms];
 }

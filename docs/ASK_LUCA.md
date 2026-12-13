@@ -22,6 +22,7 @@ Visitante ──► ChatWidget (cliente) ──POST /api/chat──► handler.t
 | `src/app/api/chat/route.ts` | Route handler (delegado en `handler.ts`). |
 | `src/lib/chat/handler.ts` | Orquesta todos los controles y el stream NDJSON. |
 | `src/lib/chat/knowledge.ts` | Arma la base de conocimiento desde `src/data/*`. |
+| `src/data/chat/current-activity.ts` | Fuente de la ficha `current-work` en español e inglés. |
 | `src/data/chat/knowledge.ts` | Conocimiento complementario, solo para el asistente. |
 | `src/data/chat/topics.ts` | Relaciona capacidades técnicas y personales con las fichas públicas que las demuestran. |
 | `src/lib/chat/retrieval.ts` | Combina BM25, variantes de escritura, áreas de conocimiento y nombres de proyectos del historial reciente. |
@@ -47,6 +48,10 @@ En desarrollo, si no configurás Upstash, el rate limit usa memoria.
 Usá la variable `GROQ_MODEL`. El valor por defecto es `openai/gpt-oss-20b`, y con los modelos `gpt-oss` se envía `reasoning_effort: "low"`. Cualquier modelo de chat disponible en Groq sirve: <https://console.groq.com/docs/models>. Después de cambiarlo, corré `npm run test:live` para comprobar que responde bien.
 
 ## 3. Actualizar el conocimiento
+
+Para cambiar la **actividad actual**, editá `src/data/chat/current-activity.ts`. Revisá los textos en ambos idiomas y actualizá `updatedAt`. La carrera y la fecha estimada se leen de `src/data/education.ts`. El campo `mainProject.id` apunta a un proyecto publicado de `src/data/projects.ts`, de donde salen el nombre y el enlace. Describí en `progress` lo que el equipo está haciendo y en `personal` las actividades en paralelo.
+
+La ficha `current-work` es la única que confirma qué proyectos siguen activos. Los estados del catálogo y las fechas de eventos quedan como antecedentes. Mantené las propuestas comerciales fuera de los trabajos realizados. Al cambiar la actividad, revisá las pruebas de `tests/chat/` y ejecutá `npm test`.
 
 - **Automático:** al editar `src/data/experiences.ts`, `projects.ts`, `clients.ts`, `certifications.ts`, `education.ts`, `profile.ts` o `technologies.ts`, el asistente lo incorpora en el próximo deploy. No hay que duplicar nada.
 - **Solo se usa lo publicado:** los registros con `published: false` no entran.

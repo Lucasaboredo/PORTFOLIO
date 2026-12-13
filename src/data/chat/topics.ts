@@ -33,7 +33,7 @@ export const profileTopics: { phrases: string[]; evidence: string[] }[] = [
     evidence: ["experience:trama-2026", "experience:rally-2026", "project:agropulse"],
   },
   {
-    phrases: ["iniciativa", "initiative", "proactivo", "proactive", "side projects", "por su cuenta"],
+    phrases: ["iniciativa", "initiative", "proactivo", "proactive", "por su cuenta"],
     evidence: ["project:autonomous-academic-agent", "professional:mayma"],
   },
   {
@@ -85,8 +85,17 @@ export const profileTopics: { phrases: string[]; evidence: string[] }[] = [
     evidence: ["professional", "professional:mayma", "experience:platanus-hack-2026"],
   },
   {
-    phrases: ["en que trabaja", "a que se dedica", "what does he do", "working on"],
-    evidence: ["current-work", "professional", "profile"],
+    phrases: [
+      "en que trabaja", "a que se dedica", "en que anda", "esta trabajando", "esta laburando", "esta desarrollando",
+      "que esta haciendo", "que hace luca", "que hace ahora", "que hace hoy", "que hace actualmente",
+      "que hace en este momento", "que hace en la actualidad", "que anda haciendo", "en que esta enfocado",
+      "actividad actual", "proyecto principal", "proyectos personales", "en que proyectos trabaja", "proyectos en desarrollo",
+      "proyectos en curso", "proyectos en marcha", "proyectos activos", "proyectos actuales",
+      "what does he do", "what does luca do", "working on", "what is he doing", "what is luca doing",
+      "what is he up to", "what is luca up to", "current focus", "current activity", "main project",
+      "personal projects", "side projects", "projects in development", "work in progress",
+    ],
+    evidence: ["current-work"],
   },
   {
     phrases: ["lenguajes", "languages", "programa en"],

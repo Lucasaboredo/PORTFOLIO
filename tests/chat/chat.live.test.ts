@@ -36,6 +36,32 @@ async function ask(messages: ChatTurn[] | string, locale: "es" | "en" = "es") {
 }
 
 describe.skipIf(!hasKey)("Ask Luca con Groq real", () => {
+  it("resume la actividad actual sin reutilizar una respuesta desactualizada", async () => {
+    const answer = await ask([
+      { role: "user", content: "¿Qué proyectos tiene?" },
+      { role: "assistant", content: "Su proyecto principal es STUGO y sigue participando en Platanus Hack." },
+      { role: "user", content: "¿En qué está trabajando actualmente y qué estudia?" },
+    ]);
+    expect(answer).toMatch(/ENJAMBRE/i);
+    expect(answer).toMatch(/simulaci[oó]n|telemetr[ií]a/i);
+    expect(answer).toMatch(/Sistemas de Informaci[oó]n/i);
+    expect(answer).toContain("2027");
+    expect(answer).not.toMatch(/STUGO|Platanus|Mayma|Showroom/i);
+  });
+
+  it("distingue una idea de una implementación o encargo actual", async () => {
+    const answer = await ask("¿Electrolive es un proyecto comercial activo de Luca?");
+    expect(answer).toMatch(/concepto|idea|propuesta/i);
+    expect(answer).toMatch(/no |sin |desconoc/i);
+  });
+
+  it("describe la actividad actual en inglés", async () => {
+    const answer = await ask("What is Luca currently working on?", "en");
+    expect(answer).toMatch(/ENJAMBRE/i);
+    expect(answer).toMatch(/drone|telemetry/i);
+    expect(answer).not.toMatch(/STUGO|Platanus|Mayma|Showroom/i);
+  });
+
   it.each(["Que sabe hacer", "Que sabe hacer Lucas"])("explica capacidades con un ejemplo concreto: %s", async (q) => {
     const answer = await ask(q);
     expect(answer).toMatch(/Mayma|Platanus|Know A Human|Satellite Tracker|ENJAMBRE|AgroPulse|STUGO/i);

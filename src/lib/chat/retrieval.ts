@@ -188,7 +188,6 @@ const CATEGORY_TRIGGERS: { category: KnowledgeCategory; ids?: string[]; terms: s
   { category: "professional", terms: ["profesional", "cliente", "freelance", "professional", "client", "ecommerce", "tienda"] },
   { category: "technology", terms: ["tecnologia", "stack", "herramienta", "lenguaje", "habilidad", "technology", "tool", "language", "skill"] },
   { category: "contact", terms: ["contacto", "contactar", "contact", "email", "correo", "linkedin", "github", "reach", "hire", "contratar"] },
-  { category: "profile", ids: ["current-work"], terms: ["actualmente", "ahora", "current", "currently", "now", "trabajando", "working"] },
   { category: "profile", ids: ["profile"], terms: ["quien", "who", "luca", "saboredo", "presentate", "bio", "perfil", "profile"] },
   { category: "experience", terms: ["experiencia", "experience", "evento", "event"] },
   { category: "project", terms: ["proyecto", "project", "app", "aplicacion", "portfolio"] },
@@ -259,9 +258,12 @@ export function expandQuery(query: string): { term: string; weight: number }[] {
 }
 
 export function requestedCategories(query: string) {
-  const tokens = new Set(tokenize(query));
+  // "Proyectos en curso" no pide cursos ni certificaciones.
+  const tokens = new Set(tokenize(query.replace(/\ben curso\b/g, "")));
   return CATEGORY_TRIGGERS.filter((c) => c.terms.some((t) => tokens.has(stem(t))));
 }
+
+const PRESENT = /\b(actual(es)?|actualmente|actualidad|ahora|hoy|estos dias|en este momento|ultimamente|activ[oa]s?|en marcha|en curso|en desarrollo|sigue trabajando|current(ly)?|now|today|these days|at the moment|active|ongoing|still working|in development)\b/;
 
 /**
  * Devuelve los registros más relevantes para la pregunta.
@@ -273,7 +275,8 @@ export function retrieve(
   opts: { k?: number; context?: string; minScore?: number } = {},
 ): RetrievalResult {
   const { k = 5, minScore = 0.6 } = opts;
-  const context = opts.context && !namedRecords(query, records).length ? opts.context : undefined;
+  const named = namedRecords(query, records);
+  const context = opts.context && !named.length ? opts.context : undefined;
   query = normalizeQuery(query);
   const index = buildIndex(records);
   const terms = expandQuery(query);
@@ -289,6 +292,13 @@ export function retrieve(
   const triggers = requestedCategories(query);
   const topicIds = triggers.some((t) => t.category === "assistant") ? [] : topicEvidence(query);
   const focusIds = context ? namedRecords(context, records) : [];
+  const subjects = [...named, ...focusIds];
+  const categories = new Set(triggers.map((t) => t.category));
+  // "Ahora, ¿qué estudia?" y "experiencia en desarrollo de software" conservan su tema.
+  const current = topicIds.includes("current-work") || (PRESENT.test(query) && (
+    subjects.length > 0 || categories.has("project") ||
+    /\b(actividad|hace|haciendo|trabaja|trabajando|dedica|activity|doing|work|working|focus)\b/.test(query)
+  ));
   const focusedProjects = new Set(focusIds.flatMap((r) => r.relatedProjects));
 
   const q = ` ${normalize(query)} `;
@@ -336,12 +346,28 @@ export function retrieve(
     return { record: doc.record, score: score + boost };
   });
 
-  const results = scored
+  let results = scored
     .filter((r) => r.score >= minScore)
-    .sort((a, b2) => b2.score - a.score)
-    .slice(0, k);
+    .sort((a, b2) => b2.score - a.score);
 
-  return { results, topScore, grounded, categories: [...new Set(triggers.map((t) => t.category))] };
+  // Una búsqueda general sobre el presente no debe arrastrar proyectos por
+  // coincidencias con "trabajo" o "proyectos". Conservá las comparaciones explícitas.
+  const activity = scored.find((r) => r.record.id === "current-work");
+  if (activity && current && !categories.has("assistant")) {
+    const complementary = results.filter(({ record }) => {
+      if (subjects.includes(record)) return true;
+      if (record.category === "project" || record.category === "profile") return false;
+      return categories.has(record.category);
+    });
+    results = [activity, ...complementary];
+    categories.add("profile");
+  } else if (activity && subjects.some((r) => r.relatedProjects.some((id) => activity.record.relatedProjects.includes(id)))) {
+    // Las preguntas sobre el proyecto y su origen también necesitan su estado confirmado.
+    results = results.filter((r) => r !== activity);
+    results.splice(2, 0, activity);
+  }
+
+  return { results: results.slice(0, k), topScore, grounded, categories: [...categories] };
 }
 
 // Use only published entity names from assistant turns as search anchors.
@@ -351,7 +377,7 @@ function namedRecords(text: string, records: KnowledgeRecord[]) {
   return records.filter((r) => {
     if (!r.id.includes(":") || !["project", "experience", "professional"].includes(r.category)) return false;
     const aliases = [r.title, r.id.split(":")[1]];
-    if (r.category === "experience") aliases.push(r.keywords[0]);
+    if (r.category === "experience") aliases.push(r.keywords[0], aliases[1].replace(/-\d{4}$/, ""));
     return aliases.some((a) => padded.includes(` ${normalize(a)} `));
   });
 }
@@ -368,7 +394,8 @@ export function conversationContext(history: ChatTurn[], records: KnowledgeRecor
 
 export function isContextQuestion(text: string) {
   const q = normalize(text);
-  return /\b(responsabil\w*|responsib\w*|su participacion|su rol|his role|su aporte|his contribution|part did he|equipo|the team|usaron|utilizo|utilizaron|uso|did (he|they|it) use|built with|se hizo|esa experiencia|ese proyecto|that project|that one|about it|about them)\b/.test(q)
+  return /^(y |and )?(ahora|hoy|ahora que|now|sigue (activ[oa]|en desarrollo|trabajando en (eso|el))|is it still (active|in development))$/.test(q)
+    || /\b(responsabil\w*|responsib\w*|su participacion|su rol|his role|su aporte|his contribution|part did he|equipo|the team|usaron|utilizo|utilizaron|uso|did (he|they|it) use|built with|se hizo|esa experiencia|ese proyecto|that project|that one|about it|about them)\b/.test(q)
     || /^(y |and |what about |how about )?(cuando fue|when was (it|that)|con quien|con que( tecnologias)?|how so|como asi|por que|why|algo mas|tell me more( about that)?|more details|mas detalles|un ejemplo|an example|any examples|what else|eso|que mas|cuales|which ones|(el |the |his )?(tech )?stack|(las )?tecnologias|technologies|el equipo)$/.test(q);
 }
 

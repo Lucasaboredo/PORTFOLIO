@@ -41,13 +41,11 @@ export const experiences: Experience[] = [
     story: {
       es: [
         "Durante 28 horas consecutivas, en simultáneo con otras sedes de Latinoamérica, desarrollamos una propuesta basada en drones coordinados para mejorar la respuesta ante emergencias posteriores a terremotos, mediante reconocimiento del terreno, detección de posibles indicios de personas atrapadas y generación de información para los equipos de emergencia.",
-        "El equipo LOISIS obtuvo el primer puesto en la categoría Innovación de la sede. Como premio, los equipos ganadores tienen una visita al Data Center de Personal en Pacheco.",
-        "Actualmente continuamos trabajando para convertir la propuesta en un sistema funcional mediante simulación de drones, telemetría y sistemas distribuidos.",
+        "El equipo LOISIS obtuvo el primer puesto en la categoría Innovación de la sede. El premio anunciado para los equipos ganadores fue una visita al Data Center de Personal en Pacheco.",
       ],
       en: [
         "Over 28 consecutive hours, simultaneously with other venues across Latin America, we developed a proposal based on coordinated drones to improve emergency response after earthquakes: terrain reconnaissance, detection of possible signs of trapped people and generating information for emergency teams.",
-        "Team LOISIS won first place in the Innovation category at our venue. As a prize, the winning teams get a visit to Personal's Data Center in Pacheco.",
-        "We keep working to turn the proposal into a working system through drone simulation, telemetry and distributed systems.",
+        "Team LOISIS won first place in the Innovation category at our venue. The announced prize for the winning teams was a visit to Personal's Data Center in Pacheco.",
       ],
     },
     participation: {
@@ -98,8 +96,7 @@ export const experiences: Experience[] = [
         confirms: "Equipo LOISIS, premio: visita al Data Center de Personal en Pacheco.",
       },
     ],
-    status: "ongoing",
-    statusNote: { es: "El proyecto continúa en desarrollo", en: "The project is still in development" },
+    status: "completed",
     featured: true,
     published: true,
     hasPage: true,

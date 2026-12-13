@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAllowedUrls, getKnowledge } from "@/lib/chat/knowledge";
+import { getAllowedUrls, getEntityTerms, getKnowledge } from "@/lib/chat/knowledge";
 import { experiences } from "@/data/experiences";
 import { projects } from "@/data/projects";
 import { certifications } from "@/data/certifications";
@@ -9,6 +9,23 @@ import { profileTopics } from "@/data/chat/topics";
 const byId = (locale: "es" | "en", id: string) => getKnowledge(locale).find((r) => r.id === id);
 
 describe("base de conocimiento", () => {
+  it.each(["es", "en"] as const)("solo identifica el proyecto actual confirmado (%s)", (locale) => {
+    const current = byId(locale, "current-work")!;
+    expect(current.relatedProjects).toEqual(["enjambre"]);
+    expect(current.links.map((l) => l.href)).toEqual([locale === "es" ? "/es/proyectos/enjambre" : "/projects/enjambre"]);
+    expect(current.content.match(/ENJAMBRE/g)).toHaveLength(1);
+    expect(current.content).toContain("2027");
+    expect(current.content).toMatch(/simula/i);
+    expect(current.content).toMatch(/telemetr/i);
+    expect(current.content).toMatch(/comunicación entre sistemas|communication between systems/i);
+    expect(current.content).toMatch(/coordinación de múltiples drones|coordination of multiple drones/i);
+    expect(current.content).toMatch(/proyectos personales|personal projects/i);
+    expect(current.content).toMatch(/inteligencia artificial|artificial intelligence/i);
+    expect(byId(locale, "experience:rally-2026")!.content).toMatch(/Evento finalizado|Past event/);
+    expect(byId(locale, "project:electrolive")!.content).toMatch(/concept/i);
+    expect(JSON.stringify([getKnowledge(locale), getEntityTerms(), ...getAllowedUrls(locale)])).not.toMatch(/showroom/i);
+  });
+
   it("cada área apunta a evidencia publicada en ambos idiomas", () => {
     for (const locale of ["es", "en"] as const) {
       const ids = new Set(getKnowledge(locale).map((r) => r.id));

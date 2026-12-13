@@ -23,6 +23,15 @@ describe("recuperación local", () => {
     expect(top("¿Trabajó con drones?").slice(0, 3)).toEqual(expect.arrayContaining(["project:enjambre"]));
   });
 
+  it("recupera por separado el presente y los antecedentes solicitados", () => {
+    expect(top("¿Qué hizo en el Rally y en qué trabaja ahora?")).toEqual(["current-work", "experience:rally-2026"]);
+    expect(top("¿Qué estudia y en qué trabaja hoy?")).toEqual(["current-work", "education"]);
+    expect(top("¿Qué estudia actualmente?")[0]).toBe("education");
+    expect(top("¿En qué trabaja actualmente y qué hizo para clientes?")).toContain("professional");
+    expect(top("¿Sigue activo STUGO?")).toEqual(["current-work", "project:stugo"]);
+    expect(top("What is ENJAMBRE?", "en")).toContain("current-work");
+  });
+
   it("prioriza la categoría pedida", () => {
     expect(top("¿Qué competencias ganó?")[0]).toBe("recognitions");
     expect(top("¿Qué certificaciones tiene?")[0]).toBe("certifications");

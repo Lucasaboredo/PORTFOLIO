@@ -77,13 +77,66 @@ describe("consultas de visitantes", () => {
     const response = await events(await run(request(question), { stream: model.stream }));
     expect(response[0]).toMatchObject({ intent: "related" });
     expect(model.calls).toHaveLength(1);
-    expect(model.calls[0].system).toContain(`[${id}]`);
+    expect(model.calls[0].system).toContain(`### [${id}]`);
   });
 
   const projectHistory: ChatTurn[] = [
     { role: "user", content: "¿Qué proyectos hizo?" },
     { role: "assistant", content: "En Platanus Hack el equipo hizo Know A Human." },
   ];
+  it.each([
+    "¿En qué está trabajando actualmente?",
+    "¿Qué hace Luca hoy?",
+    "¿Qué está haciendo ahora?",
+    "¿En qué proyectos está trabajando Luca?",
+    "¿En qué proyectos trabaja?",
+    "¿En qué labura?",
+    "¿Cuáles son sus proyectos actuales?",
+    "¿Qué proyectos tiene activos?",
+    "¿Tiene proyectos en curso?",
+    "¿Qué proyectos tiene en desarrollo?",
+    "¿Cuál es su proyecto principal?",
+    "¿A qué se dedica?",
+    "What is he currently working on?",
+    "What is Luca doing these days?",
+    "Which projects are active?",
+    "What are his side projects?",
+  ])("aísla la actividad actual de antecedentes y clientes: %s", async (question) => {
+    const model = fakeModel();
+    const output = await events(await run(request([...projectHistory, { role: "user", content: question }]), { stream: model.stream }));
+    expect(output[0]).toMatchObject({ intent: "related", links: [{ label: "ENJAMBRE" }] });
+    const { system, history } = model.calls[0];
+    expect(history).toEqual([]);
+    const context = system.split("<knowledge>\n").at(-1)!;
+    expect(context.match(/^### \[.*?\]/gm)).toEqual(["### [current-work]"]);
+    expect(context).toContain("ENJAMBRE");
+    expect(context).toContain("2027");
+    expect(context).not.toMatch(/Mayma|Platanus|Know A Human|Electrolive/);
+  });
+
+  it("descarta afirmaciones anteriores también cuando se pide la formación junto al presente", async () => {
+    const model = fakeModel();
+    const messages: ChatTurn[] = [
+      { role: "user", content: "¿Qué proyectos tiene?" },
+      { role: "assistant", content: "Su proyecto principal es STUGO y sigue participando en Platanus Hack." },
+      { role: "user", content: "¿En qué está trabajando actualmente y qué estudia?" },
+    ];
+    await events(await run(request(messages), { stream: model.stream }));
+    expect(model.calls[0].history).toEqual([]);
+    expect(model.calls[0].system).toContain("### [education]");
+    expect(model.calls[0].system).toContain("### [current-work]");
+    expect(model.calls[0].system).not.toMatch(/STUGO|Platanus/);
+  });
+
+  it("conserva el referente de una pregunta sobre continuidad sin asumir que sigue activo", async () => {
+    const model = fakeModel();
+    await events(await run(request([...projectHistory, { role: "user", content: "¿Y sigue activo?" }]), { stream: model.stream }));
+    const { system } = model.calls[0];
+    expect(system).toContain("[project:know-a-human]");
+    expect(system).toContain("### [current-work]");
+    expect(system).toContain("prototipo");
+  });
+
   it.each([
     ["¿Y cuáles fueron sus responsabilidades?", "Mi parte fue el backend"],
     ["What was his role?", "My part was the backend"],

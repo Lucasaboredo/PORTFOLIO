@@ -319,7 +319,9 @@ export async function handleChat(req: Request, deps: ChatDeps = {}): Promise<Res
 
     let iterator: AsyncIterable<ModelChunk>;
     try {
-      iterator = await (deps.stream ?? streamCompletion)({ config, system, history, question, signal: controller.signal });
+      // Para el presente solo necesitamos el historial si la pregunta alude al turno anterior.
+      const modelHistory = used[0]?.id === "current-work" && !focus ? [] : history;
+      iterator = await (deps.stream ?? streamCompletion)({ config, system, history: modelHistory, question, signal: controller.signal });
     } catch (err) {
       clearTimeout(timer);
       req.signal?.removeEventListener("abort", onClientAbort);
