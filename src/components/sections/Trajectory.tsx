@@ -142,6 +142,8 @@ export async function Trajectory() {
               items={certs.map((c) => ({
                 id: c.id,
                 name: l(c.name, locale),
+                description: c.description ? l(c.description, locale) : undefined,
+                credentialType: c.credentialType ? l(c.credentialType, locale) : undefined,
                 issuer: c.issuer,
                 partner: c.partner,
                 category: c.category,

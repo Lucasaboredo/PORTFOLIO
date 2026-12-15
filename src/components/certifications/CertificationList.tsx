@@ -14,6 +14,8 @@ export interface CertificationView {
   id: string;
   name: string;
   issuer: string;
+  description?: string;
+  credentialType?: string;
   partner?: string;
   category: CertificationCategory;
   /** Fecha ya formateada (ej. "ago. 2025"). */
@@ -110,6 +112,9 @@ function Credential({ c, i }: { c: CertificationView; i: number }) {
           {c.issuer}
           {c.partner && <span className="text-muted">, {t("with", { partner: c.partner })}</span>}
         </p>
+
+        {c.credentialType && <p className="mono mt-2 text-muted">{c.credentialType}</p>}
+        {c.description && <p className="mt-2 max-w-prose text-[0.9rem] leading-relaxed text-ink-2">{c.description}</p>}
 
         {(c.credentialId || c.credentialUrl || c.post || hasIncludes) && (
           <div className="mt-4 flex flex-wrap items-center gap-2">

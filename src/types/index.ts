@@ -308,6 +308,10 @@ export interface Certification {
   id: string;
   /** Nombre oficial, tal como figura en la credencial. */
   name: Localized;
+  /** Descripción breve para la ficha pública. */
+  description?: Localized;
+  /** Tipo oficial del certificado, si corresponde. */
+  credentialType?: Localized;
   issuer: string;
   /** Con contenido de… (ej. Google en un curso de Santander Open Academy). */
   partner?: string;

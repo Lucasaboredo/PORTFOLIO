@@ -14,6 +14,21 @@ import type { Certification } from "@/types";
  */
 export const certifications: Certification[] = [
   {
+    id: "nasa-open-science-101",
+    name: { es: "NASA Open Science 101", en: "NASA Open Science 101" },
+    issuer: "NASA (National Aeronautics and Space Administration)",
+    category: "certification",
+    date: "2026-12-15",
+    credentialUrl: "https://www.credly.com/badges/87f96d03-7f33-4963-a8b8-075c718d4bea/public_url",
+    credentialId: "87f96d03-7f33-4963-a8b8-075c718d4bea",
+    credentialType: { es: "Certificate of Achievement", en: "Certificate of Achievement" },
+    description: {
+      es: "Formación de la NASA sobre ciencia abierta, gestión de datos científicos, software de código abierto, reproducibilidad y colaboración en investigación.",
+      en: "NASA training on open science, scientific data management, open source software, reproducibility, and collaboration in research.",
+    },
+    published: true,
+  },
+  {
     id: "cisco-junior-cybersecurity-analyst",
     name: {
       es: "Junior Cybersecurity Analyst Career Path",
