@@ -161,9 +161,8 @@ export function IntroPoster({
     root.current?.style.setProperty("--mx", "0");
     root.current?.style.setProperty("--my", "0");
   };
-  // --drift se apaga mientras el nombre viaja al header (ver useNameMorph).
   const layer = (x: number, y: number) => ({
-    translate: `calc(var(--mx, 0) * var(--drift, 1) * ${x}px) calc(var(--my, 0) * var(--drift, 1) * ${y}px)`,
+    translate: `calc(var(--mx, 0) * ${x}px) calc(var(--my, 0) * ${y}px)`,
   });
   const DRIFT = "transition-[translate,rotate] duration-700 ease-[var(--ease-out-expo)] motion-reduce:transition-none";
 
@@ -257,18 +256,14 @@ export function IntroPoster({
       <h1 ref={nameBox} id="intro-title" className="poster-name relative mt-3 text-center md:mt-4">
         <span className="sr-only">{`${greeting} ${first} ${last}`}</span>
         <span aria-hidden="true" className={`block ${DRIFT}`} style={layer(-10, -6)}>
-          <span data-name-line className="block">
-            <span ref={firstLine} data-name-word className="poster-first anim-rise display-wide inline-block whitespace-nowrap uppercase leading-[0.8] text-night-ink">
-              {first}
-            </span>
+          <span ref={firstLine} className="poster-first anim-rise display-wide inline-block whitespace-nowrap uppercase leading-[0.8] text-night-ink">
+            {first}
           </span>
         </span>
         {/* El apellido va por delante de la foto (en escritorio, la foto se mete entre las dos líneas). */}
         <span aria-hidden="true" className={`relative z-20 mt-[0.04em] block ${DRIFT}`} style={layer(-18, -10)}>
-          <span data-name-line className="block">
-            <span ref={lastLine} data-name-word className="poster-last anim-rise display-wide inline-block whitespace-nowrap uppercase leading-[0.8] text-night-ink" style={{ animationDelay: "0.1s" }}>
-              {last}
-            </span>
+          <span ref={lastLine} className="poster-last anim-rise display-wide inline-block whitespace-nowrap uppercase leading-[0.8] text-night-ink" style={{ animationDelay: "0.1s" }}>
+            {last}
           </span>
         </span>
       </h1>
