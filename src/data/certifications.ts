@@ -24,8 +24,8 @@ export const certifications: Certification[] = [
     credentialId: "87f96d03-7f33-4963-a8b8-075c718d4bea",
     credentialType: { es: "Certificate of Achievement", en: "Certificate of Achievement" },
     description: {
-      es: "Formación de la NASA sobre ciencia abierta, gestión de datos científicos, software de código abierto, reproducibilidad y colaboración en investigación.",
-      en: "NASA training on open science, scientific data management, open source software, reproducibility, and collaboration in research.",
+      es: "Principios y prácticas de ciencia abierta: uso y difusión de datos, código y resultados, junto con herramientas, colaboración y pautas éticas de investigación.",
+      en: "Open science principles and practices: using and sharing data, code, and results, alongside research tools, collaboration, and ethical guidelines.",
     },
     published: true,
   },
@@ -40,6 +40,10 @@ export const certifications: Certification[] = [
     // Fecha e ID: perfil de LinkedIn (captura enviada por Luca, 09/12/2026).
     date: "2025-11",
     credentialId: "e3a469a5-d087-4502-8ccc-34b6eab6e1c0",
+    description: {
+      es: "Trayecto sobre seguridad de redes y equipos, amenazas, alertas, vulnerabilidades, gestión de riesgos y fundamentos de respuesta a incidentes.",
+      en: "A learning path covering network and endpoint security, threats, alerts, vulnerabilities, risk management, and incident response fundamentals.",
+    },
     notes: "Falta la URL de «Mostrar credencial» (Credly) y los cursos individuales del trayecto.",
     published: true,
   },
@@ -51,6 +55,10 @@ export const certifications: Certification[] = [
     // Fecha e ID: perfil de LinkedIn (captura enviada por Luca, 09/12/2026).
     date: "2026-06",
     credentialId: "6190397c-3a9d-49b1-9f2b-b9cfdb5e4e0e",
+    description: {
+      es: "Formación en seguridad ofensiva para delimitar y realizar evaluaciones de vulnerabilidades, documentar hallazgos y proponer medidas de mitigación.",
+      en: "Offensive security training on scoping and conducting vulnerability assessments, reporting findings, and recommending mitigation measures.",
+    },
     notes: "Falta la URL de «Mostrar credencial» (Credly).",
     published: true,
   },
@@ -63,6 +71,10 @@ export const certifications: Certification[] = [
     issuer: "Santander Open Academy",
     partner: "Google",
     category: "course",
+    description: {
+      es: "Introducción práctica a la IA y su uso para mejorar la productividad: conceptos básicos y aplicaciones para automatizar tareas, generar ideas y resolver problemas.",
+      en: "A practical introduction to AI for productivity: core concepts and applications for automating tasks, generating ideas, and solving problems.",
+    },
     // La fecha es la de la publicación (derivada del id de actividad de LinkedIn).
     date: "2025-08",
     linkedinPost: {
