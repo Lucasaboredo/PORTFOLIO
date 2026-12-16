@@ -77,7 +77,7 @@ describe("base de conocimiento", () => {
   });
 
   it("los enlaces son https o rutas internas válidas del sitio", () => {
-    const internal = /^\/(es\/(experiencias|proyectos)\/[a-z0-9-]+|es#[a-z-]+|(experiences|projects)\/[a-z0-9-]+|#[a-z-]+)$/;
+    const internal = /^\/(es\/(experiencias|proyectos)\/[a-z0-9-]+|es#[a-z-]+|(experiences|projects)\/[a-z0-9-]+|#[a-z-]+|certificates\/[a-z0-9-]+\.pdf)$/;
     for (const locale of ["es", "en"] as const) {
       for (const r of getKnowledge(locale)) {
         for (const link of r.links) {
@@ -90,12 +90,21 @@ describe("base de conocimiento", () => {
 
   it("las páginas internas enlazadas existen (hasPage)", () => {
     for (const r of getKnowledge("es")) {
-      for (const link of r.links.filter((l) => l.internal && !l.href.includes("#"))) {
+      for (const link of r.links.filter((l) => l.internal && !l.href.includes("#") && !l.href.startsWith("/certificates/"))) {
         const slug = link.href.split("/").pop()!;
         const exists = experiences.some((e) => e.hasPage && e.published && e.slug === slug) || projects.some((p) => p.hasPage && p.published && p.slug === slug);
         expect(exists, link.href).toBe(true);
       }
     }
+  });
+
+  it.each(["es", "en"] as const)("incluye la credencial publicada de NASA en %s", (locale) => {
+    const nasa = byId(locale, "certification:nasa-open-science-101");
+    expect(byId(locale, "certifications")?.content).toContain("NASA Open Science 101");
+    expect(nasa?.links).toEqual(expect.arrayContaining([
+      expect.objectContaining({ href: expect.stringMatching(/^https:\/\/www\.credly\.com\/badges\//) }),
+      expect.objectContaining({ href: "/certificates/nasa-open-science-101.pdf", internal: true }),
+    ]));
   });
 
   it("no contiene datos privados", () => {

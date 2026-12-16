@@ -1,6 +1,10 @@
 /** Common ways visitors ask about a capability and the published records that demonstrate it. */
 export const profileTopics: { phrases: string[]; evidence: string[] }[] = [
   {
+    phrases: ["que me podes contar", "contame sobre el", "tell me about him", "career summary", "his background"],
+    evidence: ["profile", "projects", "professional", "recognitions"],
+  },
+  {
     phrases: ["estudia", "que cursa", "que carrera sigue", "go to school", "his degree", "his studies", "studying"],
     evidence: ["education"],
   },
@@ -100,5 +104,9 @@ export const profileTopics: { phrases: string[]; evidence: string[] }[] = [
   {
     phrases: ["lenguajes", "languages", "programa en"],
     evidence: ["technologies", "project:satellite-tracker", "project:sentinel-fim"],
+  },
+  {
+    phrases: ["programar", "programacion", "coding", "can he code", "software development"],
+    evidence: ["technologies", "project:satellite-tracker", "professional:mayma"],
   },
 ];

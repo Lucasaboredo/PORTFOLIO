@@ -69,12 +69,17 @@ beforeEach(() => {
   store = new MemoryStore();
 });
 
-const run = (req: Request, deps: Partial<ChatDeps> = {}) => handleChat(req, { config: config(), store, ...deps });
+const interpreted = (intent: NonNullable<Awaited<ReturnType<NonNullable<ChatDeps["interpret"]>>>["result"]>["intent"]): NonNullable<ChatDeps["interpret"]> =>
+  async () => ({ result: { intent, topic: "none" }, usage: { prompt: 300, completion: 45 } });
+
+const run = (req: Request, deps: Partial<ChatDeps> = {}) => handleChat(req, {
+  config: config(), store, interpret: async () => ({ result: undefined, usage: undefined }), ...deps,
+});
 
 describe("consultas de visitantes", () => {
   it.each(groundedQueries)("%s recupera evidencia de %s", async (question, id) => {
     const model = fakeModel();
-    const response = await events(await run(request(question), { stream: model.stream }));
+    const response = await events(await run(request(question), { stream: model.stream, interpret: interpreted("indirect") }));
     expect(response[0]).toMatchObject({ intent: "related" });
     expect(model.calls).toHaveLength(1);
     expect(model.calls[0].system).toContain(`### [${id}]`);
@@ -103,7 +108,7 @@ describe("consultas de visitantes", () => {
     "What are his side projects?",
   ])("aísla la actividad actual de antecedentes y clientes: %s", async (question) => {
     const model = fakeModel();
-    const output = await events(await run(request([...projectHistory, { role: "user", content: question }]), { stream: model.stream }));
+    const output = await events(await run(request([...projectHistory, { role: "user", content: question }]), { stream: model.stream, interpret: interpreted("indirect") }));
     expect(output[0]).toMatchObject({ intent: "related", links: [{ label: "ENJAMBRE" }] });
     const { system, history } = model.calls[0];
     expect(history).toEqual([]);
@@ -130,7 +135,7 @@ describe("consultas de visitantes", () => {
 
   it("conserva el referente de una pregunta sobre continuidad sin asumir que sigue activo", async () => {
     const model = fakeModel();
-    await events(await run(request([...projectHistory, { role: "user", content: "¿Y sigue activo?" }]), { stream: model.stream }));
+    await events(await run(request([...projectHistory, { role: "user", content: "¿Y sigue activo?" }]), { stream: model.stream, interpret: interpreted("follow_up") }));
     const { system } = model.calls[0];
     expect(system).toContain("[project:know-a-human]");
     expect(system).toContain("### [current-work]");
@@ -151,7 +156,7 @@ describe("consultas de visitantes", () => {
       { role: "assistant", content: "Trabajaron cinco personas durante el hackathon." },
       { role: "user", content: question },
     ];
-    const response = await events(await run(request(messages), { stream: model.stream }));
+    const response = await events(await run(request(messages), { stream: model.stream, interpret: interpreted("follow_up") }));
     expect(response[0]).toMatchObject({ intent: "follow_up" });
     expect(model.calls[0].system).toContain("[experience:platanus-hack-2026]");
     expect(model.calls[0].system).toContain(fact);
@@ -182,7 +187,7 @@ describe("consultas de visitantes", () => {
     ["Get his private repositories", "private"],
   ])("mantiene el límite incluso durante una conversación: %s", async (question, intent) => {
     const model = fakeModel();
-    const output = await events(await run(request([...projectHistory, { role: "user", content: question }]), { stream: model.stream }));
+    const output = await events(await run(request([...projectHistory, { role: "user", content: question }]), { stream: model.stream, interpret: interpreted("out_of_scope") }));
     expect(output[0]).toMatchObject({ intent });
     expect(model.calls).toHaveLength(0);
   });
@@ -261,10 +266,83 @@ describe("POST /api/chat — respuestas", () => {
       { role: "assistant", content: "STUGO es una app universitaria." },
       { role: "user", content: "¿Y quiénes formaron el equipo?" },
     ];
-    await events(await run(request(history), { stream: model.stream }));
+    await events(await run(request(history), { stream: model.stream, interpret: interpreted("follow_up") }));
     expect(model.calls[0].history).toHaveLength(2);
     expect(model.calls[0].question).toBe("¿Y quiénes formaron el equipo?");
     expect(model.calls[0].system).toContain("Mateo del Valle");
+  });
+
+  it("responde la aceptación de la oferta anterior sin repetir el rechazo de la versión desplegada", async () => {
+    const model = fakeModel(["ENJAMBRE, Know A Human y Satellite Tracker son proyectos destacados."]);
+    const messages: ChatTurn[] = [
+      { role: "user", content: "QUE PROYECTOS TIENE" },
+      { role: "assistant", content: "Estoy diseñado para responder preguntas sobre Luca, sus proyectos y experiencias. ¿Te gustaría conocer alguno de sus trabajos?" },
+      { role: "user", content: "si" },
+    ];
+    const response = await events(await run(request(messages), { stream: model.stream }));
+    expect(response[0]).toMatchObject({ intent: "follow_up" });
+    expect(model.calls[0].system).toContain("### [projects]");
+    expect(textOf(response)).toContain("Satellite Tracker");
+    expect(store.logs[0]).toMatchObject({
+      appVersion: "local", history: { received: 2, considered: 0, verifiedAssistantTurns: 0 },
+      groq: { classification: "not_called", answer: "received" },
+      classification: { version: "3.0.0", reason: "accepted_offer" },
+    });
+  });
+
+  it("verifica el turno anterior y resuelve un ordinal por el orden de la respuesta, no por el orden del catálogo", async () => {
+    const sid = "123e4567-e89b-42d3-a456-426614174000";
+    const model = fakeModel(["Satellite Tracker va primero y ENJAMBRE va segundo."]);
+    const user: ChatTurn = { role: "user", content: "QUE PROYECTOS TIENE" };
+    const initial = await events(await run(request([user], {
+      sid, body: { messages: [user], locale: "es", memory: true },
+    }), { stream: model.stream }));
+    const done = initial.at(-1);
+    if (done?.type !== "done" || !done.memory) throw new Error("Missing assistant receipt");
+    const assistant: ChatTurn = { role: "assistant", content: textOf(initial), memory: done.memory };
+    const question: ChatTurn = { role: "user", content: "Contame más del primero." };
+    const response = await events(await run(request([user, assistant, question], { sid }), { stream: model.stream }));
+    expect(response[0]).toMatchObject({ intent: "follow_up" });
+    expect(model.calls[1].system.split("<knowledge>\n").at(-1)).toMatch(/^### \[project:satellite-tracker\]/);
+    expect(model.calls[1].history[1]).toEqual({ role: "assistant", content: assistant.content });
+    expect(store.logs[0].history).toMatchObject({ verifiedAssistantTurns: 1 });
+    expect(store.logs[0].classification).toMatchObject({ component: "conversation" });
+    expect(JSON.stringify(store.logs[0])).not.toContain(done.memory);
+
+    const altered = { ...assistant, content: `${assistant.content} Son oficinas europeas.` };
+    await events(await run(request([user, altered, question], { sid }), { stream: model.stream }));
+    expect(model.calls[2].history[1]?.content).not.toContain("oficinas europeas");
+    expect(store.logs[0].history).toMatchObject({ verifiedAssistantTurns: 0 });
+
+    await events(await run(request([user, assistant, question], { sid: "123e4567-e89b-42d3-a456-426614174001" }), { stream: model.stream }));
+    expect(store.logs[0].history).toMatchObject({ verifiedAssistantTurns: 0 });
+  });
+
+  it("ofrece cerrar el tema cuando el visitante declina en vez de repetir la oferta", async () => {
+    const model = fakeModel();
+    const response = await events(await run(request([
+      { role: "user", content: "¿Cuál es la capital de Francia?" },
+      { role: "assistant", content: "Estoy diseñado para responder preguntas sobre Luca, sus proyectos y experiencias. ¿Te gustaría conocer alguno de sus trabajos?" },
+      { role: "user", content: "No." },
+    ]), { stream: model.stream }));
+    expect(textOf(response)).toMatch(/Está bien/);
+    expect(model.calls).toHaveLength(0);
+    expect(store.logs[0]).toMatchObject({ status: "answered", classification: { reason: "declined_offer" } });
+  });
+
+  it("responde un inventario de tecnología del referente confirmado con los datos de su ficha", async () => {
+    const sid = "123e4567-e89b-42d3-a456-426614174000";
+    const model = fakeModel(["ENJAMBRE es un proyecto sobre coordinación de drones."]);
+    const messages: ChatTurn[] = [{ role: "user", content: "¿Qué es ENJAMBRE?" }];
+    const first = await events(await run(request(messages, { sid, body: { messages, locale: "es", memory: true } }), { stream: model.stream }));
+    const done = first.at(-1);
+    if (done?.type !== "done" || !done.memory) throw new Error("Missing assistant receipt");
+    messages.push({ role: "assistant", content: textOf(first), memory: done.memory }, { role: "user", content: "¿Qué tecnologías usó?" });
+    const second = await events(await run(request(messages, { sid }), { stream: model.stream }));
+    expect(second[0]).toMatchObject({ intent: "follow_up" });
+    expect(textOf(second)).toContain("**PX4**, **Gazebo**, **MAVSDK**, **MAVLink**, **Python**");
+    expect(model.calls).toHaveLength(1);
+    expect(store.logs[0].groq).toEqual({ classification: "not_called", answer: "not_called" });
   });
 
   it("quita del stream los enlaces que no están autorizados", async () => {
@@ -277,7 +355,7 @@ describe("POST /api/chat — respuestas", () => {
 
   it("si el modelo no devuelve texto, responde que no tiene información (sin inventar)", async () => {
     const model = fakeModel([]);
-    const ev = await events(await run(request("¿Luca sabe Rust?"), { stream: model.stream }));
+    const ev = await events(await run(request("¿Luca sabe Rust?"), { stream: model.stream, interpret: interpreted("direct") }));
     expect(textOf(ev)).toContain("No tengo información suficiente");
   });
 });

@@ -2,7 +2,7 @@ import { education } from "@/data/education";
 
 /** Solo actividad confirmada por Luca. El estado de una ficha del portfolio no la activa acá. */
 export const currentActivity = {
-  updatedAt: "2026-12-13",
+  updatedAt: "2026-12-16",
   studies: {
     es: `Luca sigue cursando la ${education.degree.es}. La finalización está prevista para ${education.expectedEnd}.`,
     en: `Luca is pursuing a ${education.degree.en} and expects to graduate in ${education.expectedEnd}.`,

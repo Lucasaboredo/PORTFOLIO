@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  CHAT_ASSISTANT_MEMORY_CHARS,
   CHAT_HEADER,
   CHAT_MAX_MESSAGE_CHARS,
   type ChatHttpError,
@@ -25,6 +26,7 @@ export interface UiMessage {
   content: string;
   links?: ChatLink[];
   intent?: ChatIntent;
+  memory?: string;
   status: "streaming" | "done" | "error";
   /** Error del stream (la respuesta parcial se conserva). */
   streamError?: ChatStreamErrorCode | "network";
@@ -35,7 +37,7 @@ export interface ChatFailure {
   retryAfter?: number;
 }
 
-const HISTORY_SENT = 10;
+const HISTORY_SENT = 8;
 const uid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
 
 export interface ChatCallbacks {
@@ -77,9 +79,13 @@ export function usePortfolioChat(locale: ChatLocale, initialSuggestions: string[
       lastQuestionRef.current = text;
 
       const prior = messagesRef.current
-        .filter((m) => m.content && (m.role === "user" || m.status !== "streaming"))
+        .filter((m) => m.content && (m.role === "user" || m.status === "done"))
         .slice(-HISTORY_SENT)
-        .map((m) => ({ role: m.role, content: m.content.slice(0, m.role === "user" ? CHAT_MAX_MESSAGE_CHARS : 4000) }));
+        .map((m) => ({
+          role: m.role,
+          content: m.content.slice(0, m.role === "user" ? CHAT_MAX_MESSAGE_CHARS : CHAT_ASSISTANT_MEMORY_CHARS),
+          ...(m.role === "assistant" && m.memory ? { memory: m.memory } : {}),
+        }));
 
       // Si la pregunta se reenvía tras el CAPTCHA, no se duplica en pantalla.
       const isRetry = captchaToken && messagesRef.current.at(-1)?.role === "user" && messagesRef.current.at(-1)?.content === text;
@@ -102,6 +108,7 @@ export function usePortfolioChat(locale: ChatLocale, initialSuggestions: string[
           body: JSON.stringify({
             messages: [...history, { role: "user", content: text }],
             locale,
+            memory: true,
             ...(honeypotRef.current ? { website: honeypotRef.current } : {}),
             ...(captchaToken ? { captchaToken } : {}),
           }),
@@ -139,7 +146,7 @@ export function usePortfolioChat(locale: ChatLocale, initialSuggestions: string[
             patchAssistant(assistantId, (m) => ({ ...m, content: m.content + event.text }));
           } else if (event.type === "done") {
             finished = true;
-            patchAssistant(assistantId, (m) => ({ ...m, status: "done" }));
+            patchAssistant(assistantId, (m) => ({ ...m, status: "done", memory: event.memory }));
           } else if (event.type === "error") {
             finished = true;
             patchAssistant(assistantId, (m) => ({ ...m, status: "error", streamError: event.code }));
@@ -183,6 +190,7 @@ export function usePortfolioChat(locale: ChatLocale, initialSuggestions: string[
 
   const reset = useCallback(() => {
     abortRef.current?.abort();
+    messagesRef.current = [];
     setMessages([]);
     setFailure(null);
     setCaptchaSiteKey(null);

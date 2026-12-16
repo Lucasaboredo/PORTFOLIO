@@ -16,6 +16,7 @@ export interface ChatConfig {
   enabled: boolean;
   groqApiKey?: string;
   model: string;
+  appVersion: string;
   rateLimit: number;
   rateWindowSeconds: number;
   dailyRequestLimit: number;
@@ -45,6 +46,7 @@ export function getChatConfig(env: NodeJS.ProcessEnv = process.env): ChatConfig 
     enabled: (env.CHAT_ENABLED ?? "true").toLowerCase() !== "false",
     groqApiKey: env.GROQ_API_KEY || undefined,
     model: env.GROQ_MODEL || "openai/gpt-oss-20b",
+    appVersion: /^[a-f0-9]{7,40}$/i.test(env.VERCEL_GIT_COMMIT_SHA ?? "") ? env.VERCEL_GIT_COMMIT_SHA! : "local",
     rateLimit: int(env.CHAT_RATE_LIMIT, 10, 1, 1000),
     rateWindowSeconds: int(env.CHAT_RATE_WINDOW_SECONDS, 600, 10, 86_400),
     dailyRequestLimit: int(env.CHAT_DAILY_REQUEST_LIMIT, 300, 1, 1_000_000),

@@ -42,10 +42,26 @@ describe("recuperación local", () => {
     expect(top("¿Qué proyectos profesionales desarrolló?")[0]).toBe("professional");
   });
 
+  it("para un catálogo general usa ejemplos destacados y conserva la formación si también se pide", () => {
+    expect(top("QUE PROYECTOS TIENE")).toEqual(["projects"]);
+    expect(top("¿Qué proyectos tiene y qué estudia?")).toEqual(expect.arrayContaining(["projects", "education"]));
+  });
+
   it("encuentra tecnologías y dónde se usaron", () => {
     const ids = top("¿Tiene experiencia desarrollando aplicaciones móviles?");
     expect(ids.some((id) => ["technology:mobile", "project:stugo", "project:satellite-tracker", "project:ptah"].includes(id))).toBe(true);
     expect(top("¿Sabe PostgreSQL?")).toContain("technology:databases");
+  });
+
+  it("conserva las fichas de los proyectos mencionados al buscar sus repositorios", () => {
+    const targetIds = ["project:enjambre", "project:know-a-human", "project:satellite-tracker"];
+    const { results } = retrieve("¿Tiene algún repositorio?", getKnowledge("es"), {
+      context: "ENJAMBRE Know A Human Satellite Tracker", topic: "contact", targetIds,
+    });
+    expect(results.map(({ record }) => record.id)).toEqual(expect.arrayContaining([...targetIds, "contact"]));
+    expect(results.flatMap(({ record }) => record.links).map(({ href }) => href)).toEqual(expect.arrayContaining([
+      "https://github.com/Lucasaboredo/Satellite_Tracker", "https://github.com/platanus-hack/platanus-hack-26-ar-team-24",
+    ]));
   });
 
   it("encuentra el trabajo profesional de Mayma", () => {

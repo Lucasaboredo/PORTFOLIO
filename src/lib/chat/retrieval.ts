@@ -33,8 +33,8 @@ export function normalize(text: string): string {
 
 const shorthand: Record<string, string> = {
   q: "que", ke: "que", k: "que", exp: "experiencia", xp: "experiencia",
-  labura: "trabaja", laburo: "trabajo", bd: "bases de datos", bbdd: "bases de datos",
-  js: "javascript", ts: "typescript", lucas: "luca", luka: "luca", lukas: "luca",
+  labura: "trabaja", laburo: "trabajo", bd: "bases de datos", bbdd: "bases de datos", contacta: "contactar",
+  js: "javascript", ts: "typescript", lucas: "luca", luka: "luca", lukas: "luca", luquita: "luca",
   save: "sabe", aser: "hacer", acer: "hacer",
 };
 
@@ -74,6 +74,7 @@ function correctWord(word: string) {
 export const normalizeQuery = (text: string) => normalize(text).split(" ").map(correctWord).join(" ");
 
 export function topicEvidence(query: string) {
+  if (/^(que hizo|what did he do)( luca)?$/.test(query)) return ["projects", "professional", "recognitions"];
   const padded = ` ${query} `;
   return profileTopics.filter((t) => t.phrases.some((p) => padded.includes(` ${p} `))).flatMap((t) => t.evidence);
 }
@@ -238,8 +239,6 @@ export interface RetrievalResult {
   results: { record: KnowledgeRecord; score: number }[];
   /** Puntaje léxico del mejor registro (sin impulsos de categoría). */
   topScore: number;
-  /** Multiple distinctive words from the current question occur in one source. */
-  grounded: boolean;
   /** Categorías pedidas explícitamente en la pregunta. */
   categories: KnowledgeCategory[];
 }
@@ -272,11 +271,12 @@ const PRESENT = /\b(actual(es)?|actualmente|actualidad|ahora|hoy|estos dias|en e
 export function retrieve(
   query: string,
   records: KnowledgeRecord[],
-  opts: { k?: number; context?: string; minScore?: number } = {},
+  opts: { k?: number; context?: string; minScore?: number; topic?: string; focusId?: string; targetIds?: string[] } = {},
 ): RetrievalResult {
   const { k = 5, minScore = 0.6 } = opts;
   const named = namedRecords(query, records);
-  const context = opts.context && !named.length ? opts.context : undefined;
+  const focus = named.length ? undefined : records.find(({ id }) => id === opts.focusId);
+  const context = named.length ? undefined : focus?.title ?? opts.context;
   query = normalizeQuery(query);
   const index = buildIndex(records);
   const terms = expandQuery(query);
@@ -291,11 +291,12 @@ export function retrieve(
   const b = 0.75;
   const triggers = requestedCategories(query);
   const topicIds = triggers.some((t) => t.category === "assistant") ? [] : topicEvidence(query);
-  const focusIds = context ? namedRecords(context, records) : [];
+  const semanticTopic = records.find((record) => record.id === opts.topic);
+  const focusIds = focus ? [focus] : context ? namedRecords(context, records) : [];
   const subjects = [...named, ...focusIds];
   const categories = new Set(triggers.map((t) => t.category));
   // "Ahora, ¿qué estudia?" y "experiencia en desarrollo de software" conservan su tema.
-  const current = topicIds.includes("current-work") || (PRESENT.test(query) && (
+  const current = semanticTopic?.id === "current-work" || topicIds.includes("current-work") || (PRESENT.test(query) && (
     subjects.length > 0 || categories.has("project") ||
     /\b(actividad|hace|haciendo|trabaja|trabajando|dedica|activity|doing|work|working|focus)\b/.test(query)
   ));
@@ -309,20 +310,16 @@ export function retrieve(
   });
 
   let topScore = 0;
-  let grounded = false;
   const scored = index.docs.map((doc) => {
     let score = 0;
-    let distinctMatches = 0;
     for (const { term, weight } of terms) {
       const f = doc.tf.get(term);
       if (!f) continue;
       const n = index.df.get(term) ?? 0;
-      if (weight === 1 && n <= N / 6 && term.length > 3) distinctMatches++;
       const idf = Math.log(1 + (N - n + 0.5) / (n + 0.5));
       score += weight * idf * ((f * (k1 + 1)) / (f + k1 * (1 - b + (b * doc.length) / index.avgLength)));
     }
     topScore = Math.max(topScore, score);
-    if (distinctMatches >= 2) grounded = true;
     let boost = 0;
     for (const trig of triggers) {
       if (trig.ids ? trig.ids.includes(doc.record.id) : doc.record.category === trig.category) boost += 2.5;
@@ -343,12 +340,29 @@ export function retrieve(
     }
     const evidenceRank = topicIds.indexOf(doc.record.id);
     if (evidenceRank >= 0) boost += 12 / (1 + evidenceRank * 0.15);
+    if (semanticTopic === doc.record) boost += 8;
+    if (focus === doc.record) boost += 30;
     return { record: doc.record, score: score + boost };
   });
 
   let results = scored
     .filter((r) => r.score >= minScore)
     .sort((a, b2) => b2.score - a.score);
+  const contact = opts.topic === "contact" ? results.find(({ record }) => record === semanticTopic) : undefined;
+  const targets = opts.targetIds?.flatMap((id) => scored.filter(({ record }) => record.id === id)) ?? [];
+  if (targets.length) {
+    const priority = contact ? [...targets, contact] : targets;
+    results = [...priority, ...results.filter((item) => !priority.includes(item))];
+  } else if (contact && results[0] !== contact) {
+    results = [results[0], contact, ...results.slice(1).filter((item) => item !== contact)];
+  }
+
+  const overview = scored.find((item) => item.record.id === "projects");
+  const projectCatalogue = /\b(proyectos?|projects?|portfolio|portafolio)\b/.test(query) && !topicIds.length;
+  if (overview && !subjects.length && !targets.length && !categories.has("professional") && (semanticTopic === overview.record || projectCatalogue)) {
+    const complementary = results.filter(({ record }) => record.category !== "project" && categories.has(record.category));
+    results = [overview, ...complementary];
+  }
 
   // Una búsqueda general sobre el presente no debe arrastrar proyectos por
   // coincidencias con "trabajo" o "proyectos". Conservá las comparaciones explícitas.
@@ -367,18 +381,40 @@ export function retrieve(
     results.splice(2, 0, activity);
   }
 
-  return { results: results.slice(0, k), topScore, grounded, categories: [...categories] };
+  return { results: results.slice(0, k), topScore, categories: [...categories] };
 }
 
 // Use only published entity names from assistant turns as search anchors.
 // An answer may introduce a project the visitor never named themselves.
-function namedRecords(text: string, records: KnowledgeRecord[]) {
+function entityMatches(text: string, records: KnowledgeRecord[]) {
   const padded = ` ${normalize(text)} `;
-  return records.filter((r) => {
-    if (!r.id.includes(":") || !["project", "experience", "professional"].includes(r.category)) return false;
-    const aliases = [r.title, r.id.split(":")[1]];
-    if (r.category === "experience") aliases.push(r.keywords[0], aliases[1].replace(/-\d{4}$/, ""));
-    return aliases.some((a) => padded.includes(` ${normalize(a)} `));
+  return records.flatMap((record) => {
+    if (!record.id.includes(":") || !["project", "experience", "professional", "certification"].includes(record.category)) return [];
+    const slug = record.id.split(":")[1];
+    const aliases = [record.title, slug];
+    if (record.category === "experience") aliases.push(...record.keywords.slice(0, 3), slug.replace(/-\d{4}$/, ""));
+    const matches = aliases.filter((alias) => padded.includes(` ${normalize(alias)} `));
+    return matches.length ? [{ record, matches }] : [];
+  });
+}
+
+export function namedRecords(text: string, records: KnowledgeRecord[]) {
+  const padded = ` ${normalize(text)} `;
+  return entityMatches(text, records)
+    .map(({ record, matches }) => ({ record, position: Math.min(...matches.map((match) => padded.indexOf(` ${normalize(match)} `))) }))
+    .sort((a, b) => a.position - b.position || Number(b.record.category === "project") - Number(a.record.category === "project"))
+    .map(({ record }) => record);
+}
+
+export function portfolioReferences(text: string, records: KnowledgeRecord[]) {
+  return [...new Set(entityMatches(text, records).flatMap(({ matches }) => matches))].sort((a, b) => b.length - a.length);
+}
+
+export function historyForAnswer(history: ChatTurn[], records: KnowledgeRecord[], verified: ReadonlySet<ChatTurn> = new Set()) {
+  return history.flatMap((turn) => {
+    if (turn.role === "user" || verified.has(turn)) return [{ role: turn.role, content: turn.content }];
+    const referenced = namedRecords(turn.content, records).map(({ title }) => title);
+    return referenced.length ? [{ role: "assistant" as const, content: referenced.join(", ") }] : [];
   });
 }
 
@@ -395,8 +431,10 @@ export function conversationContext(history: ChatTurn[], records: KnowledgeRecor
 export function isContextQuestion(text: string) {
   const q = normalize(text);
   return /^(y |and )?(ahora|hoy|ahora que|now|sigue (activ[oa]|en desarrollo|trabajando en (eso|el))|is it still (active|in development))$/.test(q)
+    || /^(and )?(is|was|does|did|has|had|have|can|could|were|are) (it|that|they|those)\b/.test(q)
+    || /^(y |and )?(que hizo (el|ella|ahi|alli)|what did he do( there)?|que aprendio( ahi|alli)?|what did he learn( there)?|en cual participo|which one did he join)$/.test(q)
     || /\b(responsabil\w*|responsib\w*|su participacion|su rol|his role|su aporte|his contribution|part did he|equipo|the team|usaron|utilizo|utilizaron|uso|did (he|they|it) use|built with|se hizo|esa experiencia|ese proyecto|that project|that one|about it|about them)\b/.test(q)
-    || /^(y |and |what about |how about )?(cuando fue|when was (it|that)|con quien|con que( tecnologias)?|how so|como asi|por que|why|algo mas|tell me more( about that)?|more details|mas detalles|un ejemplo|an example|any examples|what else|eso|que mas|cuales|which ones|(el |the |his )?(tech )?stack|(las )?tecnologias|technologies|el equipo)$/.test(q);
+    || /^(y |and |what about |how about )?(cuando fue|when was (it|that)|con quien( trabajo| colaboro| participo)?|who did he (work with|collaborate with)|con que( tecnologias)?|how so|como asi|por que|why|algo mas|tell me more( about that)?|more details|mas detalles|un ejemplo|an example|any examples|what else|eso|que mas|cual|cuales|which ones?|(el |the |his )?(tech )?stack|(las )?tecnologias|technologies|el equipo)$/.test(q);
 }
 
 /** Arma el bloque de contexto para el modelo, con un presupuesto de caracteres. */

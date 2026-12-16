@@ -19,13 +19,14 @@ export const cleanText = (s: string) =>
 
 const turn = z.discriminatedUnion("role", [
   z.object({ role: z.literal("user"), content: z.string().transform(cleanText).pipe(z.string().min(1).max(CHAT_MAX_MESSAGE_CHARS)) }),
-  z.object({ role: z.literal("assistant"), content: z.string().transform(cleanText).pipe(z.string().max(MAX_ASSISTANT_CHARS)) }),
+  z.object({ role: z.literal("assistant"), content: z.string().transform(cleanText).pipe(z.string().max(MAX_ASSISTANT_CHARS)), memory: z.string().max(512).optional() }),
 ]);
 
 export const chatRequestSchema = z
   .object({
     messages: z.array(turn).min(1).max(MAX_TURNS),
     locale: z.enum(["es", "en"]),
+    memory: z.literal(true).optional(),
     /** Campo trampa: los humanos no lo ven; si llega con contenido es un bot. */
     website: z.string().max(200).optional(),
     captchaToken: z.string().max(2048).optional(),

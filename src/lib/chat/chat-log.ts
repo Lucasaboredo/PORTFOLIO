@@ -32,17 +32,39 @@ export interface ChatLogEntry {
   pageLocale: "es" | "en";
   /** Número de pregunta dentro de la conversación (1 = primera). */
   turn: number;
+  /** Código desplegado y contexto usado. Nunca se registran los recibos ni el historial. */
+  appVersion?: string;
+  history?: { received: number; considered: number; verifiedAssistantTurns: number };
+  groq?: { classification: "not_called" | "attempted" | "received"; answer: "not_called" | "attempted" | "received" };
   question: string;
   answer: string;
   status: ChatLogStatus;
   /** Intención detectada por la guardia temática (o el código de error). */
   intent: string;
+  classification?: {
+    component: "scope_guard" | "semantic_classifier" | "conversation";
+    method: "rules" | "local" | "semantic" | "clarification_fallback";
+    version: string;
+    semanticFallbackUsed: boolean;
+    reason: string;
+    latencyMs: number;
+    model?: string;
+    upstreamStatus?: number;
+    tokens?: ChatTokenUsage;
+  };
+  rejectionReason?: string;
   error?: string;
   model?: string;
   /** Milisegundos hasta el primer fragmento y hasta terminar. */
   firstTokenMs?: number;
   latencyMs: number;
-  tokens?: { prompt: number; completion: number; total: number };
+  tokens?: ChatTokenUsage;
+}
+
+export type ChatTokenUsage = { prompt: number; completion: number; total: number };
+
+export function tokenUsage(usage?: { prompt: number; completion: number }): ChatTokenUsage | undefined {
+  return usage && { ...usage, total: usage.prompt + usage.completion };
 }
 
 export interface ChatLogOptions {
@@ -59,8 +81,10 @@ const MAX_ANSWER = 4000;
 export function redact(text: string) {
   return text
     .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[email]")
-    .replace(/(?:\+?\d[\s.-]?){9,}\d/g, "[número]")
-    .replace(/\b(?:sk|gsk|pk|ghp|xox[abp])[-_][A-Za-z0-9_-]{8,}/g, "[clave]");
+    .replace(/(?:\+?\d[\s().-]?){6,}\d/g, "[número]")
+    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, "[ip]")
+    .replace(/\b(?:sk|gsk|pk|ghp|xox[abp])[-_][A-Za-z0-9_-]{8,}/gi, "[clave]")
+    .replace(/\b(?:bearer\s+|(?:api[ _-]?key|token|password|contrase[nñ]a|secret)\s*[:=]\s*)\S+/gi, "[clave]");
 }
 
 const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max)}…` : text);

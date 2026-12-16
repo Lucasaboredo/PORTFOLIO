@@ -54,6 +54,14 @@ describe("saneo de respuestas", () => {
     expect(sanitizeText("[x](javascript:alert(1))", opts)).not.toContain("javascript:");
   });
 
+  it("recupera destinos vacíos solo cuando la etiqueta es una URL autorizada", () => {
+    const path = "/es/experiencias/enjambre";
+    const stream = createStreamSanitizer(opts);
+    expect([`Ver [${path}](`, ") listo."].map((chunk) => stream.push(chunk)).join("") + stream.flush())
+      .toBe(`Ver [${path}](${path}) listo.`);
+    expect(sanitizeText("[/admin]() [texto]()", opts)).toBe(" texto");
+  });
+
   it("quita HTML y correos no publicados", () => {
     expect(sanitizeText("<script>alert(1)</script>Hola", opts)).toBe("alert(1)Hola");
     expect(sanitizeText("Escribile a alguien@example.com", opts)).toBe("Escribile a ");

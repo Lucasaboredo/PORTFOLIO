@@ -47,6 +47,7 @@ export interface KnowledgeRecord {
   /** Términos de búsqueda extra (nombres, sinónimos, tecnologías). */
   keywords: string[];
   relatedProjects: string[];
+  technologyInventory?: string[];
   sources: { label: string; url: string }[];
   /** Enlaces verificados, en orden de utilidad (el interno primero). */
   links: ChatLink[];
@@ -238,6 +239,7 @@ function experienceRecords(locale: ChatLocale): KnowledgeRecord[] {
           "event",
         ].filter(Boolean),
         relatedProjects: e.relatedProjects ?? [],
+        technologyInventory: e.technologies?.map((technology) => techLabel(technology, locale)),
         sources: (e.sources ?? []).map((s) => ({ label: s.label, url: s.url })),
         links,
         updatedAt: e.date || KNOWLEDGE_REVISION,
@@ -308,12 +310,37 @@ function projectRecords(locale: ChatLocale): KnowledgeRecord[] {
         ),
         keywords: [p.name, p.slug, ...p.categories, ...p.technologies, "proyecto", "project", exp?.shortTitle ?? ""].filter(Boolean),
         relatedProjects: [p.id],
+        technologyInventory: p.technologies.map((technology) => techLabel(technology, locale)),
         sources: [],
         links,
         updatedAt: p.year || KNOWLEDGE_REVISION,
         published: true,
       } satisfies KnowledgeRecord;
     });
+}
+
+function projectOverview(locale: ChatLocale): KnowledgeRecord {
+  const es = locale === "es";
+  const featured = projects.filter((p) => p.published && p.featured && !p.categories.includes("professional") &&
+    p.status !== "concept" && p.status !== "planning");
+  return {
+    id: "projects",
+    category: "project",
+    title: es ? "Proyectos destacados" : "Featured projects",
+    content: join(...featured.map((p) => {
+      const stage = p.status && p.status !== "in-development" ? ` (${l(PROJECT_STATUS[p.status], locale)})` : "";
+      return `- ${p.name}${stage}: ${l(p.tagline, locale)}. ${l(p.description, locale)}`;
+    })),
+    keywords: ["proyecto", "proyectos", "project", "projects", "destacados", "featured"],
+    relatedProjects: featured.map((p) => p.id),
+    sources: [],
+    links: [
+      ...featured.filter((p) => p.hasPage).map((p) => ({ label: p.name, href: internalPath.project(p.slug, locale), internal: true })),
+      { label: l(T.projectsSection, locale), href: internalPath.section(SECTION_IDS.projects, locale), internal: true },
+    ],
+    updatedAt: KNOWLEDGE_REVISION,
+    published: true,
+  };
 }
 
 function professionalRecords(locale: ChatLocale): KnowledgeRecord[] {
@@ -379,6 +406,7 @@ function certificationRecords(locale: ChatLocale): KnowledgeRecord[] {
       `${l(c.name, locale)} — ${c.issuer}${c.partner ? ` (${es ? "con contenido de" : "with content by"} ${c.partner})` : ""}.`,
       line(es ? "Tipo" : "Type", l(CERT_CATEGORY[c.category], locale)),
       line(es ? "Fecha" : "Date", formatDate(c.date, locale)),
+      l(c.description, locale),
       line(es ? "ID de credencial" : "Credential ID", c.credentialId),
       line(es ? "Incluye" : "Includes", c.includes?.map((i) => l(i, locale)).join(", ")),
       c.credentialUrl
@@ -413,6 +441,7 @@ function certificationRecords(locale: ChatLocale): KnowledgeRecord[] {
         sources: [],
         links: [
           ...(c.credentialUrl ? [{ label: l(T.credential, locale), href: c.credentialUrl, internal: false }] : []),
+          ...(c.certificateUrl ? [{ label: l(c.name, locale), href: c.certificateUrl, internal: true }] : []),
           ...(c.linkedinPost ? [{ label: l(T.linkedinPost, locale), href: c.linkedinPost.url, internal: false }] : []),
           section,
         ],
@@ -541,6 +570,7 @@ export function getKnowledge(locale: ChatLocale): KnowledgeRecord[] {
     currentWorkRecord(locale),
     recognitionsRecord(locale),
     ...experienceRecords(locale),
+    projectOverview(locale),
     ...projectRecords(locale),
     ...professionalRecords(locale),
     ...certificationRecords(locale),
@@ -593,3 +623,5 @@ export function getEntityTerms(): string[] {
   ["Ask Luca", "Rally", "Platanus", "Cisco", "Santander", "TRAMA", "ITBA", "LOISIS"].forEach(add);
   return [...terms];
 }
+
+export const portfolioTechnologies = [...new Set(technologies.flatMap((group) => group.items))];

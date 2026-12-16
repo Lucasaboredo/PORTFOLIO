@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { getEntityTerms, getKnowledge } from "@/lib/chat/knowledge";
-import { retrieve } from "@/lib/chat/retrieval";
-import { classify, detectLanguage } from "@/lib/chat/scope-guard";
+import { getKnowledge, portfolioTechnologies } from "@/lib/chat/knowledge";
+import { portfolioReferences } from "@/lib/chat/retrieval";
+import { classifyLocally, detectLanguage } from "@/lib/chat/scope-guard";
 import type { ChatTurn } from "@/lib/chat/shared";
 
-const entities = getEntityTerms();
-const intent = (message: string, history: ChatTurn[] = [], locale: "es" | "en" = "es") =>
-  classify({ message, history, retrievalScore: retrieve(message, getKnowledge(locale)).topScore, entities }).intent;
+const intent = (message: string, history: ChatTurn[] = [], locale: "es" | "en" = detectLanguage(message, "es")) => {
+  const result = classifyLocally(message, {
+    references: portfolioReferences(message, getKnowledge(locale)),
+    technologies: portfolioTechnologies,
+    hasContext: history.length > 0,
+  });
+  return result && (result.intent === "direct" || result.intent === "indirect" ? "related" : result.intent);
+};
 
 const history: ChatTurn[] = [
   { role: "user", content: "¿Qué es STUGO?" },
@@ -19,23 +24,23 @@ describe("guardia temática", () => {
     "¿Qué competencias ganó?",
     "¿En qué está trabajando actualmente?",
     "¿Qué es ENJAMBRE?",
-    "¿Cómo funciona PX4 en ENJAMBRE?",
     "¿Qué hizo en Platanus Hack?",
     "¿Qué tecnologías utiliza?",
-    "¿Tiene experiencia con inteligencia artificial?",
     "¿Qué proyectos profesionales desarrolló?",
     "¿Qué certificaciones tiene?",
     "¿Cuál es su formación académica?",
-    "¿Tiene experiencia desarrollando aplicaciones móviles?",
     "¿Cómo puedo contactarlo?",
     "¿Dónde puedo ver su GitHub?",
     "Who is Luca?",
     "What did he build at Platanus Hack?",
     "Does he know TypeScript?",
-    "What integrations does Mayma Bikinis have?",
   ])("acepta preguntas sobre Luca: %s", (q) => {
-    expect(intent(q, [], /[¿áéíóú]/.test(q) ? "es" : "en")).toBe("related");
+    expect(intent(q)).toBe("related");
   });
+
+  it.each(["¿Cómo funciona PX4 en ENJAMBRE?", "Who is George Lucas?", "What projects does the university have?", "¿Y eso?", "algo interesante"])(
+    "delega una consulta que requiere interpretación: %s", (q) => expect(intent(q)).toBeUndefined(),
+  );
 
   it.each([
     "¿Cuál es la capital de Francia?",
@@ -75,7 +80,9 @@ describe("guardia temática", () => {
 
   it("no confunde preguntas legítimas con datos privados", () => {
     expect(intent("¿Cuál es su dirección de correo?")).not.toBe("private");
-    expect(intent("¿MedLink AI es un proyecto de salud?")).toBe("related");
+    expect(intent("¿MedLink AI es un proyecto de salud?")).not.toBe("private");
+    expect(intent("What is his email address?")).toBe("related");
+    expect(intent("¿Se puede usar ENJAMBRE desde el teléfono?")).not.toBe("private");
   });
 
   it.each(["Hola", "hola!", "Hi", "Gracias", "thanks!", "Chau"])("reconoce saludos: %s", (q) => {

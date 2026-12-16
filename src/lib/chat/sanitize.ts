@@ -12,7 +12,7 @@ import { normalizeUrl } from "./knowledge-urls";
  * El texto se retiene solo lo necesario para no partir un enlace a la mitad.
  */
 
-const MD_LINK = /\[([^\]\n]{0,200})\]\(([^)\s]{1,500})\)/g;
+const MD_LINK = /\[([^\]\n]{0,200})\]\(([^)\s]{0,500})\)/g;
 const BARE_URL = /\bhttps?:\/\/[^\s<>()\]]+/g;
 const EMAIL = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
 const HTML_TAG = /<\/?[a-z][^>]{0,200}>/gi;
@@ -64,9 +64,11 @@ export function sanitizeText(text: string, opts: SanitizeOptions): string {
   const placeholders: string[] = [];
   // El modelo a veces deja espacios o saltos dentro de "( … )": se normalizan para que el
   // enlace se valide (y se muestre) como enlace y no quede como texto crudo.
-  let out = text.replace(HTML_TAG, "").replace(/\]\(\s+([^\s)]{1,500})\s*\)/g, "]($1)");
+  let out = text.replace(HTML_TAG, "").replace(/\]\(\s+([^\s)]{0,500})\s*\)/g, "]($1)");
   out = out.replace(MD_LINK, (_m, label: string, href: string) => {
-    const target = isAllowedHref(href, opts.allowed) ? href : resolveAnchor(href, opts.allowed);
+    // Groq sometimes puts the verified path in the label and leaves the target empty.
+    const destination = href || label.trim();
+    const target = isAllowedHref(destination, opts.allowed) ? destination : resolveAnchor(destination, opts.allowed);
     if (target) {
       placeholders.push(`[${label}](${target})`);
       return `\u0000${placeholders.length - 1}\u0000`;
@@ -102,7 +104,7 @@ export function createStreamSanitizer(opts: SanitizeOptions) {
     const open = text.lastIndexOf("[");
     if (open >= 0 && open < cut) {
       const rest = text.slice(open);
-      const link = rest.match(/^\[[^\]\n]{0,200}\]\(\s*[^)\s]{1,500}\s*\)/);
+      const link = rest.match(/^\[[^\]\n]{0,200}\]\(\s*[^)\s]{0,500}\s*\)/);
       if (link) {
         if (open + link[0].length > cut) cut = open;
       } else if (/^\[[^\]\n]{0,200}(\]\(\s*[^)\s]{0,500}\s*)?$/.test(rest) && rest.length < HOLD_MAX) {
