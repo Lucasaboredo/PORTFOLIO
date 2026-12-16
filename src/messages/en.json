@@ -263,7 +263,8 @@
     "badgeAlt": "{name} badge",
     "copyId": "Copy the credential ID",
     "copied": "ID copied",
-    "includes": "{n, plural, one {# included course} other {# included courses}}"
+    "includes": "{n, plural, one {# included course} other {# included courses}}",
+    "viewCertificate": "View certificate"
   },
   "sound": {
     "label": "Sound",

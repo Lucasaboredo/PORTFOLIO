@@ -263,7 +263,8 @@
     "badgeAlt": "Insignia de {name}",
     "copyId": "Copiar el ID de la credencial",
     "copied": "ID copiado",
-    "includes": "{n, plural, one {# curso incluido} other {# cursos incluidos}}"
+    "includes": "{n, plural, one {# curso incluido} other {# cursos incluidos}}",
+    "viewCertificate": "Ver certificado"
   },
   "sound": {
     "label": "Sonido",

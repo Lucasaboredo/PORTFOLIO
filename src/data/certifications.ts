@@ -20,6 +20,7 @@ export const certifications: Certification[] = [
     category: "certification",
     date: "2026-12-15",
     credentialUrl: "https://www.credly.com/badges/87f96d03-7f33-4963-a8b8-075c718d4bea/public_url",
+    certificateUrl: "/certificates/nasa-open-science-101.pdf",
     credentialId: "87f96d03-7f33-4963-a8b8-075c718d4bea",
     credentialType: { es: "Certificate of Achievement", en: "Certificate of Achievement" },
     description: {

@@ -21,6 +21,7 @@ export interface CertificationView {
   /** Fecha ya formateada (ej. "ago. 2025"). */
   date?: string;
   credentialUrl?: string;
+  certificateUrl?: string;
   credentialId?: string;
   post?: { url: string; date?: string };
   includes: string[];
@@ -116,9 +117,10 @@ function Credential({ c, i }: { c: CertificationView; i: number }) {
         {c.credentialType && <p className="mono mt-2 text-muted">{c.credentialType}</p>}
         {c.description && <p className="mt-2 max-w-prose text-[0.9rem] leading-relaxed text-ink-2">{c.description}</p>}
 
-        {(c.credentialId || c.credentialUrl || c.post || hasIncludes) && (
+        {(c.credentialId || c.credentialUrl || c.certificateUrl || c.post || hasIncludes) && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {c.credentialUrl && <ExternalButton link={{ href: c.credentialUrl, kind: "credential" }} />}
+            {c.certificateUrl && <ExternalButton link={{ href: c.certificateUrl, kind: "official", label: t("viewCertificate") }} />}
             {c.post && <ExternalButton link={{ href: c.post.url, kind: "linkedin" }} />}
             {c.credentialId && <CredentialId id={c.credentialId} />}
             {hasIncludes && (

@@ -149,6 +149,7 @@ export async function Trajectory() {
                 category: c.category,
                 date: formatDate(c.date, locale),
                 credentialUrl: c.credentialUrl,
+                certificateUrl: c.certificateUrl,
                 credentialId: c.credentialId,
                 post: c.linkedinPost ? { url: c.linkedinPost.url, date: linkedinPostDate(c.linkedinPost.url) } : undefined,
                 includes: (c.includes ?? []).map((x) => l(x, locale)),

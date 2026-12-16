@@ -319,6 +319,8 @@ export interface Certification {
   /** Fecha de emisión ISO (YYYY-MM o YYYY-MM-DD). Vacía = pendiente. */
   date?: string;
   credentialUrl?: string;
+  /** PDF oficial del certificado, si está disponible en /public. */
+  certificateUrl?: string;
   /** ID de la credencial tal como figura en LinkedIn / Credly. */
   credentialId?: string;
   linkedinPost?: LinkedInPost;
